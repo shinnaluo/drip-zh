@@ -16,6 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: 下载汉化源码
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
@@ -38,25 +51,31 @@ jobs:
           grep -q "简体中文" drip/src/i18n/zh.json
           echo "源码就绪"
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: 安装 Android SDK 组件
+      - name: 安装 Android SDK
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.1.12297006" "cmake;3.22.1"
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          cd /tmp
+          for u in \
+            "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
+            "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip"
+          do
+            if curl -fsSL --retry 3 -o cmdline.zip "$u"; then break; fi
+          done
+          unzip -q cmdline.zip -d "$SDK_ROOT/cmdline-tools"
+          rm -rf "$SDK_ROOT/cmdline-tools/latest"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.1.12297006" "cmake;3.22.1"
+          echo "SDK 就绪"
 
       - name: 安装依赖
         working-directory: drip
@@ -90,7 +109,7 @@ jobs:
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           APK=drip/android/app/build/outputs/apk/release/app-release.apk
-          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs "$APK" | head -6
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | head -6
           du -h "$APK"
 
       - name: 上传 APK
