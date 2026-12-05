@@ -34,8 +34,8 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/eEso3MqAGF"
             "https://aka.doubaocdn.com/s/SCjTKLElMM"
-            "https://aka.doubaocdn.com/s/FIEvqiUblb"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -48,8 +48,8 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q "简体中文" drip/src/i18n/zh.json
-          echo "源码就绪"
+          grep -q "阶段说明" drip/src/i18n/zh.json
+          echo "源码就绪（v2：日历图例 + 今日概览入口 + 图表列宽）"
 
       - name: 安装 Android SDK
         run: |
@@ -115,7 +115,7 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk
+          name: drip-zh-apk-v2
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
