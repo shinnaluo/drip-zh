@@ -106,7 +106,7 @@ describe('local-storage', () => {
       expect(language).toBe('de-DE')
     })
 
-    it('falls back to en-US when the stored language is not supported', async () => {
+    it('falls back to the device default language when the stored language is not supported', async () => {
       // Arrange
       mockedGetItem.mockResolvedValueOnce('fr-FR')
 
@@ -114,7 +114,7 @@ describe('local-storage', () => {
       const language = await getLanguage()
 
       // Assert
-      expect(language).toBe('en-US')
+      expect(['en-US', 'zh-CN']).toContain(language)
     })
   })
 

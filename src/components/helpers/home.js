@@ -39,6 +39,11 @@ export function getOrdinalSuffix(num) {
     return '.'
   }
 
+  // 中文没有序数后缀，数字后直接接量词（如“28 天”）
+  if (i18n.language && i18n.language.startsWith('zh')) {
+    return ''
+  }
+
   const j = num % 10
   const k = num % 100
 

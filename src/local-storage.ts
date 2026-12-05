@@ -252,12 +252,24 @@ async function setObvWithInitValue<T>(
   obv.set(parse ? parse(value) : value)
 }
 
+// 首次启动时跟随系统语言：中文环境默认简体中文，其余默认英文
+function getDeviceDefaultLanguage(): Language {
+  try {
+    const locale = new Intl.DateTimeFormat().resolvedOptions().locale
+    return locale.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US'
+  } catch {
+    return 'en-US'
+  }
+}
+
 export async function getLanguage(): Promise<Language> {
   try {
     const storedLanguage = await AsyncStorage.getItem('language')
-    return isLanguage(storedLanguage) ? storedLanguage : 'en-US'
+    return isLanguage(storedLanguage)
+      ? storedLanguage
+      : getDeviceDefaultLanguage()
   } catch {
-    return 'en-US'
+    return getDeviceDefaultLanguage()
   }
 }
 

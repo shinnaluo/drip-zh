@@ -1,0 +1,59 @@
+name: 构建 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 安装 Android SDK 组件
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" > /dev/null
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 生成签名密钥（CI 专用，请自行保存以便后续升级）
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/ci-release.keystore" \
+            -alias drip \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass dripcidrip -keypass dripcidrip \
+            -dname "CN=drip-zh, OU=ci, O=ci, L=ci, S=ci, C=CN"
+
+      - name: 构建 Release APK
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -PDRIP_RELEASE_STORE_FILE="$GITHUB_WORKSPACE/ci-release.keystore" \
+            -PDRIP_RELEASE_STORE_PASSWORD=dripcidrip \
+            -PDRIP_RELEASE_KEY_ALIAS=drip \
+            -PDRIP_RELEASE_KEY_PASSWORD=dripcidrip
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: drip-zh-release-apk
+          path: android/app/build/outputs/apk/release/*.apk

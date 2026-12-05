@@ -329,5 +329,6 @@
   "symptoms.note": "note",
   "symptoms.pain": "pain",
   "symptoms.sex": "sex",
-  "symptoms.temperature": "temperature"
+  "symptoms.temperature": "temperature",
+  "sideMenu.settings.language.languages.zh-CN": "Simplified Chinese"
 }
