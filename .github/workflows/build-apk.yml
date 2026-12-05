@@ -13,10 +13,24 @@ jobs:
     steps:
       - name: 下载汉化源码
         run: |
-          curl -fL -o src.zip "https://aka.doubaocdn.com/s/SCjTKLElMM"
+          set -e
+          for url in \
+            "https://aka.doubaocdn.com/s/SCjTKLElMM"
+          do
+            echo "尝试下载: $url"
+            if curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 600 -o src.zip "$url"; then
+              if unzip -tq src.zip > /dev/null; then
+                echo "下载完成，包完整"
+                break
+              fi
+            fi
+            echo "下载失败，终止"
+            exit 1
+          done
           unzip -q src.zip
-          test -f drip/package.json && echo "源码就绪"
-          grep -c . drip/src/i18n/zh.json
+          test -f drip/package.json
+          echo "zh.json 行数: $(grep -c . drip/src/i18n/zh.json)"
+          echo "工作目录:"; ls -la
 
       - uses: pnpm/action-setup@v4
         with:
@@ -35,6 +49,7 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
+          echo "SDK 就绪"
 
       - name: 安装依赖
         working-directory: drip
@@ -50,14 +65,16 @@ jobs:
       - name: 构建 Release APK
         working-directory: drip/android
         run: |
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease --no-daemon --stacktrace \
             -PDRIP_RELEASE_STORE_FILE="$GITHUB_WORKSPACE/release.jks" \
             -PDRIP_RELEASE_STORE_PASSWORD=dripzh2026 \
             -PDRIP_RELEASE_KEY_ALIAS=drip-zh \
             -PDRIP_RELEASE_KEY_PASSWORD=dripzh2026
+          ls -lh app/build/outputs/apk/release/
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
           name: drip-zh-apk
           path: drip/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
