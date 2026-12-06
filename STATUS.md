@@ -1,8 +1,8 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-06 02:21:12 UTC
-- 提交: c56d27758af368dbcfc2a50b739f031f3520ab71
+- 时间: 2026-12-06 02:43:23 UTC
+- 提交: 209896a317bd63e550a72decdf40939e1c0d58ce
 
 ## 日志尾部
 ```
@@ -54,16 +54,16 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 25m 57s
+BUILD SUCCESSFUL in 17m 27s
 678 actionable tasks: 678 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 92M
--rw-r--r-- 1 runner runner  92M Dec  6 02:20 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec  6 02:20 baselineProfiles
--rw-r--r-- 1 runner runner  705 Dec  6 02:20 output-metadata.json
+-rw-r--r-- 1 runner runner  92M Dec  6 02:43 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec  6 02:43 baselineProfiles
+-rw-r--r-- 1 runner runner  705 Dec  6 02:43 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-Signer #1 certificate SHA-256 digest: ebbed174b8ba8fb8576730fa9801a542872fd420b61a27890ae9eab7bb5c0a82
-Signer #1 certificate SHA-1 digest: 1f8bb028e3c09f946273dd4662b22640d05f6e67
-Signer #1 certificate MD5 digest: 026907b3ad574f99377890c244cbe670
+Signer #1 certificate SHA-256 digest: 68c09980473b06e738d84e9dd90606c9a0a6d1a55b1fc0a3b331a7486cec0071
+Signer #1 certificate SHA-1 digest: 2eeadf933537d9e4b64aeae06a7352a78661ddf2
+Signer #1 certificate MD5 digest: ad5c6e4d34c6419bbb7c34c4243549d3
 92M	drip/android/app/build/outputs/apk/release/app-release.apk
 ```
