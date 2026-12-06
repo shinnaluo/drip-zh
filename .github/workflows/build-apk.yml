@@ -34,6 +34,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/pXLGUrtBgT"
             "https://aka.doubaocdn.com/s/W0B9vPBEjN"
             "https://aka.doubaocdn.com/s/eEso3MqAGF"
           )
@@ -51,6 +52,7 @@ jobs:
           test -f drip/src/lib/nfp-rules.js
           test -f drip/src/lib/conception-probability.js
           test -f drip/src/components/temperature-guide.js
+          test -f drip/src/components/calendar-day.js
           grep -q "基础体温怎么测" drip/src/i18n/zh.json
           echo "源码就绪（v3：NFP 规则引擎 + 受孕概率 + 周期统计 + 体温指南）"
 
@@ -91,6 +93,7 @@ jobs:
         working-directory: drip
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          set -e
           npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js
 
       - name: 生成签名密钥
