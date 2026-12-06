@@ -34,8 +34,8 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/W0B9vPBEjN"
             "https://aka.doubaocdn.com/s/eEso3MqAGF"
-            "https://aka.doubaocdn.com/s/SCjTKLElMM"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -48,8 +48,11 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q "阶段说明" drip/src/i18n/zh.json
-          echo "源码就绪（v2：日历图例 + 今日概览入口 + 图表列宽）"
+          test -f drip/src/lib/nfp-rules.js
+          test -f drip/src/lib/conception-probability.js
+          test -f drip/src/components/temperature-guide.js
+          grep -q "基础体温怎么测" drip/src/i18n/zh.json
+          echo "源码就绪（v3：NFP 规则引擎 + 受孕概率 + 周期统计 + 体温指南）"
 
       - name: 安装 Android SDK
         run: |
@@ -84,6 +87,12 @@ jobs:
           set -e
           pnpm install --frozen-lockfile --ignore-scripts
 
+      - name: 规则引擎单测
+        working-directory: drip
+        run: |
+          exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js
+
       - name: 生成签名密钥
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
@@ -115,7 +124,7 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v2
+          name: drip-zh-apk-v3
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
