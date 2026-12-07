@@ -40,9 +40,9 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/FBeRNPlbg4"
             "https://aka.doubaocdn.com/s/qVre7qLwQZ"
             "https://aka.doubaocdn.com/s/pXLGUrtBgT"
-            "https://aka.doubaocdn.com/s/eEso3MqAGF"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -56,15 +56,15 @@ jobs:
           unzip -q src.zip
           test -f drip/package.json
           test -f drip/src/lib/nfp-rules.js
-          test -f drip/src/lib/conception-probability.js
-          test -f drip/src/components/temperature-guide.js
           test -f drip/src/components/quick-record.js
           test -f drip/src/db/schemas/5.js
-          test -f drip/src/components/helpers/symptom-icon.js
-          grep -q "基础体温怎么测" drip/src/i18n/zh.json
+          grep -q "例假管家" drip/android/app/src/main/res/values/strings.xml
+          grep -q 'android:name="com.drip.MainActivity"' drip/android/app/src/main/AndroidManifest.xml
+          grep -q 'android:name="com.drip.MainApplication"' drip/android/app/src/main/AndroidManifest.xml
           grep -q 'applicationId "com.drip.zh"' drip/android/app/build.gradle
+          grep -q "enableProguardInReleaseBuilds = false" drip/android/app/build.gradle
           grep -q "reactNativeArchitectures=arm64-v8a" drip/android/gradle.properties
-          echo "源码就绪（v4：包名 com.drip.zh / 单架构 / R8 / 干扰标记 / LH 试纸 / 覆盖线 / 模式与孕期 / 快速记录）"
+          echo "源码就绪（v5：例假管家 / com.drip.zh / 全限定启动类 / 关闭 R8 / arm64）"
 
       - name: 安装 Android SDK
         run: |
@@ -139,13 +139,13 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           APK=drip/android/app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | head -6
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package|native-code" | head -4
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package|^application-label|^launchable-activity|native-code" | head -6
           du -h "$APK"
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v4
+          name: drip-zh-apk-v5
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
