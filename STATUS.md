@@ -1,11 +1,13 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-07 05:07:17 UTC
-- 提交: cc0e67d5b050f3fc75bd32b1ecf1c877de837c65
+- 时间: 2026-12-07 05:49:29 UTC
+- 提交: 2adc913644e8b65ac114be1cc982f2f7f9a11c6f
 
 ## 日志尾部
 ```
+> Task :react-native-safe-area-context:verifyReleaseResources
+> Task :react-native-safe-area-context:assembleRelease
 > Task :react-native-share:bundleReleaseAar
 > Task :react-native-share:mapReleaseSourceSetPaths
 > Task :react-native-share:mergeReleaseResources
@@ -48,22 +50,20 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 15m 50s
+BUILD SUCCESSFUL in 16m 2s
 666 actionable tasks: 666 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 33M
--rw-r--r-- 1 runner runner  33M Dec  7 05:06 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec  7 05:06 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec  7 05:06 output-metadata.json
+-rw-r--r-- 1 runner runner  33M Dec  7 05:48 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec  7 05:48 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec  7 05:48 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
 Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
 Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
 Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
-package: name='com.drip.zh' versionCode='61' versionName='1.2611.29.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.drip.zh' versionCode='62' versionName='1.2611.30.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 application-label:'例假管家'
-application-label-af:'例假管家'
-application-label-am:'例假管家'
-application-label-ar:'例假管家'
-application-label-as:'例假管家'
+launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
+native-code: 'arm64-v8a'
 33M	drip/android/app/build/outputs/apk/release/app-release.apk
 ```
