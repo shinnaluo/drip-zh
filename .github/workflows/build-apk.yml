@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.33.zh"
+  APP_VERSION: "1.2611.34.zh"
 
 jobs:
   build:
@@ -41,9 +41,9 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/rxDVUgo6Bi"
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
-            "https://aka.doubaocdn.com/s/L3nxW0w0hE"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -56,16 +56,19 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 65' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.33.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 66' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.34.zh"' drip/android/app/build.gradle
           grep -q "app_accent" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
+          grep -q "export default Menu" drip/src/components/menu/index.js
+          grep -q "export default MenuItem" drip/src/components/menu/menu-item.js
+          grep -q "export default AppearanceSetting" drip/src/components/settings/appearance/appearance.tsx
           if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v9：现代底部菜单 + 深色模式）"
+          echo "源码就绪（v10：修复菜单组件未导出导致白屏报错）"
 
       - name: 安装 Android SDK
         run: |
@@ -146,7 +149,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v9
+          name: drip-zh-apk-v10
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -157,12 +160,13 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           APK=drip/android/app/build/outputs/apk/release/app-release.apk
-          NAME="例假管家-${APP_VERSION}.apk"
+          NAME="drip-zh-${APP_VERSION}.apk"
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
+          - 修复：底部菜单组件漏写默认导出，导致一打开就弹「发生了意外错误」
           - 底部菜单改为悬浮胶囊样式，当前页高亮
-          - 新增深色模式：设置 → 外观，可跟随系统 / 浅色 / 深色
+          - 新增深色模式：设置 -> 外观，可跟随系统 / 浅色 / 深色
           - 深色配色覆盖首页、日历、图表、症状记录等全部页面
           - 仅 arm64-v8a，HyperOS 4 直装
           EOF
