@@ -1,13 +1,11 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-06 02:43:23 UTC
-- 提交: 209896a317bd63e550a72decdf40939e1c0d58ce
+- 时间: 2026-12-07 04:18:21 UTC
+- 提交: 11bbccaeb78f5b626994f19dfc37fb803fcc6fbd
 
 ## 日志尾部
 ```
-> Task :react-native-permissions:assembleRelease
-> Task :react-native-safe-area-context:bundleReleaseAar
 > Task :react-native-safe-area-context:mapReleaseSourceSetPaths
 > Task :react-native-safe-area-context:mergeReleaseResources
 > Task :react-native-safe-area-context:verifyReleaseResources
@@ -54,16 +52,18 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 17m 27s
-678 actionable tasks: 678 executed
+BUILD SUCCESSFUL in 15m 50s
+664 actionable tasks: 664 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
-total 92M
--rw-r--r-- 1 runner runner  92M Dec  6 02:43 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec  6 02:43 baselineProfiles
--rw-r--r-- 1 runner runner  705 Dec  6 02:43 output-metadata.json
+total 29M
+-rw-r--r-- 1 runner runner  29M Dec  7 04:17 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec  7 04:17 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec  7 04:17 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-Signer #1 certificate SHA-256 digest: 68c09980473b06e738d84e9dd90606c9a0a6d1a55b1fc0a3b331a7486cec0071
-Signer #1 certificate SHA-1 digest: 2eeadf933537d9e4b64aeae06a7352a78661ddf2
-Signer #1 certificate MD5 digest: ad5c6e4d34c6419bbb7c34c4243549d3
-92M	drip/android/app/build/outputs/apk/release/app-release.apk
+Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
+Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
+Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
+package: name='com.drip.zh' versionCode='60' versionName='1.2611.28.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+29M	drip/android/app/build/outputs/apk/release/app-release.apk
 ```
