@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.34.zh"
+  APP_VERSION: "1.2611.35.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/rxDVUgo6Bi"
+            "https://aka.doubaocdn.com/s/JleqfoAj5d"
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,9 +56,9 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 66' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.34.zh"' drip/android/app/build.gradle
-          grep -q "app_accent" drip/android/app/src/main/res/values/colors_app.xml
+          grep -q 'versionCode 67' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.35.zh"' drip/android/app/build.gradle
+          grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
           grep -q "export default Menu" drip/src/components/menu/index.js
@@ -68,7 +68,7 @@ jobs:
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v10：修复菜单组件未导出导致白屏报错）"
+          echo "源码就绪（v11：底栏精修——图标 24dp、激活块改半透明粉雾、底部留呼吸间距）"
 
       - name: 安装 Android SDK
         run: |
@@ -149,7 +149,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v10
+          name: drip-zh-apk-v11
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -164,10 +164,11 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复：底部菜单组件漏写默认导出，导致一打开就弹「发生了意外错误」
-          - 底部菜单改为悬浮胶囊样式，当前页高亮
-          - 新增深色模式：设置 -> 外观，可跟随系统 / 浅色 / 深色
-          - 深色配色覆盖首页、日历、图表、症状记录等全部页面
+          - 底栏精修：图标从 40dp 收到 24dp，胶囊更紧凑不再笨重
+          - 当前页高亮由实心色块改为半透明粉雾，四角留白，不再压满整格
+          - 未选中文字改常规字重、选中加粗，层级更清楚
+          - 底栏与手势条之间固定留 12dp 呼吸位，不再贴底
+          - 深色下高亮不再发棕，改为通透的粉调
           - 仅 arm64-v8a，HyperOS 4 直装
           EOF
           )
