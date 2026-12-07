@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.35.zh"
+  APP_VERSION: "1.2611.36.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/JleqfoAj5d"
+            "https://aka.doubaocdn.com/s/IRYEsDfiOl"
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,8 +56,8 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 67' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.35.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 68' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.36.zh"' drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
@@ -68,7 +68,7 @@ jobs:
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v11：底栏精修——图标 24dp、激活块改半透明粉雾、底部留呼吸间距）"
+          echo "源码就绪（v12：导航条透明、去底部灰条）"
 
       - name: 安装 Android SDK
         run: |
@@ -149,7 +149,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v11
+          name: drip-zh-apk-v12
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -164,11 +164,9 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 底栏精修：图标从 40dp 收到 24dp，胶囊更紧凑不再笨重
-          - 当前页高亮由实心色块改为半透明粉雾，四角留白，不再压满整格
-          - 未选中文字改常规字重、选中加粗，层级更清楚
-          - 底栏与手势条之间固定留 12dp 呼吸位，不再贴底
-          - 深色下高亮不再发棕，改为通透的粉调
+          - 去掉底部灰色条：系统导航条改全透明，关闭系统对比蒙层
+          - 窗口背景跟随主题色，不再透出系统灰底
+          - 悬浮胶囊底栏直接浮在内容上，视觉更轻
           - 仅 arm64-v8a，HyperOS 4 直装
           EOF
           )
