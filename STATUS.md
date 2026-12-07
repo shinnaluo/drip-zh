@@ -1,27 +1,11 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-07 08:43:54 UTC
-- 提交: d3c815fb7efaa4d4227bf4a3843d908ba893038b
+- 时间: 2026-12-07 09:09:06 UTC
+- 提交: 19e461560f18de461b63187281848ce7e429529d
 
 ## 日志尾部
 ```
-> Task :react-native-safe-area-context:verifyReleaseResources
-> Task :react-native-safe-area-context:assembleRelease
-> Task :react-native-share:bundleReleaseAar
-> Task :react-native-share:mapReleaseSourceSetPaths
-> Task :react-native-share:mergeReleaseResources
-> Task :react-native-share:verifyReleaseResources
-> Task :react-native-share:assembleRelease
-> Task :react-native-svg:bundleReleaseAar
-> Task :react-native-svg:mapReleaseSourceSetPaths
-> Task :react-native-svg:mergeReleaseResources
-> Task :react-native-svg:verifyReleaseResources
-> Task :react-native-svg:assembleRelease
-> Task :react-native-vector-icons_entypo:bundleReleaseAar
-> Task :react-native-vector-icons_entypo:mapReleaseSourceSetPaths
-> Task :react-native-vector-icons_entypo:mergeReleaseResources
-> Task :react-native-vector-icons_entypo:verifyReleaseResources
 > Task :react-native-vector-icons_entypo:assembleRelease
 > Task :react-native-vector-icons_fontello:bundleReleaseAar
 > Task :react-native-vector-icons_fontello:mapReleaseSourceSetPaths
@@ -50,13 +34,13 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 13m 43s
+BUILD SUCCESSFUL in 16m 21s
 666 actionable tasks: 666 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 33M
--rw-r--r-- 1 runner runner  33M Dec  7 08:43 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec  7 08:43 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec  7 08:43 output-metadata.json
+-rw-r--r-- 1 runner runner  33M Dec  7 09:08 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec  7 09:08 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec  7 09:08 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
 Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
 Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
@@ -66,4 +50,20 @@ application-label:'例假管家'
 launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
 native-code: 'arm64-v8a'
 33M	drip/android/app/build/outputs/apk/release/app-release.apk
+https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.33.zh
+title:	例假管家 1.2611.33.zh
+tag:	v1.2611.33.zh
+draft:	false
+prerelease:	false
+immutable:	false
+author:	github-actions[bot]
+created:	2026-12-07T08:47:14Z
+published:	2026-12-07T09:09:05Z
+url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.33.zh
+asset:	-1.2611.33.zh.apk
+--
+- 底部菜单改为悬浮胶囊样式，当前页高亮
+- 新增深色模式：设置 → 外观，可跟随系统 / 浅色 / 深色
+- 深色配色覆盖首页、日历、图表、症状记录等全部页面
+- 仅 arm64-v8a，HyperOS 4 直装
 ```
