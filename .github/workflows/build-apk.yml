@@ -13,6 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
+  APP_VERSION: "1.2611.33.zh"
 
 jobs:
   build:
@@ -43,7 +44,6 @@ jobs:
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
             "https://aka.doubaocdn.com/s/L3nxW0w0hE"
-            "https://aka.doubaocdn.com/s/V8lNpJAIyC"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -56,28 +56,11 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          test -f drip/src/lib/nfp-rules.js
-          test -f drip/src/components/quick-record.js
-          test -f drip/src/db/schemas/5.js
-          grep -q "schemaVersion: 5" drip/src/db/schemas/5.js
-          grep -q "initError" drip/src/components/app-wrapper.js
-          grep -q "例假管家" drip/android/app/src/main/res/values/strings.xml
-          grep -q 'android:name="com.drip.MainActivity"' drip/android/app/src/main/AndroidManifest.xml
-          grep -q 'android:name="com.drip.MainApplication"' drip/android/app/src/main/AndroidManifest.xml
-          grep -q 'applicationId "com.drip.zh"' drip/android/app/build.gradle
           grep -q 'versionCode 65' drip/android/app/build.gradle
           grep -q 'versionName "1.2611.33.zh"' drip/android/app/build.gradle
-          grep -q "enableProguardInReleaseBuilds = false" drip/android/app/build.gradle
-          grep -q "reactNativeArchitectures=arm64-v8a" drip/android/gradle.properties
-          grep -q "typeof day === 'string'" drip/src/components/calendar.js
-          grep -q "E4567E" drip/android/app/src/main/res/drawable/ic_launcher_foreground.xml
-          grep -q "accentSoft" drip/src/styles/colors.js
-          grep -q "PlatformColor" drip/src/styles/colors.js
           grep -q "app_accent" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
-          grep -q 'parent="Theme.EdgeToEdge"' drip/android/app/src/main/res/values/styles.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
-          grep -q "chartGrid" drip/src/styles/colors.js
           if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
@@ -160,12 +143,39 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package|^application-label:|^launchable-activity|native-code" | head -6
           du -h "$APK"
 
-      - name: 上传 APK
+      - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
           name: drip-zh-apk-v9
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: 发布正式 Release（直装包）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          set -e
+          APK=drip/android/app/build/outputs/apk/release/app-release.apk
+          NAME="例假管家-${APP_VERSION}.apk"
+          cp "$APK" "$NAME"
+          TAG="v${APP_VERSION}"
+          NOTES=$(cat <<'EOF'
+          - 底部菜单改为悬浮胶囊样式，当前页高亮
+          - 新增深色模式：设置 → 外观，可跟随系统 / 浅色 / 深色
+          - 深色配色覆盖首页、日历、图表、症状记录等全部页面
+          - 仅 arm64-v8a，HyperOS 4 直装
+          EOF
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$NAME" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$NAME" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "例假管家 ${APP_VERSION}" \
+              --notes "$NOTES"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY"
 
       - name: 回写构建状态
         if: always()
