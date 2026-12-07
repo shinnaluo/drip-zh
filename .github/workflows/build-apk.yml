@@ -40,6 +40,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/L3nxW0w0hE"
             "https://aka.doubaocdn.com/s/V8lNpJAIyC"
             "https://aka.doubaocdn.com/s/FBeRNPlbg4"
             "https://aka.doubaocdn.com/s/qVre7qLwQZ"
@@ -64,9 +65,12 @@ jobs:
           grep -q 'android:name="com.drip.MainActivity"' drip/android/app/src/main/AndroidManifest.xml
           grep -q 'android:name="com.drip.MainApplication"' drip/android/app/src/main/AndroidManifest.xml
           grep -q 'applicationId "com.drip.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 63' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.31.zh"' drip/android/app/build.gradle
           grep -q "enableProguardInReleaseBuilds = false" drip/android/app/build.gradle
           grep -q "reactNativeArchitectures=arm64-v8a" drip/android/gradle.properties
-          echo "源码就绪（v6：修 Realm schemaVersion=5 导致的启动卡圈）"
+          grep -q "typeof day === 'string'" drip/src/components/calendar.js
+          echo "源码就绪（v7：修日历点击日期传参错误导致的报错）"
 
       - name: 安装 Android SDK
         run: |
@@ -147,7 +151,7 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v6
+          name: drip-zh-apk-v7
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
