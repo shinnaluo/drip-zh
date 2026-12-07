@@ -40,10 +40,10 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
             "https://aka.doubaocdn.com/s/L3nxW0w0hE"
             "https://aka.doubaocdn.com/s/V8lNpJAIyC"
-            "https://aka.doubaocdn.com/s/qVre7qLwQZ"
           )
           ok=0
           for url in "${urls[@]}"; do
@@ -65,14 +65,24 @@ jobs:
           grep -q 'android:name="com.drip.MainActivity"' drip/android/app/src/main/AndroidManifest.xml
           grep -q 'android:name="com.drip.MainApplication"' drip/android/app/src/main/AndroidManifest.xml
           grep -q 'applicationId "com.drip.zh"' drip/android/app/build.gradle
-          grep -q 'versionCode 64' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.32.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 65' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.33.zh"' drip/android/app/build.gradle
           grep -q "enableProguardInReleaseBuilds = false" drip/android/app/build.gradle
           grep -q "reactNativeArchitectures=arm64-v8a" drip/android/gradle.properties
           grep -q "typeof day === 'string'" drip/src/components/calendar.js
           grep -q "E4567E" drip/android/app/src/main/res/drawable/ic_launcher_foreground.xml
           grep -q "accentSoft" drip/src/styles/colors.js
-          echo "源码就绪（v8：现代化 UI + 白底粉色图标）"
+          grep -q "PlatformColor" drip/src/styles/colors.js
+          grep -q "app_accent" drip/android/app/src/main/res/values/colors_app.xml
+          test -f drip/android/app/src/main/res/values-night/colors_app.xml
+          grep -q 'parent="Theme.EdgeToEdge"' drip/android/app/src/main/res/values/styles.xml
+          grep -q "AppearanceSetting" drip/src/components/settings/index.js
+          grep -q "chartGrid" drip/src/styles/colors.js
+          if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
+            echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
+            exit 1
+          fi
+          echo "源码就绪（v9：现代底部菜单 + 深色模式）"
 
       - name: 安装 Android SDK
         run: |
@@ -153,7 +163,7 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v8
+          name: drip-zh-apk-v9
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
