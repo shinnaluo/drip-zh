@@ -8,6 +8,12 @@ on:
 permissions:
   contents: write
 
+env:
+  # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
+  KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
+  KS_PASS: "dripzh2026"
+  KS_ALIAS: "drip-zh"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,8 +40,8 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
+            "https://aka.doubaocdn.com/s/qVre7qLwQZ"
             "https://aka.doubaocdn.com/s/pXLGUrtBgT"
-            "https://aka.doubaocdn.com/s/W0B9vPBEjN"
             "https://aka.doubaocdn.com/s/eEso3MqAGF"
           )
           ok=0
@@ -52,9 +58,13 @@ jobs:
           test -f drip/src/lib/nfp-rules.js
           test -f drip/src/lib/conception-probability.js
           test -f drip/src/components/temperature-guide.js
-          test -f drip/src/components/calendar-day.js
+          test -f drip/src/components/quick-record.js
+          test -f drip/src/db/schemas/5.js
+          test -f drip/src/components/helpers/symptom-icon.js
           grep -q "基础体温怎么测" drip/src/i18n/zh.json
-          echo "源码就绪（v3：NFP 规则引擎 + 受孕概率 + 周期统计 + 体温指南）"
+          grep -q 'applicationId "com.drip.zh"' drip/android/app/build.gradle
+          grep -q "reactNativeArchitectures=arm64-v8a" drip/android/gradle.properties
+          echo "源码就绪（v4：包名 com.drip.zh / 单架构 / R8 / 干扰标记 / LH 试纸 / 覆盖线 / 模式与孕期 / 快速记录）"
 
       - name: 安装 Android SDK
         run: |
@@ -96,14 +106,21 @@ jobs:
           set -e
           npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js
 
-      - name: 生成签名密钥
+      - name: 准备签名密钥（固定密钥优先，失败则临时生成）
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/release.jks" \
-            -alias drip-zh -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass dripzh2026 -keypass dripzh2026 \
-            -dname "CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN"
+          KS="$GITHUB_WORKSPACE/release.jks"
+          if curl -fL --retry 3 --connect-timeout 20 --max-time 300 -o "$KS" "$KEYSTORE_URL" \
+             && keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
+            echo "已使用固定签名密钥（升级覆盖安装不会冲突）"
+          else
+            echo "固定密钥下载失败，本次临时生成（下次覆盖安装会要求卸载重装）"
+            keytool -genkeypair -v -keystore "$KS" \
+              -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              -dname "CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN"
+          fi
 
       - name: 构建 Release APK
         working-directory: drip/android
@@ -112,9 +129,9 @@ jobs:
           set -e
           ./gradlew assembleRelease --no-daemon \
             -PDRIP_RELEASE_STORE_FILE="$GITHUB_WORKSPACE/release.jks" \
-            -PDRIP_RELEASE_STORE_PASSWORD=dripzh2026 \
-            -PDRIP_RELEASE_KEY_ALIAS=drip-zh \
-            -PDRIP_RELEASE_KEY_PASSWORD=dripzh2026
+            -PDRIP_RELEASE_STORE_PASSWORD="$KS_PASS" \
+            -PDRIP_RELEASE_KEY_ALIAS="$KS_ALIAS" \
+            -PDRIP_RELEASE_KEY_PASSWORD="$KS_PASS"
           ls -lh app/build/outputs/apk/release/
 
       - name: 产物检查
@@ -122,12 +139,13 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           APK=drip/android/app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | head -6
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package|native-code" | head -4
           du -h "$APK"
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v3
+          name: drip-zh-apk-v4
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
