@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.36.zh"
+  APP_VERSION: "1.2611.37.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/IRYEsDfiOl"
+            "https://aka.doubaocdn.com/s/XqV9EvCcjj"
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,19 +56,21 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 68' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.36.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 69' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.37.zh"' drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
           grep -q "export default Menu" drip/src/components/menu/index.js
+          grep -q "autoBackup" drip/src/components/settings/data-management/import-data.js
+          grep -q "useChartGrid" drip/src/styles/chart-grid.ts
           grep -q "export default MenuItem" drip/src/components/menu/menu-item.js
           grep -q "export default AppearanceSetting" drip/src/components/settings/appearance/appearance.tsx
           if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v12：导航条透明、去底部灰条）"
+          echo "源码就绪（v13：自动备份 + 深色网格 + 过渡动画）"
 
       - name: 安装 Android SDK
         run: |
@@ -149,7 +151,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v12
+          name: drip-zh-apk-v13
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -164,9 +166,10 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 去掉底部灰色条：系统导航条改全透明，关闭系统对比蒙层
-          - 窗口背景跟随主题色，不再透出系统灰底
-          - 悬浮胶囊底栏直接浮在内容上，视觉更轻
+          - 导入前自动备份：每次导入数据前先在本机留一份 CSV，保留最近 3 份
+          - 数据管理页新增提示，提醒定期导出到网盘或电脑
+          - 深色下图表网格线降到 0.16 透明度，不再抢数据
+          - 底栏高亮与页面切换加淡入过渡，切换更顺
           - 仅 arm64-v8a，HyperOS 4 直装
           EOF
           )
