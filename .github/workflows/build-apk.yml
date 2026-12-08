@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.37.zh"
+  APP_VERSION: "1.2611.38.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/XqV9EvCcjj"
+            "https://aka.doubaocdn.com/s/0Xa15mqXgS"
             "https://aka.doubaocdn.com/s/J1F9oiz0bL"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,8 +56,8 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 69' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.37.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 70' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.38.zh"' drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
@@ -70,7 +70,7 @@ jobs:
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v13：自动备份 + 深色网格 + 过渡动画）"
+          echo "源码就绪（v14：加权中位数预测）"
 
       - name: 安装 Android SDK
         run: |
@@ -110,7 +110,7 @@ jobs:
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js
+          npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js src/test/get-predicted-menses.spec.js src/test/cycle-prediction-weighted.spec.js
 
       - name: 准备签名密钥（固定密钥优先，失败则临时生成）
         run: |
@@ -151,7 +151,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v13
+          name: drip-zh-apk-v14
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -166,10 +166,10 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 导入前自动备份：每次导入数据前先在本机留一份 CSV，保留最近 3 份
-          - 数据管理页新增提示，提醒定期导出到网盘或电脑
-          - 深色下图表网格线降到 0.16 透明度，不再抢数据
-          - 底栏高亮与页面切换加淡入过渡，切换更顺
+          - 经期预测改用最近 6 个周期的加权中位数，个别异常长周期不再把预测拖后
+          - 排卵日与受孕概率同步用加权中位数推算，比平均值更稳
+          - 周期波动大时预测区间自动放宽到 ±2 天，不硬给一个准日子
+          - 新增预测回归测试并纳入 CI
           - 仅 arm64-v8a，HyperOS 4 直装
           EOF
           )
