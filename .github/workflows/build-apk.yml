@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/Oq9oXZgKvJ"
+            "https://aka.doubaocdn.com/s/JsDQRHpqOI"
             "https://aka.doubaocdn.com/s/sTwIzauOoD"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -78,6 +78,7 @@ jobs:
           grep -q "NOTIFICATION_LIGHT_COLOR" drip/src/notifications/types.ts
           grep -q "scrollToDay" drip/src/components/calendar.js
           grep -q "getDbVersion" drip/src/db/index.js
+          test -f drip/tools/check-relative-imports.js
           test -f drip/src/test/home-render.spec.js
           test ! -f drip/src/components/settings/common/password-field.js
           ! grep -q "react-native-permissions" drip/package.json
@@ -120,6 +121,13 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: 相对 import 解析检查
+        working-directory: drip
+        run: |
+          exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          set -e
+          node tools/check-relative-imports.js
 
       - name: 类型检查
         working-directory: drip
