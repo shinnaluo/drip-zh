@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.45.zh"
+  APP_VERSION: "1.2611.46.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/laYxAAXlrL"
+            "https://aka.doubaocdn.com/s/Oq9oXZgKvJ"
             "https://aka.doubaocdn.com/s/sTwIzauOoD"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,8 +56,8 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 77' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.45.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 78' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.46.zh"' drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
@@ -73,12 +73,20 @@ jobs:
           grep -q "BackupList" drip/src/components/settings/data-management/data-management.js
           grep -q "ic_launcher_monochrome" drip/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -f drip/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png
+          grep -q "1.2611.46.zh" drip/src/version.ts
+          grep -q "getFertilityEstimate" drip/src/lib/conception-probability.js
+          grep -q "NOTIFICATION_LIGHT_COLOR" drip/src/notifications/types.ts
+          grep -q "scrollToDay" drip/src/components/calendar.js
+          grep -q "getDbVersion" drip/src/db/index.js
+          test -f drip/src/test/home-render.spec.js
+          test ! -f drip/src/components/settings/common/password-field.js
+          ! grep -q "react-native-permissions" drip/package.json
           test ! -d drip/src/components/settings/language
           if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v16：仅中文包 + R8 瘦身）"
+          echo "源码就绪（v22：全面体检修复）"
 
       - name: 安装 Android SDK
         run: |
@@ -120,18 +128,12 @@ jobs:
           set -e
           npx tsc --noEmit
 
-      - name: 规则引擎单测
+      - name: 单测（全量）
         working-directory: drip
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          TZ=Europe/Berlin npx jest \
-            src/test/nfp-rules.spec.js \
-            src/test/conception-probability.spec.js \
-            src/test/get-predicted-menses.spec.js \
-            src/test/cycle-prediction-weighted.spec.js \
-            src/test/cycle-length.spec.js \
-            src/notifications/__tests__/period.spec.ts
+          TZ=Europe/Berlin npx jest --ci
 
       - name: 准备签名密钥（固定密钥优先，失败则临时生成）
         run: |
@@ -172,7 +174,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v21
+          name: drip-zh-apk-v22
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -187,19 +189,28 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复：只记经期时「易孕期」整天误报，现与受孕概率卡口径统一（无体温/黏液数据不再显示 NFP 判定）
-          - 修复：从体温提醒通知进入后按返回键会崩溃
-          - 修复：打开体温录入会把上一次体温自动写进当天（不再自动写库）
-          - 新增：快速记录写入后可直接「撤销」，写错不用翻日历
-          - 新增：自动备份列表，可一键恢复到某一备份；清空数据前也会先备份
-          - 新增：统计页补「平均经期 / 最近一次经期 / 有同房天数 / 已记录天数」
-          - 新增：底栏补「首页」「设置」，任意页面都能一键回首页
-          - 新增：经期超过 7 天的提示（之前只有文案没有逻辑），异常阈值改为与个人基线比较
-          - 优化：图表每列不再各自查库（一次算完），首页与图表的数据库查询做了缓存
-          - 优化：提醒一次排满未来 3 个周期，不再只提醒一次
-          - 清理：去掉 SD 卡读写、勿扰访问、前台服务等多余权限；删除语言切换死代码
-          - 图标：Android 13+ 主题图标改用真正的单色层；通知小图标换成新五瓣花
-          - 构建：CI 增加 TypeScript 类型检查
+          - 修复（重要）：开启生育力追踪但还没有体温/黏液数据时，首页会因解构 undefined 直接崩溃
+          - 修复：周期计算用 UTC 日期当「今天」，与界面用的本地日期不一致，早上 8 点前看预测会差一天
+          - 修复：首页「易孕/峰值」与图表淡红底各算一套，标出的日子对不上，现统一为一套算法
+          - 修复：恢复备份会直接覆盖当前数据，现在覆盖前先自动存一份
+          - 修复：备份文件名用 UTC 时间，列表里显示的时间比实际早 8 小时
+          - 修复：快速记录「房事」会顺手写入「无避孕措施」，不再替用户做这个选择
+          - 修复：导出/导入的加载转圈是假的（没 await），异常时还会一直转
+          - 修复：日历上画了排卵试纸强阳的标记，图例里却没有
+          - 修复：「关于」页版本号仍显示 1.2611.27.a，现与安装包一致
+          - 新增：怀孕模式可以手动选末次月经日期（之前只能自动推，孕周会一直错）
+          - 新增：日历加「回到今天」按钮
+          - 新增：备份列表可以单条删除
+          - 新增：开了生育力追踪却没有症状数据时，首页会提示先去记体温
+          - 优化：首页去掉单独占一张卡的模式说明，模式移到日期行
+          - 优化：设置页十个记录开关默认折叠，并显示已开启几项
+          - 优化：统计页「上次经期」不再把正在进行的那次算进去
+          - 优化：图表高度按「窗口 - 头部 - 底栏」计算，不再用 height*0.7 硬算
+          - 优化：cycleModule 与体温/症状查询加缓存，减少重复全表扫描
+          - 优化：修复 getCycleLengthStats 原地排序污染入参（会让「最近一次」取错）
+          - 清理：删除 2 个无人引用的设置组件、去掉未使用的 react-native-permissions 依赖
+          - 清理：通知底色、图表线、阴影色统一走常量，不再散落硬编码色值
+          - 测试：修好全部 8 个历史失败用例，单测 31 个套件 / 194 个用例全绿，CI 改为跑全量
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
