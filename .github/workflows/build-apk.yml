@@ -41,7 +41,7 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "b244da81c6ebac1ee74e6b3eb0178fad8a6adfe7e13dfb5cb5bd97bb05816767  src.zip" | sha256sum -c -
+          echo "fa47d8fba29909218eaf1470d06d9dcce68c99717ad12520d971b32665bb8237  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
           grep -q '1.2611.51.zh' drip/package.json
@@ -174,7 +174,18 @@ jobs:
             echo "症状点颜色又写死成字符串 white"
             exit 1
           fi
-          echo "源码就绪（v27：第六轮体检修复）"
+          grep -q "app_on_accent" drip/android/app/src/main/res/values/colors_app.xml
+          grep -q "app_on_accent" drip/android/app/src/main/res/values-night/colors_app.xml
+          grep -q "Colors.onAccent" drip/src/components/common/button.tsx
+          if grep -q "backgroundColor: Colors.purple," drip/src/components/cycle-day/select-tab-group.js; then
+            echo "分段按钮选中态又用 ink 当底色，深色主题会白底白字"
+            exit 1
+          fi
+          if grep -q "color: Colors.white," drip/src/components/cycle-day/select-tab-group.js; then
+            echo "分段按钮又写死白字"
+            exit 1
+          fi
+          echo "源码就绪（v27：第六轮体检修复 + 深色按钮）"
 
       - name: 安装 Android SDK
         run: |
