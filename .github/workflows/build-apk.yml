@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.49.zh"
+  APP_VERSION: "1.2611.50.zh"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "ef82d0d369a1182b9279cd56a9c4833389c7ce09591ab88c7163aea9636568ce  src.zip" | sha256sum -c -
+          echo "7fb6d947a854047034411032668798399dade16f3fc0b8bfa53d8363d2424b63  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.49.zh' drip/package.json
-          grep -q '"versionCode": 81' drip/package.json
+          grep -q '1.2611.50.zh' drip/package.json
+          grep -q '"versionCode": 82' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -74,7 +74,7 @@ jobs:
           test -f drip/src/components/stats/cycle-length-chart.js
           test -f drip/src/test/import-export.spec.js
           grep -q "closeDb" drip/src/db/index.js
-          grep -q "RELOCK_AFTER_MS" drip/src/components/app-wrapper.js
+          grep -q "relockMinutesObservable" drip/src/components/app-wrapper.js
           grep -q "navigateTab" drip/src/components/app.js
           grep -q "resolveTab" drip/src/components/menu/index.js
           grep -q "component: 'Appearance'" drip/src/components/pages.js
@@ -96,7 +96,7 @@ jobs:
           grep -q "isEnumColumn" drip/src/lib/import-export/export-to-csv.js
           grep -q "isFutureDate" drip/src/db/index.js
           grep -q "length > 0 && length <= maxCycleLength" drip/src/lib/cycle.js
-          grep -q "key={currentPage}" drip/src/components/app.js
+          grep -q "pageKey" drip/src/components/app.js
           grep -q "appendSettingsLine" drip/src/components/settings/data-management/export-data.js
           grep -q "splitSettingsLine" drip/src/lib/import-export/import-from-csv.js
           grep -q "splitSettingsLine" drip/src/test/settings-line.spec.js
@@ -121,6 +121,31 @@ jobs:
             echo "定制页的整卡 Pressable 又回来了"
             exit 1
           fi
+          grep -q "symptom !== 'note' && isFutureDate(date)" drip/src/db/index.js
+          grep -q "visibleSymptoms" drip/src/components/cycle-day/cycle-day-overview.js
+          grep -q "AVOID_WINDOW_OFFSETS" drip/src/components/home.js
+          grep -q "avoidWindowLegend" drip/src/components/home.js
+          grep -q "windowCellToday" drip/src/components/home.js
+          grep -q "RELOCK_MINUTES_OPTIONS" drip/src/local-storage.ts
+          grep -q "relockMinutesOption" drip/src/components/settings/password/index.js
+          grep -q "rowHintWithSettings" drip/src/components/settings/data-management/backup-list.js
+          grep -q "splitSettingsLine(content).settings" drip/src/components/settings/data-management/backup-list.js
+          grep -q "withSettings" drip/src/components/settings/data-management/export-data.js
+          grep -q "SETTINGS_VERSION" drip/src/lib/import-export/settings-line.js
+          grep -q "dateYesterday" drip/src/components/quick-record.js
+          grep -q "written by a newer format" drip/src/test/settings-line.spec.js
+          if grep -rq "Sizes.tiny" drip/src; then
+            echo "字号 tiny 又被当间距用了"
+            exit 1
+          fi
+          if grep -q "cycleData.mean = formatDecimal" drip/src/components/stats/index.js; then
+            echo "统计页又把 mean 就地改成了字符串"
+            exit 1
+          fi
+          if grep -q "tiny: scale(7)" drip/src/styles/typography.ts; then
+            echo "typography 里删掉的 tiny 又回来了"
+            exit 1
+          fi
           test -f drip/src/test/home-render.spec.js
           test ! -f drip/src/components/settings/common/password-field.js
           ! grep -q "react-native-permissions" drip/package.json
@@ -129,7 +154,7 @@ jobs:
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v22：全面体检修复）"
+          echo "源码就绪（v26：第五轮体检修复）"
 
       - name: 安装 Android SDK
         run: |
