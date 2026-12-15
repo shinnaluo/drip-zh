@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.54.zh"
+  APP_VERSION: "1.2611.55.zh"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "287c0e734c0ac84dd486214322518e6bdfc905df49ebb70f046b1046f2728d3c  src.zip" | sha256sum -c -
+          echo "3f09ab3c129ab1531515c6459868ea6a1f7639687a71e371a3035d2d3a67a703  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.54.zh' drip/package.json
-          grep -q '"versionCode": 86' drip/package.json
+          grep -q '1.2611.55.zh' drip/package.json
+          grep -q '"versionCode": 87' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -222,7 +222,13 @@ jobs:
             echo "已删掉的语言设置文案又出现了"
             exit 1
           fi
-          echo "源码就绪（v30：第九轮体检修复）"
+          grep -q "MAX_BAND = 18" drip/src/lib/cycle.js
+          if grep -q "MAX_BAND = 12" drip/src/lib/cycle.js; then
+            echo "预测区间上限又退回 ±12，长尾会被裁掉"
+            exit 1
+          fi
+          grep -q "可能范围" drip/src/i18n/zh.json
+          echo "源码就绪（v31：预测区间放宽到 ±18）"
 
       - name: 安装 Android SDK
         run: |
