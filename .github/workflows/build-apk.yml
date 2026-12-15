@@ -41,7 +41,7 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "7fb6d947a854047034411032668798399dade16f3fc0b8bfa53d8363d2424b63  src.zip" | sha256sum -c -
+          echo "a1f4d18a880506c4b476246d520517ba97a6a9a44a7b404f71a832e29a68ca78  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
           grep -q '1.2611.50.zh' drip/package.json
