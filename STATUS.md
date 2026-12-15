@@ -1,11 +1,12 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-15 05:58:51 UTC
-- 提交: 5fe5a61b9c19a5e7e0ec7dc1065e4487e8f4c0c9
+- 时间: 2026-12-15 06:16:04 UTC
+- 提交: a23c29b38abaed72682df978800124020919ccd6
 
 ## 日志尾部
 ```
+> Task :react-native-vector-icons_icomoon:mergeReleaseResources
 > Task :react-native-vector-icons_icomoon:verifyReleaseResources
 > Task :react-native-vector-icons_icomoon:assembleRelease
 > Task :realm:bundleReleaseAar
@@ -25,23 +26,22 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 17m 38s
+BUILD SUCCESSFUL in 10m 52s
 651 actionable tasks: 651 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 14M
--rw-r--r-- 1 runner runner  14M Dec 15 05:58 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec 15 05:58 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec 15 05:58 output-metadata.json
+-rw-r--r-- 1 runner runner  14M Dec 15 06:15 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec 15 06:15 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec 15 06:15 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-Signer #1 certificate SHA-256 digest: 8cfd3ace5ecf07ec0c017c86814b43a3d79233880263d09ca86bbd5a1335e373
-Signer #1 certificate SHA-1 digest: 4d99213623183bdb7bccba901bf1073d85afb0d5
-Signer #1 certificate MD5 digest: 178f07ef9758bd44f0f842dc254b56dc
+Signer #1 certificate SHA-256 digest: ae033d7784e280d9a7fc04d6ad93c84f89b57e2841bf29c5b8f99c0b5a91eca6
+Signer #1 certificate SHA-1 digest: ab88b2dec50325c94e9b57e72b1180c0b94c14fd
+Signer #1 certificate MD5 digest: 36a520f4c304c496d4ae018d7764ef9d
 package: name='com.drip.zh' versionCode='77' versionName='1.2611.45.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 application-label:'例假管家'
 launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
 native-code: 'arm64-v8a'
 14M	drip/android/app/build/outputs/apk/release/app-release.apk
-https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.45.zh
 title:	例假管家 1.2611.45.zh
 tag:	v1.2611.45.zh
 draft:	false
