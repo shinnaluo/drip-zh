@@ -105,7 +105,7 @@ jobs:
           grep -q "onToday" drip/src/components/cycle-day/cycle-day-overview.js
           grep -q "backToToday" drip/src/components/cycle-day/symptom-page-title.js
           grep -q "autoCapitalize" drip/src/components/common/app-text-input.js
-          grep -q "Spacing.xxs" drip/src/styles/spacing.js
+          grep -q "xxs: scale(2)" drip/src/styles/spacing.js
           grep -q "pregnantHint" drip/src/components/settings/customization/index.js
           grep -q "app.notifee.core.ForegroundService" drip/android/app/src/release/AndroidManifest.xml
           grep -q "isSymptomToggleOn" drip/src/components/helpers/symptom-toggles.js
