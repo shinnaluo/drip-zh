@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/a20bqgsVGZ"
+            "https://aka.doubaocdn.com/s/laYxAAXlrL"
             "https://aka.doubaocdn.com/s/sTwIzauOoD"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
