@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.47.zh"
+  APP_VERSION: "1.2611.48.zh"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "55e879af8e6f33de42318505c690cd1ccff91e0e0fe4dbc52d74225a7b8cf470  src.zip" | sha256sum -c -
+          echo "d605b555dbdb10579824451df99d6aca998ceeedde436455bc88e5c04212c502  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.47.zh' drip/package.json
-          grep -q '"versionCode": 79' drip/package.json
+          grep -q '1.2611.48.zh' drip/package.json
+          grep -q '"versionCode": 80' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -73,6 +73,17 @@ jobs:
           test -f drip/src/components/note-search.js
           test -f drip/src/components/stats/cycle-length-chart.js
           test -f drip/src/test/import-export.spec.js
+          grep -q "closeDb" drip/src/db/index.js
+          grep -q "RELOCK_AFTER_MS" drip/src/components/app-wrapper.js
+          grep -q "navigateTab" drip/src/components/app.js
+          grep -q "resolveTab" drip/src/components/menu/index.js
+          grep -q "component: 'Appearance'" drip/src/components/pages.js
+          grep -q "clearBackupsExcept" drip/src/components/settings/data-management/delete-data.js
+          grep -q "periodReminderTime" drip/src/notifications/period.ts
+          grep -q "clearBackupsExcept" drip/src/components/settings/data-management/backup.js
+          grep -q "saveDocuments" drip/src/components/settings/data-management/backup-list.js
+          grep -q "daysToOvulation" drip/src/components/home.js
+          grep -q "buildCsvPayload" drip/src/components/settings/data-management/export-data.js
           test -f drip/src/styles/radius.js
           grep -q "reloadSettings" drip/src/local-storage.ts
           grep -q "periodReminderHour" drip/src/notifications/period.ts
