@@ -13,7 +13,7 @@ env:
   KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.44.zh"
+  APP_VERSION: "1.2611.45.zh"
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           urls=(
-            "https://aka.doubaocdn.com/s/GSE8bJaWcX"
+            "https://aka.doubaocdn.com/s/AY0F2uTxTI"
             "https://aka.doubaocdn.com/s/sTwIzauOoD"
             "https://aka.doubaocdn.com/s/vpdd2e0mRb"
           )
@@ -56,8 +56,8 @@ jobs:
           test "$ok" = "1"
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 76' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.44.zh"' drip/android/app/build.gradle
+          grep -q 'versionCode 77' drip/android/app/build.gradle
+          grep -q 'versionName "1.2611.45.zh"' drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
@@ -68,6 +68,12 @@ jobs:
           grep -q "lng: 'zh-CN'" drip/src/i18n/i18n.js
           grep -q "export default MenuItem" drip/src/components/menu/menu-item.js
           grep -q "export default AppearanceSetting" drip/src/components/settings/appearance/appearance.tsx
+          grep -q "hasFertilitySymptoms" drip/src/lib/sympto-adapter.js
+          grep -q "clearSymptom" drip/src/db/index.js
+          grep -q "BackupList" drip/src/components/settings/data-management/data-management.js
+          grep -q "ic_launcher_monochrome" drip/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -f drip/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png
+          test ! -d drip/src/components/settings/language
           if grep -q "uiMode" drip/android/app/src/main/AndroidManifest.xml; then
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
@@ -107,12 +113,25 @@ jobs:
           set -e
           pnpm install --frozen-lockfile --ignore-scripts
 
+      - name: 类型检查
+        working-directory: drip
+        run: |
+          exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
+          set -e
+          npx tsc --noEmit
+
       - name: 规则引擎单测
         working-directory: drip
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          npx jest src/test/nfp-rules.spec.js src/test/conception-probability.spec.js src/test/get-predicted-menses.spec.js src/test/cycle-prediction-weighted.spec.js
+          TZ=Europe/Berlin npx jest \
+            src/test/nfp-rules.spec.js \
+            src/test/conception-probability.spec.js \
+            src/test/get-predicted-menses.spec.js \
+            src/test/cycle-prediction-weighted.spec.js \
+            src/test/cycle-length.spec.js \
+            src/notifications/__tests__/period.spec.ts
 
       - name: 准备签名密钥（固定密钥优先，失败则临时生成）
         run: |
@@ -153,7 +172,7 @@ jobs:
       - name: 上传 APK（构建产物）
         uses: actions/upload-artifact@v4
         with:
-          name: drip-zh-apk-v20
+          name: drip-zh-apk-v21
           path: drip/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -168,11 +187,19 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 只保留中文语言包，英文/德文翻译不再打进安装包
-          - 开启 R8 代码瘦身与资源压缩，去掉语言切换入口
-          - native 库改为压缩存放，安装包体积明显下降
-          - 其余功能与上一版一致（直存导出、自动备份、加权中位数预测、深色模式、悬浮底栏）
-          - 仅 arm64-v8a，HyperOS 4 直装
+          - 修复：只记经期时「易孕期」整天误报，现与受孕概率卡口径统一（无体温/黏液数据不再显示 NFP 判定）
+          - 修复：从体温提醒通知进入后按返回键会崩溃
+          - 修复：打开体温录入会把上一次体温自动写进当天（不再自动写库）
+          - 新增：快速记录写入后可直接「撤销」，写错不用翻日历
+          - 新增：自动备份列表，可一键恢复到某一备份；清空数据前也会先备份
+          - 新增：统计页补「平均经期 / 最近一次经期 / 有同房天数 / 已记录天数」
+          - 新增：底栏补「首页」「设置」，任意页面都能一键回首页
+          - 新增：经期超过 7 天的提示（之前只有文案没有逻辑），异常阈值改为与个人基线比较
+          - 优化：图表每列不再各自查库（一次算完），首页与图表的数据库查询做了缓存
+          - 优化：提醒一次排满未来 3 个周期，不再只提醒一次
+          - 清理：去掉 SD 卡读写、勿扰访问、前台服务等多余权限；删除语言切换死代码
+          - 图标：Android 13+ 主题图标改用真正的单色层；通知小图标换成新五瓣花
+          - 构建：CI 增加 TypeScript 类型检查
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
