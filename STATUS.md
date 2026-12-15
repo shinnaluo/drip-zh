@@ -1,69 +1,69 @@
 # CI 构建状态
 
-- 结果: cancelled
-- 时间: 2026-12-15 05:36:55 UTC
-- 提交: 709d0ddaa690f50c46d4d3b843d546e1a596cfd0
+- 结果: success
+- 时间: 2026-12-15 05:58:51 UTC
+- 提交: 5fe5a61b9c19a5e7e0ec7dc1065e4487e8f4c0c9
 
 ## 日志尾部
 ```
+> Task :react-native-vector-icons_icomoon:verifyReleaseResources
+> Task :react-native-vector-icons_icomoon:assembleRelease
+> Task :realm:bundleReleaseAar
+> Task :realm:mapReleaseSourceSetPaths
+> Task :realm:mergeReleaseResources
+> Task :realm:verifyReleaseResources
+> Task :realm:assembleRelease
+WARNING: The following problems were found when resolving the SDK location:
+Where: sdk.dir property in local.properties file. Problem: Directory does not exist
 
-SDK 就绪
-Lockfile is up to date, resolution step is skipped
-Packages: +1072
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Progress: resolved 0, reused 0, downloaded 1, added 0
-Progress: resolved 0, reused 0, downloaded 32, added 6
-Progress: resolved 0, reused 0, downloaded 47, added 10
-Progress: resolved 0, reused 0, downloaded 48, added 10
-Progress: resolved 0, reused 0, downloaded 134, added 40
-Progress: resolved 0, reused 0, downloaded 143, added 43
-Progress: resolved 0, reused 0, downloaded 143, added 44
-Progress: resolved 0, reused 0, downloaded 341, added 150
-Progress: resolved 0, reused 0, downloaded 648, added 350
-Progress: resolved 0, reused 0, downloaded 960, added 624
-Progress: resolved 0, reused 0, downloaded 1026, added 1072, done
 
-Done in 24.6s using pnpm v10.33.0
-PASS src/test/get-predicted-menses.spec.js
-PASS src/notifications/__tests__/period.spec.ts
-  ● Console
+[Incubating] Problems report is available at: file:///home/runner/work/drip-zh/drip-zh/drip/android/build/reports/problems/problems-report.html
 
-    console.info
-      🌐 i18next is maintained with support from Locize — consider powering your project with managed localization (AI, CDN, integrations): https://locize.com 💙
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
-      at I18n.init (node_modules/i18next/dist/cjs/i18next.js:1772:90)
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
-PASS src/test/cycle-prediction-weighted.spec.js
-PASS src/test/nfp-rules.spec.js
-PASS src/test/cycle-length.spec.js
-PASS src/test/conception-probability.spec.js
+For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-Test Suites: 6 passed, 6 total
-Tests:       50 passed, 50 total
-Snapshots:   0 total
-Time:        1.793 s
-Ran all test suites matching /src\/test\/nfp-rules.spec.js|src\/test\/conception-probability.spec.js|src\/test\/get-predicted-menses.spec.js|src\/test\/cycle-prediction-weighted.spec.js|src\/test\/cycle-length.spec.js|src\/notifications\/__tests__\/period.spec.ts/i.
-  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                 Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-固定密钥下载失败，本次临时生成（下次覆盖安装会要求卸载重装）
-Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 10,000 days
-	for: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-[Storing /home/runner/work/drip-zh/drip-zh/release.jks]
-Downloading https://services.gradle.org/distributions/gradle-9.0.0-bin.zip
-............10%.............20%.............30%.............40%.............50%............60%.............70%.............80%.............90%.............100%
-
-Welcome to Gradle 9.0.0!
-
-Here are the highlights of this release:
- - Configuration Cache is the recommended execution mode
- - Gradle requires JVM 17 or higher to run
- - Build scripts use Kotlin 2.2 and Groovy 4.0
- - Improved Kotlin DSL script compilation avoidance
-
-For more details see https://docs.gradle.org/9.0.0/release-notes.html
-
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
+BUILD SUCCESSFUL in 17m 38s
+651 actionable tasks: 651 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
+total 14M
+-rw-r--r-- 1 runner runner  14M Dec 15 05:58 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec 15 05:58 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec 15 05:58 output-metadata.json
+Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
+Signer #1 certificate SHA-256 digest: 8cfd3ace5ecf07ec0c017c86814b43a3d79233880263d09ca86bbd5a1335e373
+Signer #1 certificate SHA-1 digest: 4d99213623183bdb7bccba901bf1073d85afb0d5
+Signer #1 certificate MD5 digest: 178f07ef9758bd44f0f842dc254b56dc
+package: name='com.drip.zh' versionCode='77' versionName='1.2611.45.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+application-label:'例假管家'
+launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
+native-code: 'arm64-v8a'
+14M	drip/android/app/build/outputs/apk/release/app-release.apk
+https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.45.zh
+title:	例假管家 1.2611.45.zh
+tag:	v1.2611.45.zh
+draft:	false
+prerelease:	false
+immutable:	false
+author:	github-actions[bot]
+created:	2026-12-15T05:39:45Z
+published:	2026-12-15T05:58:50Z
+url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.45.zh
+asset:	drip-zh-1.2611.45.zh.apk
+--
+- 修复：只记经期时「易孕期」整天误报，现与受孕概率卡口径统一（无体温/黏液数据不再显示 NFP 判定）
+- 修复：从体温提醒通知进入后按返回键会崩溃
+- 修复：打开体温录入会把上一次体温自动写进当天（不再自动写库）
+- 新增：快速记录写入后可直接「撤销」，写错不用翻日历
+- 新增：自动备份列表，可一键恢复到某一备份；清空数据前也会先备份
+- 新增：统计页补「平均经期 / 最近一次经期 / 有同房天数 / 已记录天数」
+- 新增：底栏补「首页」「设置」，任意页面都能一键回首页
+- 新增：经期超过 7 天的提示（之前只有文案没有逻辑），异常阈值改为与个人基线比较
+- 优化：图表每列不再各自查库（一次算完），首页与图表的数据库查询做了缓存
+- 优化：提醒一次排满未来 3 个周期，不再只提醒一次
+- 清理：去掉 SD 卡读写、勿扰访问、前台服务等多余权限；删除语言切换死代码
+- 图标：Android 13+ 主题图标改用真正的单色层；通知小图标换成新五瓣花
+- 构建：CI 增加 TypeScript 类型检查
 ```
