@@ -1,69 +1,69 @@
 # CI 构建状态
 
-- 结果: success
-- 时间: 2026-12-09 02:56:31 UTC
-- 提交: a45974df5fb0cfd7c3f6fc0f41d8743302e084de
+- 结果: cancelled
+- 时间: 2026-12-15 05:36:55 UTC
+- 提交: 709d0ddaa690f50c46d4d3b843d546e1a596cfd0
 
 ## 日志尾部
 ```
-> Task :react-native-vector-icons_fontello:bundleReleaseAar
-> Task :react-native-vector-icons_fontello:mapReleaseSourceSetPaths
-> Task :react-native-vector-icons_fontello:mergeReleaseResources
-> Task :react-native-vector-icons_fontello:verifyReleaseResources
-> Task :react-native-vector-icons_fontello:assembleRelease
-> Task :react-native-vector-icons_icomoon:bundleReleaseAar
-> Task :react-native-vector-icons_icomoon:mapReleaseSourceSetPaths
-> Task :react-native-vector-icons_icomoon:mergeReleaseResources
-> Task :react-native-vector-icons_icomoon:verifyReleaseResources
-> Task :react-native-vector-icons_icomoon:assembleRelease
-> Task :realm:bundleReleaseAar
-> Task :realm:mapReleaseSourceSetPaths
-> Task :realm:mergeReleaseResources
-> Task :realm:verifyReleaseResources
-> Task :realm:assembleRelease
-WARNING: The following problems were found when resolving the SDK location:
-Where: sdk.dir property in local.properties file. Problem: Directory does not exist
 
+SDK 就绪
+Lockfile is up to date, resolution step is skipped
+Packages: +1072
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 0, downloaded 1, added 0
+Progress: resolved 0, reused 0, downloaded 32, added 6
+Progress: resolved 0, reused 0, downloaded 47, added 10
+Progress: resolved 0, reused 0, downloaded 48, added 10
+Progress: resolved 0, reused 0, downloaded 134, added 40
+Progress: resolved 0, reused 0, downloaded 143, added 43
+Progress: resolved 0, reused 0, downloaded 143, added 44
+Progress: resolved 0, reused 0, downloaded 341, added 150
+Progress: resolved 0, reused 0, downloaded 648, added 350
+Progress: resolved 0, reused 0, downloaded 960, added 624
+Progress: resolved 0, reused 0, downloaded 1026, added 1072, done
 
-[Incubating] Problems report is available at: file:///home/runner/work/drip-zh/drip-zh/drip/android/build/reports/problems/problems-report.html
+Done in 24.6s using pnpm v10.33.0
+PASS src/test/get-predicted-menses.spec.js
+PASS src/notifications/__tests__/period.spec.ts
+  ● Console
 
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+    console.info
+      🌐 i18next is maintained with support from Locize — consider powering your project with managed localization (AI, CDN, integrations): https://locize.com 💙
 
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+      at I18n.init (node_modules/i18next/dist/cjs/i18next.js:1772:90)
 
-For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+PASS src/test/cycle-prediction-weighted.spec.js
+PASS src/test/nfp-rules.spec.js
+PASS src/test/cycle-length.spec.js
+PASS src/test/conception-probability.spec.js
 
-BUILD SUCCESSFUL in 17m 30s
-651 actionable tasks: 651 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
-total 14M
--rw-r--r-- 1 runner runner  14M Dec  9 02:55 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec  9 02:55 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec  9 02:55 output-metadata.json
-Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
-Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
-Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
-package: name='com.drip.zh' versionCode='76' versionName='1.2611.44.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
-application-label:'例假管家'
-launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
-native-code: 'arm64-v8a'
-14M	drip/android/app/build/outputs/apk/release/app-release.apk
-https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.44.zh
-title:	例假管家 1.2611.44.zh
-tag:	v1.2611.44.zh
-draft:	false
-prerelease:	false
-immutable:	false
-author:	github-actions[bot]
-created:	2026-12-09T02:37:30Z
-published:	2026-12-09T02:56:31Z
-url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.44.zh
-asset:	drip-zh-1.2611.44.zh.apk
---
-- 只保留中文语言包，英文/德文翻译不再打进安装包
-- 开启 R8 代码瘦身与资源压缩，去掉语言切换入口
-- native 库改为压缩存放，安装包体积明显下降
-- 其余功能与上一版一致（直存导出、自动备份、加权中位数预测、深色模式、悬浮底栏）
-- 仅 arm64-v8a，HyperOS 4 直装
+Test Suites: 6 passed, 6 total
+Tests:       50 passed, 50 total
+Snapshots:   0 total
+Time:        1.793 s
+Ran all test suites matching /src\/test\/nfp-rules.spec.js|src\/test\/conception-probability.spec.js|src\/test\/get-predicted-menses.spec.js|src\/test\/cycle-prediction-weighted.spec.js|src\/test\/cycle-length.spec.js|src\/notifications\/__tests__\/period.spec.ts/i.
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+固定密钥下载失败，本次临时生成（下次覆盖安装会要求卸载重装）
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 10,000 days
+	for: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
+[Storing /home/runner/work/drip-zh/drip-zh/release.jks]
+Downloading https://services.gradle.org/distributions/gradle-9.0.0-bin.zip
+............10%.............20%.............30%.............40%.............50%............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 9.0.0!
+
+Here are the highlights of this release:
+ - Configuration Cache is the recommended execution mode
+ - Gradle requires JVM 17 or higher to run
+ - Build scripts use Kotlin 2.2 and Groovy 4.0
+ - Improved Kotlin DSL script compilation avoidance
+
+For more details see https://docs.gradle.org/9.0.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
 ```
