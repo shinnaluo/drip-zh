@@ -10,7 +10,6 @@ permissions:
 
 env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
-  KEYSTORE_URL: "https://aka.doubaocdn.com/s/VAi1P0PpL9"
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
   APP_VERSION: "1.2611.46.zh"
@@ -36,24 +35,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: 下载汉化源码
+      - name: 解包汉化源码
         run: |
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
-          urls=(
-            "https://aka.doubaocdn.com/s/JsDQRHpqOI"
-            "https://aka.doubaocdn.com/s/sTwIzauOoD"
-            "https://aka.doubaocdn.com/s/vpdd2e0mRb"
-          )
-          ok=0
-          for url in "${urls[@]}"; do
-            echo "尝试下载: $url"
-            if curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 900 -o src.zip "$url"; then
-              if unzip -tq src.zip > /dev/null; then ok=1; break; fi
-            fi
-            echo "该地址失败，换下一个"
-          done
-          test "$ok" = "1"
+          # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
+          base64 -d .ci/src.zip.b64 > src.zip
+          echo "e91cbc852f75b88e85a1991321bbe6748e84e5bbf66c274632109867a6733457  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
           grep -q 'versionCode 78' drip/android/app/build.gradle
@@ -148,8 +136,8 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           KS="$GITHUB_WORKSPACE/release.jks"
-          if curl -fL --retry 3 --connect-timeout 20 --max-time 300 -o "$KS" "$KEYSTORE_URL" \
-             && keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
+          base64 -d .ci/keystore.b64 > "$KS" || true
+          if keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
             echo "已使用固定签名密钥（升级覆盖安装不会冲突）"
           else
             echo "固定密钥下载失败，本次临时生成（下次覆盖安装会要求卸载重装）"
