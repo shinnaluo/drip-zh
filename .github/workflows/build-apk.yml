@@ -64,7 +64,7 @@ jobs:
           grep -q "BackupList" drip/src/components/settings/data-management/data-management.js
           grep -q "ic_launcher_monochrome" drip/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -f drip/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png
-          grep -q "1.2611.46.zh" drip/src/version.ts
+          grep -q "package.json" drip/src/version.ts
           grep -q "getFertilityEstimate" drip/src/lib/conception-probability.js
           grep -q "NOTIFICATION_LIGHT_COLOR" drip/src/notifications/types.ts
           grep -q "scrollToDay" drip/src/components/calendar.js
