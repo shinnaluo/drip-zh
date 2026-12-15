@@ -48,7 +48,7 @@ jobs:
           grep -q '"versionCode": 79' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
-          grep -q "drip/package.json" drip/android/app/build.gradle
+          grep -q "../../package.json" drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
