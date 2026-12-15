@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.50.zh"
+  APP_VERSION: "1.2611.51.zh"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "a1f4d18a880506c4b476246d520517ba97a6a9a44a7b404f71a832e29a68ca78  src.zip" | sha256sum -c -
+          echo "b244da81c6ebac1ee74e6b3eb0178fad8a6adfe7e13dfb5cb5bd97bb05816767  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.50.zh' drip/package.json
-          grep -q '"versionCode": 82' drip/package.json
+          grep -q '1.2611.51.zh' drip/package.json
+          grep -q '"versionCode": 83' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -154,7 +154,27 @@ jobs:
             echo "manifest 仍包含 uiMode，深色模式不会重建 Activity"
             exit 1
           fi
-          echo "源码就绪（v26：第五轮体检修复）"
+          grep -q "getPredictionWindows" drip/src/lib/cycle.js
+          grep -q "periodPredictionObservable(onPeriodInputChange, false)" drip/src/notifications/setup-reminders.ts
+          grep -q "backupHasSettings" drip/src/components/settings/data-management/backup.js
+          grep -q "BACKUP_LIMIT_OPTIONS" drip/src/local-storage.ts
+          grep -q "ShareSummary" drip/src/components/stats/index.js
+          grep -q "lmpIsGuessed" drip/src/components/settings/customization/index.js
+          grep -q "recordedCycleDays" drip/src/components/stats/index.js
+          grep -q "getPredictionWindows()" drip/src/components/calendar.js
+          if grep -q "color={'black'}" drip/src/components/header/hamburger-menu.js; then
+            echo "汉堡菜单关闭按钮又写死了黑色，深色主题下看不见"
+            exit 1
+          fi
+          if grep -q "middleIndex" drip/src/components/calendar.js; then
+            echo "日历又用数组正中间当实心格，偶数天窗口会整段消失"
+            exit 1
+          fi
+          if grep -q "'white' : symptomColor" drip/src/components/chart/symptom-cell.js; then
+            echo "症状点颜色又写死成字符串 white"
+            exit 1
+          fi
+          echo "源码就绪（v27：第六轮体检修复）"
 
       - name: 安装 Android SDK
         run: |
