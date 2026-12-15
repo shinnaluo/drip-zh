@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.48.zh"
+  APP_VERSION: "1.2611.49.zh"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "d605b555dbdb10579824451df99d6aca998ceeedde436455bc88e5c04212c502  src.zip" | sha256sum -c -
+          echo "ef82d0d369a1182b9279cd56a9c4833389c7ce09591ab88c7163aea9636568ce  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.48.zh' drip/package.json
-          grep -q '"versionCode": 80' drip/package.json
+          grep -q '1.2611.49.zh' drip/package.json
+          grep -q '"versionCode": 81' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -94,6 +94,33 @@ jobs:
           grep -q "applyBackupSettings" drip/src/components/settings/data-management/backup-list.js
           grep -q "missingDate" drip/src/lib/import-export/import-from-csv.js
           grep -q "isEnumColumn" drip/src/lib/import-export/export-to-csv.js
+          grep -q "isFutureDate" drip/src/db/index.js
+          grep -q "length > 0 && length <= maxCycleLength" drip/src/lib/cycle.js
+          grep -q "key={currentPage}" drip/src/components/app.js
+          grep -q "appendSettingsLine" drip/src/components/settings/data-management/export-data.js
+          grep -q "splitSettingsLine" drip/src/lib/import-export/import-from-csv.js
+          grep -q "splitSettingsLine" drip/src/test/settings-line.spec.js
+          grep -q "maxFontSizeMultiplier" drip/src/components/menu/menu-item.js
+          grep -q "React.memo(DayColumn)" drip/src/components/chart/day-column.js
+          grep -q "onToday" drip/src/components/cycle-day/cycle-day-overview.js
+          grep -q "backToToday" drip/src/components/cycle-day/symptom-page-title.js
+          grep -q "autoCapitalize" drip/src/components/common/app-text-input.js
+          grep -q "Spacing.xxs" drip/src/styles/spacing.js
+          grep -q "pregnantHint" drip/src/components/settings/customization/index.js
+          grep -q "app.notifee.core.ForegroundService" drip/android/app/src/release/AndroidManifest.xml
+          grep -q "isSymptomToggleOn" drip/src/components/helpers/symptom-toggles.js
+          if grep -q "Sizes.medium" drip/src/components/note-search.js; then
+            echo "note-search 又用了不存在的 Sizes.medium"
+            exit 1
+          fi
+          if grep -q "toCalFormat" drip/src/components/helpers/calendar.js; then
+            echo "helpers/calendar.js 的死代码又回来了"
+            exit 1
+          fi
+          if grep -q "sliderDisabledPrompt" drip/src/components/settings/customization/index.js; then
+            echo "定制页的整卡 Pressable 又回来了"
+            exit 1
+          fi
           test -f drip/src/test/home-render.spec.js
           test ! -f drip/src/components/settings/common/password-field.js
           ! grep -q "react-native-permissions" drip/package.json
