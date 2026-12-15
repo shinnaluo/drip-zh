@@ -12,7 +12,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.46.zh"
+  APP_VERSION: "1.2611.47.zh"
 
 jobs:
   build:
@@ -41,11 +41,14 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "e91cbc852f75b88e85a1991321bbe6748e84e5bbf66c274632109867a6733457  src.zip" | sha256sum -c -
+          echo "55e879af8e6f33de42318505c690cd1ccff91e0e0fe4dbc52d74225a7b8cf470  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q 'versionCode 78' drip/android/app/build.gradle
-          grep -q 'versionName "1.2611.46.zh"' drip/android/app/build.gradle
+          grep -q '1.2611.47.zh' drip/package.json
+          grep -q '"versionCode": 79' drip/package.json
+          grep -q "getAppVersion" drip/android/app/build.gradle
+          grep -q "getAppVersion()" drip/android/app/build.gradle
+          grep -q "drip/package.json" drip/android/app/build.gradle
           grep -q "app_accent_wash" drip/android/app/src/main/res/values/colors_app.xml
           test -f drip/android/app/src/main/res/values-night/colors_app.xml
           grep -q "AppearanceSetting" drip/src/components/settings/index.js
@@ -67,6 +70,19 @@ jobs:
           grep -q "scrollToDay" drip/src/components/calendar.js
           grep -q "getDbVersion" drip/src/db/index.js
           test -f drip/tools/check-relative-imports.js
+          test -f drip/src/components/note-search.js
+          test -f drip/src/components/stats/cycle-length-chart.js
+          test -f drip/src/test/import-export.spec.js
+          test -f drip/src/styles/radius.js
+          grep -q "reloadSettings" drip/src/local-storage.ts
+          grep -q "periodReminderHour" drip/src/notifications/period.ts
+          grep -q "CycleLengthChart" drip/src/components/stats/index.js
+          grep -q "NoteSearch" drip/src/components/views.js
+          grep -q "avoidTodayTitle" drip/src/components/home.js
+          grep -q "pregnancyNeedsLmp" drip/src/components/home.js
+          grep -q "applyBackupSettings" drip/src/components/settings/data-management/backup-list.js
+          grep -q "missingDate" drip/src/lib/import-export/import-from-csv.js
+          grep -q "isEnumColumn" drip/src/lib/import-export/export-to-csv.js
           test -f drip/src/test/home-render.spec.js
           test ! -f drip/src/components/settings/common/password-field.js
           ! grep -q "react-native-permissions" drip/package.json
