@@ -1,8 +1,8 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-15 15:49:24 UTC
-- 提交: ce49175383083e3fe9b654cdf6db272361aa8c38
+- 时间: 2026-12-15 16:18:12 UTC
+- 提交: 7cd236475c9ba23c63a93334632ddbcb2d9c0c91
 
 ## 日志尾部
 ```
@@ -16,33 +16,33 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 17m 2s
+BUILD SUCCESSFUL in 18m 31s
 609 actionable tasks: 609 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 14M
--rw-r--r-- 1 runner runner  14M Dec 15 15:48 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec 15 15:48 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec 15 15:48 output-metadata.json
+-rw-r--r-- 1 runner runner  14M Dec 15 16:17 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec 15 16:17 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec 15 16:17 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
 Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
 Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
 Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
-package: name='com.drip.zh' versionCode='86' versionName='1.2611.54.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.drip.zh' versionCode='87' versionName='1.2611.55.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 application-label:'例假管家'
 launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
 native-code: 'arm64-v8a'
 14M	drip/android/app/build/outputs/apk/release/app-release.apk
-https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.54.zh
-title:	例假管家 1.2611.54.zh
-tag:	v1.2611.54.zh
+https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.55.zh
+title:	例假管家 1.2611.55.zh
+tag:	v1.2611.55.zh
 draft:	false
 prerelease:	false
 immutable:	false
 author:	github-actions[bot]
-created:	2026-12-15T15:30:49Z
-published:	2026-12-15T15:49:24Z
-url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.54.zh
-asset:	drip-zh-1.2611.54.zh.apk
+created:	2026-12-15T15:57:59Z
+published:	2026-12-15T16:18:11Z
+url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.55.zh
+asset:	drip-zh-1.2611.55.zh.apk
 --
 - 修复（重要）：开启生育力追踪但还没有体温/黏液数据时，首页会因解构 undefined 直接崩溃
 - 修复：周期计算用 UTC 日期当「今天」，与界面用的本地日期不一致，早上 8 点前看预测会差一天
