@@ -40,7 +40,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
-          base64 -d .ci/src.zip.b64 > src.zip
+          cp .ci/src.zip src.zip
           echo "e91cbc852f75b88e85a1991321bbe6748e84e5bbf66c274632109867a6733457  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
@@ -136,7 +136,7 @@ jobs:
           exec > >(tee -a "$GITHUB_WORKSPACE/build.log") 2>&1
           set -e
           KS="$GITHUB_WORKSPACE/release.jks"
-          base64 -d .ci/keystore.b64 > "$KS" || true
+          cp .ci/keystore.jks "$KS" || true
           if keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
             echo "已使用固定签名密钥（升级覆盖安装不会冲突）"
           else
