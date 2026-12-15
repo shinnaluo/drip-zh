@@ -86,7 +86,7 @@ jobs:
           grep -q "buildCsvPayload" drip/src/components/settings/data-management/export-data.js
           test -f drip/src/styles/radius.js
           grep -q "reloadSettings" drip/src/local-storage.ts
-          grep -q "periodReminderHour" drip/src/notifications/period.ts
+          grep -q "periodReminderTime" drip/src/notifications/period.ts
           grep -q "CycleLengthChart" drip/src/components/stats/index.js
           grep -q "NoteSearch" drip/src/components/views.js
           grep -q "avoidTodayTitle" drip/src/components/home.js
