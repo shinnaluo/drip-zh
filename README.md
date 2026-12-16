@@ -1,232 +1,121 @@
-## drip – open-source cycle tracking app
+# 例假管家 · drip 简体中文版
 
-A menstrual cycle tracking app that's open-source and leaves your data on your phone. Use it to track your menstrual cycle and/or for fertility awareness!
-Find more information on [our website](https://dripapp.org/).
+在 [bloodyhealth/drip](https://gitlab.com/bloodyhealth/drip)（AGPL-3.0）基础上做的简体中文分支：**全量汉化 + 界面重做 + 按自用需要补功能**。
 
-[<img src="https://dripapp.org/assets/get.png"
-     alt="Get it here"
-     height="55">](https://dripapp.org/release/v1.2311.14.apk)
-[<img src="https://dripapp.org/assets/badge_google-play.png"
-     alt="Get it on Google Play"
-     height="55">](https://dripapp.org/android)
-[<img src="https://dripapp.org/assets/badge_app-store.png"
-    alt="Get drip on the App Store"
-    height="55">](https://dripapp.org/ios)
-[<img src="https://dripapp.org/assets/badge_f-droid.png"
-     alt="Get it on F-Droid"
-     height="55">](https://dripapp.org/fdroid)
+- 包名 `com.drip.zh`，可与官方 drip 共存，不会互相覆盖
+- 无网络权限、无统计 SDK，所有数据只存在本机
+- 只保留中文界面，跟随系统深浅色
+- 当前版本 **1.2611.55.zh**（versionCode 87）
 
-The app is built with React Native and runs on Android and iOS.
+## 下载安装
 
-▶ [How to contribute to the project](https://gitlab.com/bloodyhealth/drip/blob/main/CONTRIBUTING.md)
+到本仓库 **Releases** 页下载最新 `drip-zh-<版本>.apk`，手机上允许「安装未知来源应用」后安装即可。
 
-▶ [How to release a new version](https://gitlab.com/bloodyhealth/drip/blob/main/RELEASE.md)
+升级提示：所有版本用同一个固定密钥签名，可以直接覆盖升级；但**不要与官方 drip 混装同一份数据**——两个包的数据互相独立，换版本前建议在「设置 → 数据管理」里导出一份 CSV 或备份文件。
 
-## Development setup
+## 功能
 
-### 1. Clone this repository
+**周期与预测**
 
-Using SSH:
+- 首页给出本周期第几天、阶段说明、下次经期可能范围（`0.5 × 最近一次 + 0.5 × 近 6 次均值`，区间用 5%–95% 分位，上限放宽到 ±18 天）
+- 三种使用模式：只记录 / 备孕 / 避孕参考。备孕模式给受孕概率与最可能受孕的日子；避孕参考模式**只给保守窗口提示，不给概率**
+- 受孕概率用经验条件概率计算：`P(周期长度 ≤ 今天+N | 长度 > 今天)`，首页、图表、日历共用同一套口径
+- 怀孕模式：首页改显示孕周与预产期（末次月经 + 280 天），周期数据转只读
 
-```bash
-git clone git@gitlab.com:bloodyhealth/drip.git
+**记录**
+
+- 月经出血、体温、宫颈黏液、LH 试纸、备注，记录项目可逐项开关
+- 快捷记录支持「今天 / 昨天」两键补录
+- 症状体温法、日历点击进详情、按日编辑，未来日期可写备注但不计入记录天数
+
+**日历与图表**
+
+- 日历区分已记录、预测窗口（虚线）与最可能的那一天（实心），一键回到今天
+- 图表：体重/体温曲线、周期长度趋势、经期长度，高度按屏幕与底栏真实占位计算，不会被菜单挡住
+
+**统计**
+
+- 周期数、平均/最短/最长周期、平均经期长度、记录天数
+- 周期长度趋势图、周期摘要分享（纯文本，走系统分享）
+- 「备注搜索」直达入口，可按关键词检索历史备注
+
+**数据管理**
+
+- CSV 导入导出（导出可选是否内嵌设置）、导入缺列会明确报错而不是静默丢数据
+- 本地备份：可选手动创建、保留 3/5/10 份、列表标注「含设置」、恢复前提示、恢复后提示重启换肤
+- 清空数据前自动留一份安全备份
+
+**提醒与隐私**
+
+- 经期提醒、体温提醒，时间可精确到分钟，正文给具体日期
+- 应用密码：支持后台停留多久后重新上锁
+- 崩溃信息只在本页展示、可长按复制，不上报任何服务器
+
+## 与官方版的差异
+
+| 方面 | 官方 drip     | 本分支                                                                                     |
+| ---- | ------------- | ------------------------------------------------------------------------------------------ |
+| 包名 | `com.drip`    | `com.drip.zh`（可共存）                                                                    |
+| 语言 | 多语言        | 仅简体中文                                                                                 |
+| 界面 | Material 默认 | 语义色令牌 + 悬浮胶囊底栏 + 深浅两套配色                                                   |
+| 网络 | 含崩溃上报    | 无网络权限，崩溃不上报                                                                     |
+| 权限 | —             | 仅通知、开机自启、精确闹钟、振动、唤醒锁（release 清单已移除 7 项上游权限与 2 个前台服务） |
+| 备份 | 无            | 本地手动备份 + CSV 导入导出                                                                |
+
+## 源码与构建
+
+源码在 **`zh-cn` 分支**；`main` 只放构建配置与文档。
+
+```
+main
+├── .github/workflows/build-apk.yml   # CI：解包 → 校验 → 编译 → 发 Release
+├── .ci/src.zip                       # 当前构建所用源码快照（与分支内容一致）
+├── .ci/keystore.jks                  # 固定签名密钥（私有仓库内）
+└── README.md / STATUS.md             # 说明与最近一次构建记录
 ```
 
-Using HTTPS:
+`zh-cn` 分支结构（RN 0.83 + TypeScript）：
 
-```bash
-git clone https://gitlab.com/bloodyhealth/drip.git
+```
+src/
+├── components/        界面：首页、日历、图表、统计、设置、记录
+├── lib/               业务：周期计算、预测、受孕概率、导入导出、NFP 规则
+├── db/                WatermelonDB 模型与 schema 迁移
+├── notifications/     本地通知与提醒调度
+├── styles/            颜色、间距、圆角、字号令牌
+├── i18n/zh.json       中文词条
+└── test/              纯函数单测
+android/               Android 工程（release 清单、资源色、图标）
+tools/check-relative-imports.js   模块路径可解析性校验
 ```
 
----
-
-## 2. Set up your environment
-
-### 2.1 Node.js
-
-Make sure you are running **Node 20** and **PNPM**.  
-The easiest way to manage Node versions is via `nvm`. Follow the [NVM installation instructions](https://github.com/nvm-sh/nvm#installing-and-updating), then restart your terminal.
-
-From the project root, run:
+**本地校验**（在源码目录）：
 
 ```bash
-nvm use
+pnpm install
+npx tsc --noEmit                       # 类型
+npx eslint src --ext .js,.ts,.tsx       # 静态检查
+TZ=Europe/Berlin npx jest --ci          # 216 条用例
+node tools/check-relative-imports.js    # 相对路径导入
 ```
 
-### 2.2 PNPM
+**出包**：本机内存不够跑 assembleRelease，构建统一走 GitHub Actions。推送到 `main` 即触发：校验 `src.zip` 的 sha256 与版本号 → Gradle 编译 → 签名 → 发布 Release 并附 APK。
 
-**Option 1 – Use Corepack (recommended)**
+## 版本历史
 
-Corepack is a Node script that lets you use package managers without installing them globally.  
-Enable Corepack:
+| 版本         | 主要变化                                                               |
+| ------------ | ---------------------------------------------------------------------- |
+| 1.2611.55.zh | 预测区间上限 12 → ±18 天，日历图例改「可能范围」，补回归用例           |
+| 1.2611.54.zh | 统计页加备注搜索入口、分享摘要中文日期、汉堡与 Logo 无障碍、清理死文案 |
+| 1.2611.53.zh | 统计页取数一次、分享按钮统一、删死文件、eslint 归零                    |
+| 1.2611.52.zh | 避孕模式不给概率、崩溃页不再提供上报入口、品牌残留清理、日历渲染记忆化 |
+| 1.2611.51.zh | 深色模式按钮对比度修复、预测订阅补齐、备份上限可调、周期摘要分享       |
+| 1.2611.50.zh | 后台重锁可配、恢复后提示换肤、导出默认纯净 CSV、快捷记录补昨天         |
 
-```bash
-corepack enable
-```
+更早的改动见提交记录与 Release 说明。
 
-Verify that PNPM is available:
+## 说明
 
-```bash
-pnpm --version
-```
-
-**Option 2 – Install PNPM manually**
-
-Follow the [PNPM installation docs](https://pnpm.io/installation).
-
-### 2.3 React Native tooling
-
-Follow the official React Native guide for setting up Android and iOS development:
-
-- [React Native environment setup](https://reactnative.dev/docs/0.82/set-up-your-environment)
-
----
-
-## 3. Run the app on Android
-
-First, either:
-
-- create and start an [Android virtual device](https://reactnative.dev/docs/0.82/set-up-your-environment) (see “Using a virtual device”), or
-- [set up your Android phone](https://reactnative.dev/docs/0.82/running-on-device) to run the app.
-
-From the project root:
-
-1. **Install dependencies**
-
-   ```bash
-   pnpm install
-   ```
-
-2. **Start the Metro bundler** (keep this running in its own tab):
-
-   ```bash
-   pnpm start
-   ```
-
-3. **Build and run on Android**:
-
-   ```bash
-   pnpm android
-   ```
-
-4. **View logs** (optional, in another tab):
-
-   ```bash
-   pnpm log
-   ```
-
-5. **Clear cache** (if you previously had an older drip installation):
-
-   ```bash
-   pnpm clear
-   ```
-
-6. **Enable hot reloading**:
-
-   ```bash
-   adb shell input keyevent 82
-   ```
-
-We also recommend installing an [ESLint plugin in your editor](https://eslint.org/docs/user-guide/integrations#editors).  
-The project includes an `.eslintrc` to help catch style issues and potential bugs.
-
----
-
-## 4. Run the app on iOS
-
-### 4.1 Install CocoaPods and dependencies
-
-1. **Install JS dependencies**
-
-   ```bash
-   pnpm install
-   ```
-
-2. **Install iOS (CocoaPods) dependencies** from the project root:
-
-   ```bash
-   cd ios && bundle install && bundle exec pod install && cd ..
-   ```
-
-3. **Run the app**
-
-   - Option A: open the `drip.xcworkspace` in Xcode and run “Build”.
-   - Option B: from the project root:
-
-     ```bash
-     pnpm ios
-     ```
-
-4. If you build via Xcode, ensure the Metro bundler is running:
-
-   ```bash
-   pnpm start
-   ```
-
----
-
-## Troubleshooting
-
-### macOS: `adb` not on the path
-
-If you see errors about `adb` not being found:
-
-```bash
-ln -s ~/Library/Android/sdk/platform-tools/adb /usr/local/bin/adb
-```
-
-### Clearing project cache
-
-Use the `clear` script to reset caches and/or reinstall libraries:
-
-```bash
-pnpm clear
-```
-
-Supported options:
-
-- `all` – delete all caches and reinstall project libraries
-- `ios` – delete iOS-related cache
-- `android` – delete Android-related cache
-- `cache` – purge Watchman, Metro bundler, Packager, and React caches
-- `npm` – reinstall project libraries
-
-For example, to clear the Android part of the project and reinstall libraries:
-
-```bash
-pnpm clear android npm
-```
-
----
-
-## Tests
-
-### Unit tests
-
-Run unit tests with:
-
-```bash
-pnpm test
-```
-
-### Manual testing
-
-For manual QA of core functionality, see the [test protocol](https://gitlab.com/bloodyhealth/drip/-/snippets/2283405).
-
----
-
-## NFP rules
-
-Learn more about how drip calculates fertility status and bleeding predictions in the  
-[NFP rules section of the GitLab wiki](https://gitlab.com/bloodyhealth/drip/wikis/home).
-
----
-
-## Adding a new tracking icon
-
-1. Use [fontello](http://fontello.com/) to generate icon fonts. Upload the full set of tracking icons (bleeding, cervical mucus, etc.), including the new icon you want to add, all as SVGs.
-2. Download the webfont from fontello.
-3. Copy `font.ttf` into `assets/icon-fonts/fontello`, replacing the current `drip-icon-font.ttf`, and `config.json` into `src/assets/icons`, replacing the current `config-drip-icon-font.json`.
-4. Rebuild the native apps (run `pod install` in `ios` first). `@react-native-vector-icons/fontello` copies the font into both apps.
-
-5. The new icon should now be available in drip (for example, in the Cycle Day overview and the chart).
+- 本项目为个人自用分支，非医疗器械，任何预测都不能作为避孕或诊断依据。
+- 上游代码遵循 AGPL-3.0，本分支同样遵循；修改后的源码即在 `zh-cn` 分支公开可获取，Release 中的安装包与之一一对应。
+- 上游地址：<https://gitlab.com/bloodyhealth/drip>
