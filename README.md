@@ -69,7 +69,7 @@
 ```
 main
 ├── .github/workflows/build-apk.yml   # CI：解包 → 校验 → 编译 → 发 Release
-├── .ci/src.zip                       # 当前构建所用源码快照（与分支内容一致）
+├── .ci/src.zip                       # v55 构建所用源码快照（分支上是同代码，仅 prettier 格式化差异）
 ├── .ci/keystore.jks                  # 固定签名密钥（私有仓库内）
 └── README.md / STATUS.md             # 说明与最近一次构建记录
 ```
