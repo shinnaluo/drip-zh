@@ -102,4 +102,13 @@ describe('when args are wrong', () => {
     const wrongElement = [4, 1, 15, NaN, 20, 5]
     expect(() => cycleInfo(wrongElement)).toThrow(Error)
   })
+
+  // 之前是原地 sort，会把调用方（往往是 getAllCycleLengths 的结果）
+  // 的「从新到旧」顺序打乱，之后取 cycleLengths[0] 拿到的是最短周期
+  test('does not mutate the input array order', () => {
+    const cycleLengths = [24, 39, 56, 42]
+    cycleInfo(cycleLengths)
+
+    expect(cycleLengths).toEqual([24, 39, 56, 42])
+  })
 })

@@ -11,11 +11,6 @@ const MAX_FACTOR = 1.3
 export const scale = (size: number): number =>
   snap(size * getFactors().horizontal)
 
-export const moderateScale = (size: number, factor = 0.5): number => {
-  const scaled = size * getFactors().horizontal
-  return snap(size + (scaled - size) * factor)
-}
-
 const clamp = (value: number) =>
   Math.min(Math.max(value, MIN_FACTOR), MAX_FACTOR)
 

@@ -14,6 +14,9 @@ const AppSwitch = ({ onToggle, text, value, disabled }) => {
         <AppText>{text}</AppText>
       </View>
       <Switch
+        accessibilityLabel={text}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: !!value, disabled: !!disabled }}
         onValueChange={onToggle}
         style={styles.switch}
         value={value}

@@ -1,14 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import moment from 'moment'
 import { getCycleDaysSortedByDate, mapRealmObjToJsObj } from '../../../db'
 import getDataAsCsvDataUri from '../../../lib/import-export/export-to-csv'
 import alertError from '../common/alert-error'
 import { EXPORT_FILE_NAME } from './constants'
+import { collectSettings } from './backup'
+import { appendSettingsLine } from '../../../lib/import-export/settings-line'
 import * as fs from '@dr.pogodin/react-native-fs'
 import { useTranslation } from 'react-i18next'
+import { Alert } from 'react-native'
+import { saveDocuments } from '@react-native-documents/picker'
 
 import { AppText } from '../../common/app-text'
+import AppSwitch from '../../common/app-switch'
 import Button from '../../common/button'
 import { Segment } from '../../common/segment'
 import Share from 'react-native-share'
@@ -20,22 +25,82 @@ export default function ExportData({
   const { t } = useTranslation(null, {
     keyPrefix: 'sideMenu.settings.data.export',
   })
+  // 默认只导数据：设置那一行 `#settings {...}` 会被 Excel 当成一行脏数据，
+  // 而导出的主要用途就是拿去分析。要换机搬设置时再打开这个开关。
+  const [withSettings, setWithSettings] = useState(false)
 
+  // 转圈必须包住整个异步过程，之前没 await，加载态刚亮就灭了
   async function startExport() {
     closePasswordConfirmation()
     setIsLoading(true)
-    exportData()
-    setIsLoading(false)
+    try {
+      await exportData()
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   async function exportData() {
     try {
-      const data = loadDataFromDb()
-      const csvData = convertDataToCsv(data)
-      await shareData(csvData)
+      await shareData(await buildCsvPayload())
     } catch (error) {
       alertError(error.message)
     }
+  }
+
+  // 直接存成文件：唤起系统「保存到」面板，选目录即写入，不走分享
+  async function saveDataToDevice() {
+    setIsLoading(true)
+    let tempPath = null
+    try {
+      const payload = await buildCsvPayload()
+      tempPath = await writeTempCsv(payload)
+
+      const [saved] = await saveDocuments({
+        sourceUris: [`file://${tempPath}`],
+        mimeType: 'text/csv',
+        fileName: payload.fileName,
+      })
+
+      if (saved?.error) throw new Error(saved.error)
+
+      Alert.alert(t('save.successTitle'), t('save.successMessage'))
+    } catch (error) {
+      if (error?.code === 'OPERATION_CANCELED') return
+      alertError(error.message)
+    } finally {
+      // 临时目录里的副本用完就删，否则每导出一次就多一份
+      if (tempPath) await fs.unlink(tempPath).catch(() => {})
+      setIsLoading(false)
+    }
+  }
+
+  // 文件名、取数、转 CSV 只有这一份实现：
+  // 之前「导出到本地」和「分享」各写一遍，改一处漏一处。
+  // 含设置时文件名带后缀，避免和分析用的纯净 CSV 混在一起找不着
+  async function buildCsvPayload() {
+    const csv = convertDataToCsv(loadDataFromDb())
+    if (!withSettings) return { fileName: getFileName(false), csv }
+
+    // Android 保存面板一次只能落一个文件，所以设置作为文件末尾一行附上，
+    // 单文件自包含才能换机带走模式、提醒、外观
+    const settings = await collectSettings().catch(() => null)
+    return {
+      fileName: getFileName(true),
+      csv: appendSettingsLine(csv, settings),
+    }
+  }
+
+  async function writeTempCsv(payload) {
+    const path = `${fs.TemporaryDirectoryPath}/${payload.fileName}`
+    await fs.writeFile(path, payload.csv)
+    return path
+  }
+
+  function getFileName(includeSettings) {
+    const dateString = moment().format('YYYY-MM-DD')
+    const suffix = includeSettings ? '-settings' : ''
+    return `${EXPORT_FILE_NAME}-${dateString}${suffix}.csv`
   }
 
   function loadDataFromDb() {
@@ -55,14 +120,9 @@ export default function ExportData({
     }
   }
 
-  async function shareData(data) {
+  async function shareData(payload) {
+    const path = await writeTempCsv(payload)
     try {
-      const dateString = moment().format('YYYY-MM-DD')
-      const fileName = `${EXPORT_FILE_NAME}-${dateString}.csv`
-      const path = `${fs.TemporaryDirectoryPath}/${fileName}`
-
-      await fs.writeFile(path, data)
-
       await Share.open({
         title: t('title'),
         url: `file://${path}`,
@@ -73,13 +133,23 @@ export default function ExportData({
       })
     } catch (err) {
       throw new Error(`${t('error.sharingFailed')}: ${err.message}`)
+    } finally {
+      await fs.unlink(path).catch(() => {})
     }
   }
 
   return (
     <Segment title={t('button')}>
       <AppText>{t('text')}</AppText>
-      <Button onPress={startExport}>{t('button')}</Button>
+      <AppSwitch
+        onToggle={() => setWithSettings((value) => !value)}
+        text={t('withSettings')}
+        value={withSettings}
+      />
+      <Button onPress={saveDataToDevice}>{t('save.button')}</Button>
+      <Button variant="secondary" onPress={startExport}>
+        {t('button')}
+      </Button>
     </Segment>
   )
 }

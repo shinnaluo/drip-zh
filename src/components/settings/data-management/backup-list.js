@@ -1,0 +1,369 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native'
+import * as fs from '@dr.pogodin/react-native-fs'
+import { saveDocuments } from '@react-native-documents/picker'
+import { useTranslation } from 'react-i18next'
+
+import { Segment } from '../../common/segment'
+import { AppText } from '../../common/app-text'
+import Button from '../../common/button'
+import alertError from '../common/alert-error'
+import ConfirmWithPassword from '../common/confirm-with-password'
+
+import importCsv from '../../../lib/import-export/import-from-csv'
+import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import {
+  autoBackup,
+  backupHasSettings,
+  getBackupSummary,
+  listBackups,
+  readBackup,
+  readBackupSettings,
+  applyBackupSettings,
+  removeBackup,
+} from './backup'
+import {
+  BACKUP_LIMIT_OPTIONS,
+  hasEncryptionObservable,
+  reloadSettings,
+  saveBackupLimit,
+} from '../../../local-storage'
+import { applyThemeMode, loadThemeMode } from '../../../theme'
+
+import { Colors, Sizes, Spacing } from '../../../styles'
+
+// drip-data-backup-20261208T0930.csv → 2026-12-08 09:30
+function formatStamp(name) {
+  // 新文件名多两位秒，老文件没有；列表里仍只显示到分钟
+  const match = name.match(
+    /backup-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?/
+  )
+  if (!match) return name
+  const [, y, m, d, hh, mm] = match
+  return `${y}-${m}-${d} ${hh}:${mm}`
+}
+
+function formatSize(bytes) {
+  if (!bytes) return '0 KB'
+  const kb = bytes / 1024
+  return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`
+}
+
+const BackupList = ({ setIsLoading }) => {
+  const { t } = useTranslation(null, {
+    keyPrefix: 'sideMenu.settings.data.backup',
+  })
+  const [backups, setBackups] = useState([])
+  const [summary, setSummary] = useState({ count: 0, max: 3, bytes: 0 })
+  const [pendingFile, setPendingFile] = useState(null)
+
+  const load = useCallback(async () => {
+    try {
+      const files = await listBackups()
+      // 标出哪份备份自带设置：恢复老备份不会回填开关，
+      // 以前用户看不出区别，会以为恢复失败
+      const withFlags = await Promise.all(
+        files.map(async (file) => ({
+          ...file,
+          hasSettings: await backupHasSettings(file),
+        }))
+      )
+      setBackups(withFlags)
+      setSummary(await getBackupSummary())
+    } catch {
+      setBackups([])
+    }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  // 备份上限在 3/5/10 份之间循环，改完立刻重算提示里的分母
+  const cycleLimit = async () => {
+    const index = BACKUP_LIMIT_OPTIONS.indexOf(summary.max)
+    const next = BACKUP_LIMIT_OPTIONS[(index + 1) % BACKUP_LIMIT_OPTIONS.length]
+    await saveBackupLimit(next)
+    setSummary(await getBackupSummary())
+  }
+
+  const restore = async (file) => {
+    setIsLoading(true)
+    try {
+      // 恢复设置里可能带着另一套外观，先记下当前值，恢复后对比
+      const themeBeforeRestore = await loadThemeMode()
+      // 恢复是「清空 + 导入」，先把当前数据存一份，
+      // 否则点错一份旧备份，现在的数据就再也回不来了
+      try {
+        await autoBackup()
+      } catch {
+        // 备份失败不阻断恢复，后面还有确认框兜着
+      }
+      const content = await readBackup(file.path)
+      await importCsv(content, true)
+      // 设置（模式/提醒/外观/开关）跟着备份一起回填。
+      // 优先用 CSV 里自带的那份：这样「导出到本地」的单文件再拿回来，
+      // 走「备份恢复」和走「导入数据」得到的设置是一样的；
+      // 没有内嵌行的老备份才回落到配对的 settings-*.json
+      let restoredSettings = 0
+      try {
+        const inFileSettings = splitSettingsLine(content).settings
+        const settings = inFileSettings || (await readBackupSettings(file.name))
+        if (settings) {
+          restoredSettings = await applyBackupSettings(settings)
+          await reloadSettings()
+        }
+      } catch {
+        // 设置回填失败不影响数据恢复
+      }
+      // 外观走的是 Android 资源重建，JS 里改了设置也不会立刻换肤，
+      // 所以这里明确告诉用户「点一下重启生效」，而不是静默不一致
+      const themeNeedsRestart =
+        restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeRestore
+
+      Alert.alert(
+        t('title'),
+        restoredSettings
+          ? themeNeedsRestart
+            ? t('restoredWithSettingsAndTheme')
+            : t('restoredWithSettings')
+          : t('restored'),
+        themeNeedsRestart
+          ? [
+              {
+                text: t('restartNow'),
+                onPress: async () => applyThemeMode(await loadThemeMode()),
+              },
+            ]
+          : undefined
+      )
+    } catch (err) {
+      alertError(t('error', { message: err.message }))
+    } finally {
+      setIsLoading(false)
+      setPendingFile(null)
+      load()
+    }
+  }
+
+  const runManualBackup = async () => {
+    setIsLoading(true)
+    try {
+      await autoBackup()
+      Alert.alert(t('title'), t('manualDone'))
+    } catch (err) {
+      alertError(t('error', { message: err.message }))
+    } finally {
+      setIsLoading(false)
+      load()
+    }
+  }
+
+  // 备份躺在应用私有目录里，换机或存网盘都没有出口；
+  // 这里给每份备份一个「导出到本地」，走系统保存面板
+  const exportBackup = async (file) => {
+    setIsLoading(true)
+    try {
+      const content = await readBackup(file.path)
+      const path = `${fs.TemporaryDirectoryPath}/${file.name}`
+      await fs.writeFile(path, content, 'utf8')
+      const [saved] = await saveDocuments({
+        sourceUris: [`file://${path}`],
+        mimeType: 'text/csv',
+        fileName: file.name,
+      })
+      if (saved?.error) throw new Error(saved.error)
+      Alert.alert(t('title'), t('exportDone'))
+    } catch (err) {
+      if (err?.code === 'OPERATION_CANCELED') return
+      alertError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const confirmDelete = (file) => {
+    Alert.alert(t('deleteTitle'), t('deleteMessage', { name: file.name }), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('delete'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await removeBackup(file.path)
+          } catch (err) {
+            alertError(err.message)
+          }
+          load()
+        },
+      },
+    ])
+  }
+
+  const confirmRestore = (file) => {
+    Alert.alert(t('confirmTitle'), t('confirmMessage'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('confirm'),
+        style: 'destructive',
+        onPress: () =>
+          hasEncryptionObservable.value ? setPendingFile(file) : restore(file),
+      },
+    ])
+  }
+
+  return (
+    <Segment title={t('title')}>
+      <AppText style={styles.explainer}>{t('explainer')}</AppText>
+      <AppText style={styles.summary}>{t('plaintextNote')}</AppText>
+      <AppText style={styles.summary}>
+        {t('summary', {
+          count: summary.count,
+          max: summary.max,
+          size: formatSize(summary.bytes),
+        })}
+      </AppText>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('limitAccessibility', { max: summary.max })}
+        onPress={cycleLimit}
+        style={styles.limitRow}
+      >
+        <AppText style={styles.rowHint}>{t('limitLabel')}</AppText>
+        <AppText style={styles.action}>
+          {t('limitValue', { max: summary.max })}
+        </AppText>
+      </TouchableOpacity>
+      <Button variant="secondary" onPress={runManualBackup}>
+        {t('backupNow')}
+      </Button>
+
+      {pendingFile && (
+        <View style={styles.passwordBlock}>
+          <AppText style={styles.explainer}>{t('passwordPrompt')}</AppText>
+          <ConfirmWithPassword
+            onSuccess={() => restore(pendingFile)}
+            onCancel={() => setPendingFile(null)}
+          />
+        </View>
+      )}
+
+      {backups.length === 0 ? (
+        <AppText style={styles.empty}>{t('empty')}</AppText>
+      ) : (
+        backups.map((file) => (
+          <View key={file.path} style={styles.row}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('restoreAccessibility', {
+                time: formatStamp(file.name),
+              })}
+              onPress={() => confirmRestore(file)}
+              style={styles.rowMain}
+            >
+              <View style={styles.rowTextBlock}>
+                <AppText style={styles.stamp}>{formatStamp(file.name)}</AppText>
+                <AppText style={styles.rowHint}>
+                  {file.hasSettings ? t('rowHintWithSettings') : t('rowHint')}
+                </AppText>
+              </View>
+            </TouchableOpacity>
+            <View style={styles.rowActions}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t('exportAccessibility', {
+                  time: formatStamp(file.name),
+                })}
+                onPress={() => exportBackup(file)}
+                style={styles.textButton}
+              >
+                <AppText style={styles.action}>{t('export')}</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t('deleteAccessibility', {
+                  time: formatStamp(file.name),
+                })}
+                onPress={() => confirmDelete(file)}
+                style={styles.textButton}
+              >
+                <AppText style={styles.delete}>{t('delete')}</AppText>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))
+      )}
+    </Segment>
+  )
+}
+
+BackupList.propTypes = {
+  setIsLoading: PropTypes.func.isRequired,
+}
+
+const styles = StyleSheet.create({
+  action: {
+    color: Colors.accent,
+    fontSize: Sizes.small,
+    marginLeft: Spacing.base,
+  },
+  delete: {
+    color: Colors.orange,
+    fontSize: Sizes.small,
+  },
+  textButton: {
+    paddingHorizontal: Spacing.small,
+    paddingVertical: Spacing.tiny + 2,
+  },
+  empty: {
+    color: Colors.grey,
+    fontSize: Sizes.small,
+    marginTop: Spacing.small,
+  },
+  explainer: {
+    color: Colors.grey,
+    fontSize: Sizes.small,
+    marginBottom: Spacing.small,
+  },
+  passwordBlock: {
+    marginTop: Spacing.base,
+  },
+  limitRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.small,
+    paddingVertical: Spacing.tiny,
+  },
+  row: {
+    borderTopColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingBottom: Spacing.tiny,
+  },
+  rowActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  rowHint: {
+    color: Colors.grey,
+    fontSize: Sizes.small,
+  },
+  rowMain: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: Spacing.small,
+  },
+  rowTextBlock: {
+    flex: 1,
+  },
+  stamp: {
+    color: Colors.ink,
+    fontSize: Sizes.small + 1,
+  },
+  summary: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small,
+    marginBottom: Spacing.small,
+  },
+})

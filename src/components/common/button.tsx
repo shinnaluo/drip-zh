@@ -10,8 +10,8 @@ import {
 import AppIcon from './app-icon'
 import { AppText } from './app-text'
 
-import { Colors, Fonts, Sizes } from '@/styles'
-import { moderateScale, scale } from '@/common/scale-utils'
+import { Colors, Fonts, Radius, Sizes } from '../../styles'
+import { scale } from '../../common/scale-utils'
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   children?: ReactNode
@@ -64,7 +64,12 @@ const Button = ({
           >
             {children}
           </AppText>
-          {iconName && <AppIcon color={Colors.orange} name={iconName} />}
+          {iconName && (
+            <AppIcon
+              color={variant === 'primary' ? Colors.onAccent : Colors.accent}
+              name={iconName}
+            />
+          )}
         </>
       )}
     </Pressable>
@@ -90,13 +95,13 @@ const baseStyles = StyleSheet.create({
 const stylesByVariant = {
   primary: StyleSheet.create({
     button: {
-      backgroundColor: Colors.orange,
+      backgroundColor: Colors.accent,
     },
     buttonDisabled: {
       backgroundColor: Colors.greyLight,
     },
     label: {
-      color: Colors.white,
+      color: Colors.onAccent,
       ...Fonts.bold,
     },
     labelDisabled: {
@@ -105,14 +110,14 @@ const stylesByVariant = {
   }),
   secondary: StyleSheet.create({
     button: {
-      borderColor: Colors.orange,
-      borderWidth: 1,
+      borderColor: Colors.accent,
+      borderWidth: 1.5,
     },
     buttonDisabled: {
       borderColor: Colors.greyLight,
     },
     label: {
-      color: Colors.orange,
+      color: Colors.accent,
       ...Fonts.main,
     },
     labelDisabled: {
@@ -124,9 +129,9 @@ const stylesByVariant = {
 const stylesBySize = {
   medium: StyleSheet.create({
     button: {
-      borderRadius: moderateScale(20),
+      borderRadius: Radius.lg,
       paddingHorizontal: scale(20),
-      paddingVertical: scale(8),
+      paddingVertical: scale(9),
     },
     label: {
       fontSize: Sizes.small,
@@ -134,9 +139,9 @@ const stylesBySize = {
   }),
   large: StyleSheet.create({
     button: {
-      borderRadius: moderateScale(25),
+      borderRadius: Radius.lg,
       paddingHorizontal: scale(28),
-      paddingVertical: scale(12),
+      paddingVertical: scale(13),
     },
     label: {
       fontSize: Sizes.base,

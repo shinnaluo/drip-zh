@@ -1,8 +1,11 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native'
+import DateTimePicker from 'react-native-modal-datetime-picker'
 import { useTranslation } from 'react-i18next'
 
 import AppSwitch from '../../common/app-switch'
+import { AppText } from '../../common/app-text'
 import AdvanceNoticeDaysSlider from '../customization/advance-notice-days-slider'
 
 import {
@@ -11,7 +14,12 @@ import {
   periodPredictionObservable,
   saveAdvanceNoticeDays,
   advanceNoticeDaysObservable,
+  periodReminderTimeObservable,
+  savePeriodReminderTime,
+  toReminderTime,
 } from '../../../local-storage'
+import padWithZeros from '../../helpers/pad-time-with-zeros'
+import { Colors, Sizes, Spacing } from '../../../styles'
 
 const PeriodReminder = ({ requestPermission }) => {
   const { t } = useTranslation(null, {
@@ -28,6 +36,12 @@ const PeriodReminder = ({ requestPermission }) => {
     advanceNoticeDaysObservable.value
   )
 
+  const [reminderTime, setReminderTime] = useState(
+    toReminderTime(periodReminderTimeObservable.value)
+  )
+
+  const [isTimePickerVisible, setIsTimePickerVisible] = useState(false)
+
   const periodReminderToggle = async (isEnabled) => {
     if (isEnabled && !(await requestPermission())) return
 
@@ -39,6 +53,19 @@ const PeriodReminder = ({ requestPermission }) => {
     setAdvanceNoticeDays(days)
     saveAdvanceNoticeDays(days)
   }
+
+  const onPickTime = (date) => {
+    setIsTimePickerVisible(false)
+    // 和体温提醒一样存 HH:MM，整点只是其中一种
+    const time = padWithZeros(date)
+    setReminderTime(time)
+    savePeriodReminderTime(time)
+  }
+
+  const pickerDate = (() => {
+    const [hour, minute] = reminderTime.split(':').map((part) => Number(part))
+    return new Date(2026, 0, 1, hour, minute, 0)
+  })()
 
   const isReminderEnabled = isPeriodPredictionEnabled && isPeriodReminderEnabled
 
@@ -55,10 +82,31 @@ const PeriodReminder = ({ requestPermission }) => {
         disabled={!isPeriodPredictionEnabled}
       />
       {isReminderEnabled && (
-        <AdvanceNoticeDaysSlider
-          advanceNoticeDays={advanceNoticeDays}
-          onAdvanceNoticeDaysChange={handleAdvanceNoticeDaysChange}
-        />
+        <>
+          <AdvanceNoticeDaysSlider
+            advanceNoticeDays={advanceNoticeDays}
+            onAdvanceNoticeDaysChange={handleAdvanceNoticeDaysChange}
+          />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t('timeAccessibility', {
+              time: reminderTime,
+            })}
+            onPress={() => setIsTimePickerVisible(true)}
+            style={styles.timeRow}
+          >
+            <AppText style={styles.timeLabel}>{t('timeLabel')}</AppText>
+            <AppText style={styles.timeValue}>{reminderTime}</AppText>
+          </TouchableOpacity>
+          <DateTimePicker
+            isVisible={isTimePickerVisible}
+            mode="time"
+            date={pickerDate}
+            onConfirm={onPickTime}
+            onCancel={() => setIsTimePickerVisible(false)}
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          />
+        </>
       )}
     </>
   )
@@ -67,5 +115,25 @@ const PeriodReminder = ({ requestPermission }) => {
 PeriodReminder.propTypes = {
   requestPermission: PropTypes.func.isRequired,
 }
+
+const styles = StyleSheet.create({
+  timeLabel: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small + 1,
+  },
+  timeRow: {
+    alignItems: 'center',
+    borderTopColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: Spacing.small,
+    paddingVertical: Spacing.small,
+  },
+  timeValue: {
+    color: Colors.accent,
+    fontSize: Sizes.small + 1,
+  },
+})
 
 export default PeriodReminder

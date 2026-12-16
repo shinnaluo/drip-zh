@@ -12,14 +12,17 @@ export const fonts = {
 } as const satisfies Record<string, TextStyle>
 
 export const sizes = {
-  tiny: scale(7),
   footnote: scale(10),
   small: scale(13),
   base: scale(16),
   subtitle: scale(22),
   title: scale(24),
   huge: scale(32),
+  display: scale(52),
   icon: scale(40),
+  menuIcon: scale(24),
+  // 底栏标签用的 11，以前是全项目唯一一个硬编码字号
+  caption: scale(11),
 } as const
 
 const accentText = {
@@ -49,7 +52,8 @@ const accentTextSmall = {
 } satisfies TextStyle
 
 const title = {
-  color: Colors.purple,
+  color: Colors.ink,
+  letterSpacing: -0.4,
   marginVertical: Spacing.large,
 } satisfies TextStyle
 
@@ -104,8 +108,29 @@ export default {
   },
   titleWithoutMargin: {
     alignSelf: 'center',
-    color: Colors.purple,
+    color: Colors.ink,
     ...fonts.bold,
     fontSize: sizes.title,
+    letterSpacing: -0.4,
+  },
+  display: {
+    color: Colors.ink,
+    ...fonts.bold,
+    fontSize: sizes.display,
+    letterSpacing: -1.5,
+    lineHeight: scale(58),
+  },
+  sectionLabel: {
+    color: Colors.inkFaint,
+    ...fonts.bold,
+    fontSize: sizes.footnote,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  body: {
+    color: Colors.inkSoft,
+    ...fonts.main,
+    fontSize: sizes.base,
+    lineHeight: scale(24),
   },
 } satisfies Record<string, TextStyle>

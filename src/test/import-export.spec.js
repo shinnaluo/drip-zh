@@ -1,0 +1,123 @@
+import transformToCsv from '../lib/import-export/export-to-csv'
+import getColumnNamesForCsv from '../lib/import-export/get-csv-column-names'
+import importCsv from '../lib/import-export/import-from-csv'
+import i18n from '../i18n/i18n'
+
+// 导出/导入是「换手机」和「清空前兜底」的唯一通道，
+// 这里守住两件曾经出过问题的事：备注大小写不能被改写、缺列不能被当成成功。
+
+// Realm 在 jest 里跑不起来，只把导出/导入真正用到的那几个函数换成
+// 「静态 schema + 空实现」。
+jest.mock('../db', () => {
+  // 每个版本文件导出 { schema: [模型...], schemaVersion }，取最新一版。
+  // Realm 会把 schema 规范化（标量变成 { type }，嵌套对象变成 { objectType }），
+  // 这里补上同样的规范化，否则列名推导拿不到 objectType。
+  const PRIMITIVES = [
+    'bool',
+    'int',
+    'float',
+    'double',
+    'string',
+    'date',
+    'data',
+    'list',
+    'object',
+    'linkingObjects',
+  ]
+  const normalize = (props) =>
+    Object.keys(props).reduce((acc, key) => {
+      const value = props[key]
+      const rawType = typeof value === 'string' ? value : value && value.type
+      if (!rawType) {
+        acc[key] = value
+      } else if (PRIMITIVES.includes(rawType)) {
+        acc[key] = typeof value === 'string' ? { type: rawType } : value
+      } else {
+        acc[key] = {
+          ...(typeof value === 'object' ? value : {}),
+          objectType: rawType,
+        }
+      }
+      return acc
+    }, {})
+
+  const schemaList = jest.requireActual('../db/schemas').default
+  const latest = schemaList[schemaList.length - 1]
+  return {
+    getSchema: () =>
+      latest.schema.reduce((acc, model) => {
+        acc[model.name] = normalize(model.properties)
+        return acc
+      }, {}),
+    getCycleDaysSortedByDate: () => [],
+    tryToImportWithDelete: jest.fn(),
+    tryToImportWithoutDelete: jest.fn(),
+    updateCycleStartsForAllCycleDays: jest.fn(),
+  }
+})
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+  getAllKeys: jest.fn(),
+  multiGet: jest.fn(),
+  multiSet: jest.fn(),
+}))
+
+const buildRow = (overrides = {}) => {
+  const row = {}
+  getColumnNamesForCsv().forEach((column) => {
+    row[column] = null
+  })
+  return { ...row, ...overrides }
+}
+
+describe('exportToCsv', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('zh-CN')
+  })
+
+  it('keeps the exact case of a note', () => {
+    const csv = transformToCsv([
+      buildRow({
+        date: '2026-12-01',
+        note: { value: 'Headache, took Ibuprofen' },
+      }),
+    ])
+    expect(csv).toContain('Headache, took Ibuprofen')
+  })
+
+  it('lowercases enum values but not the note', () => {
+    const csv = transformToCsv([
+      buildRow({
+        date: '2026-12-02',
+        mucus: { value: 'HIGH' },
+        note: { value: 'OK' },
+      }),
+    ])
+    const [, dataLine] = csv.split('\n')
+    expect(dataLine).toContain('high')
+    expect(dataLine).toContain('OK')
+  })
+})
+
+describe('importCsv', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('zh-CN')
+  })
+
+  it('refuses a file without the date column', async () => {
+    const columns = getColumnNamesForCsv().filter((column) => column !== 'date')
+    await expect(importCsv(columns.join(','))).rejects.toThrow(
+      i18n.t('sideMenu.settings.data.import.error.missingDate')
+    )
+  })
+
+  it('refuses a row with a malformed date', async () => {
+    const columns = getColumnNamesForCsv()
+    const row = columns.map((column) => (column === 'date' ? '2026/12/01' : ''))
+    const csv = [columns.join(','), row.join(',')].join('\n')
+    await expect(importCsv(csv)).rejects.toThrow(/2026\/12\/01/)
+  })
+})

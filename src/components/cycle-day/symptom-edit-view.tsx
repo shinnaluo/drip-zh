@@ -1,14 +1,14 @@
 import React, { useState } from 'react'
 
 import { LearnMore } from './learn-more'
-import { ModalWithInfo } from '@/components/modal/modal-with-info'
-import { SymptomEditForm } from '@/components/cycle-day/symptom-edit-form'
+import { ModalWithInfo } from '../modal/modal-with-info'
+import { SymptomEditForm } from './symptom-edit-form'
 
 import { blank, save, SymptomData } from '../helpers/cycle-day'
 import { showToast } from '../helpers/general'
 
-import { capitalizeFirstLetter } from '@/common/string'
-import { Symptom } from '@/config'
+import { capitalizeFirstLetter } from '../../common/string'
+import { Symptom } from '../../config'
 import { useTranslation } from 'react-i18next'
 
 interface SymptomEditViewProps {

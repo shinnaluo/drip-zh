@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { StyleSheet, View } from 'react-native'
 
-import { Colors, Containers } from '../../styles'
+import { Colors, Containers, Radius } from '../../styles'
 import {
   CHART_COLUMN_WIDTH,
   CHART_DOT_RADIUS_SYMPTOM,
@@ -19,7 +19,7 @@ const SymptomCell = ({
 }) => {
   const shouldDrawDot = symptomValue !== false
   // Determine the background color based on isWeekend prop
-  const backgroundColor = isWeekend ? Colors.greyVeryLight : 'white'
+  const backgroundColor = isWeekend ? Colors.greyVeryLight : Colors.surface
   const styleCell =
     index !== 0
       ? [
@@ -44,11 +44,14 @@ const SymptomCell = ({
     const styleSymptom = Colors.iconColors[symptom]
     const symptomColor = styleSymptom.shades[symptomValue]
     const isMucusOrCervix = symptom === 'mucus' || symptom === 'cervix'
-    const backgroundColor =
-      isMucusOrCervix && !isSymptomDataComplete ? 'white' : symptomColor
+    const dotBackground =
+      isMucusOrCervix && !isSymptomDataComplete ? Colors.white : symptomColor
     const borderWidth = isMucusOrCervix && !isSymptomDataComplete ? 2 : 0
     const borderColor = symptomColor
-    styleDot = [styles.dot, { backgroundColor, borderColor, borderWidth }]
+    styleDot = [
+      styles.dot,
+      { backgroundColor: dotBackground, borderColor, borderWidth },
+    ]
   }
 
   return (
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
   dot: {
     width: CHART_DOT_RADIUS_SYMPTOM * 2,
     height: CHART_DOT_RADIUS_SYMPTOM * 2,
-    borderRadius: 50,
+    borderRadius: Radius.pill,
   },
 })
 export default SymptomCell

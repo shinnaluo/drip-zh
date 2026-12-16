@@ -5,11 +5,11 @@ import {
   getPreviousTemperatureForDate,
   saveSymptom,
   mapRealmObjToJsObj,
-} from '@/db'
-import { scaleObservable } from '@/local-storage'
+} from '../../db'
+import { scaleObservable } from '../../local-storage'
 
 import { getOptions, getOptionsNumeric, SYMPTOMS } from './labels'
-import { Symptom, TEMP_MAX, TEMP_MIN } from '@/config'
+import { Symptom, TEMP_MAX, TEMP_MIN } from '../../config'
 import i18n from '../../i18n/i18n'
 
 import computeNfpValue from '../../lib/nfp-mucus'
@@ -155,6 +155,18 @@ export const blank: Record<Symptom, SymptomData> = {
     time: LocalTime.now().truncatedTo(minutes).toString(),
     value: null,
   },
+  lh: {
+    note: null,
+    value: null,
+  },
+  disturbance: {
+    sleepless: null,
+    fever: null,
+    alcohol: null,
+    medication: null,
+    other: null,
+    note: null,
+  },
 }
 
 export const getSymptomPage = (
@@ -270,6 +282,30 @@ export const getSymptomPage = (
     ],
     selectTabGroups: null,
   },
+  lh: {
+    excludeText: null,
+    note: t('cycleDay.lh.note'),
+    selectBoxGroups: null,
+    selectTabGroups: [
+      {
+        key: 'value',
+        options: getOptionsNumeric(t, 'lh', 'result'),
+        title: t('cycleDay.lh.result.description'),
+      },
+    ],
+  },
+  disturbance: {
+    excludeText: null,
+    note: t('cycleDay.disturbance.note'),
+    selectBoxGroups: [
+      {
+        key: 'disturbance',
+        options: getOptions(t, 'disturbance', 'reasons'),
+        title: t('cycleDay.disturbance.reasons.description'),
+      },
+    ],
+    selectTabGroups: null,
+  },
   temperature: {
     excludeText: t('cycleDay.temperature.exclude'),
     note: t('cycleDay.temperature.note'),
@@ -338,6 +374,16 @@ export const save: Record<Symptom, SaveSymptomData> = {
   sex: (data, date, shouldDeleteData) => {
     saveBoxSymptom(data, date, shouldDeleteData, 'sex')
   },
+  lh: (data, date, shouldDeleteData) => {
+    const { note, value } = data
+    const valuesToSave =
+      shouldDeleteData || !isNumber(value) ? null : { note, value }
+
+    saveSymptom('lh', date, valuesToSave)
+  },
+  disturbance: (data, date, shouldDeleteData) => {
+    saveBoxSymptom(data, date, shouldDeleteData, 'disturbance')
+  },
   temperature: (data, date, shouldDeleteData) => {
     const { exclude, note, time, value } = data
     const valuesToSave = {
@@ -383,22 +429,22 @@ const getLabelWithNote = (
       )
     : []
 
-  const labels = relevantSymptoms.reduce<string[]>((labels, symptom) => {
+  const labels = relevantSymptoms.reduce<string[]>((acc, symptom) => {
     if (symptom === 'note') {
-      return labels
+      return acc
     }
     const translationKeys = categories.map(
       ([category, subCategory]) =>
         `cycleDay.${category}.${subCategory}.symptoms.${symptom}`
     )
-    const label = i18n.t(translationKeys)
+    const symptomLabel = i18n.t(translationKeys)
 
     if (symptom === 'other') {
       const noteLabel = symptomData?.note ? ` (${symptomData.note})` : ''
 
-      return [...labels, label.concat(noteLabel)]
+      return [...acc, symptomLabel.concat(noteLabel)]
     }
-    return [...labels, label]
+    return [...acc, symptomLabel]
   }, [])
 
   if (labels.length === 0) {
@@ -434,7 +480,7 @@ const label: Record<Symptom, GetSymptomLabel> = {
     const filledCategories = (['feeling', 'texture'] as const).filter((c) =>
       isNumber(mucus[c])
     )
-    let label = filledCategories
+    let mucusLabel = filledCategories
       .map((category) => {
         const mucusSymptoms = SYMPTOMS.mucus[category]
         const symptomValue = mucus[category] as number
@@ -448,18 +494,18 @@ const label: Record<Symptom, GetSymptomLabel> = {
       .join(', ')
 
     if (isNumber(mucus.value)) {
-      label += ` => ${i18n.t(`cycleDay.mucus.nfp.${mucus.value}`)}`
+      mucusLabel += ` => ${i18n.t(`cycleDay.mucus.nfp.${mucus.value}`)}`
     }
 
-    if (mucus.exclude) label = `(${label})`
+    if (mucus.exclude) mucusLabel = `(${mucusLabel})`
 
-    return label
+    return mucusLabel
   },
   cervix: (cervix) => {
     const filledCategories = (
       ['opening', 'firmness', 'position'] as const
     ).filter((c) => isNumber(cervix[c]))
-    let label = filledCategories
+    let cervixLabel = filledCategories
       .map((category) => {
         const cervixSymptoms = SYMPTOMS.cervix[category]
         const symptomValue = cervix[category] as number
@@ -472,9 +518,9 @@ const label: Record<Symptom, GetSymptomLabel> = {
       })
       .join(', ')
 
-    if (cervix.exclude) label = `(${label})`
+    if (cervix.exclude) cervixLabel = `(${cervixLabel})`
 
-    return label
+    return cervixLabel
   },
   note: (note) => note.value as string | null,
   desire: ({ value }) => {
@@ -500,6 +546,17 @@ const label: Record<Symptom, GetSymptomLabel> = {
     mood = mapRealmObjToJsObj(mood)
 
     return getLabelWithNote(mood, [['mood', 'feelings']])
+  },
+  lh: ({ value, note }) => {
+    if (!isNumber(value)) return null
+    const symptom = SYMPTOMS.lh.result[value]
+    const lhLabel = i18n.t(`cycleDay.lh.result.symptoms.${symptom}`)
+    return note ? `${lhLabel} (${note})` : lhLabel
+  },
+  disturbance: (disturbance) => {
+    disturbance = mapRealmObjToJsObj(disturbance)
+
+    return getLabelWithNote(disturbance, [['disturbance', 'reasons']])
   },
 }
 

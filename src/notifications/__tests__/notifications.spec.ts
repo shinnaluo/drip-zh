@@ -6,7 +6,7 @@ import notifee, {
   TriggerType,
 } from 'react-native-notify-kit'
 import { Linking, Platform } from 'react-native'
-import { Colors } from '@/styles'
+import { NOTIFICATION_LIGHT_COLOR } from '../types'
 import {
   cancelReminder,
   openNotificationSettings,
@@ -82,7 +82,7 @@ describe('notifications', () => {
             channelId: 'period',
             pressAction: { id: 'default', launchActivity: 'default' },
             smallIcon: 'ic_notification',
-            color: Colors.purple,
+            color: NOTIFICATION_LIGHT_COLOR,
             lightUpScreen: true,
           },
         },

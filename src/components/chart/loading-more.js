@@ -7,7 +7,7 @@ import { Colors } from '../../styles'
 function LoadingMoreView({ end }) {
   return (
     <View style={styles.loadingContainer}>
-      {!end && <ActivityIndicator size={'large'} color={Colors.orange} />}
+      {!end && <ActivityIndicator size={'large'} color={Colors.accent} />}
     </View>
   )
 }

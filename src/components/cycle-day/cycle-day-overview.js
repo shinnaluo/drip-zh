@@ -1,29 +1,26 @@
 import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
+import { LocalDate } from '@js-joda/core'
 
 import AppPage from '../common/app-page'
 import SymptomBox from './symptom-box'
 import SymptomPageTitle from './symptom-page-title'
+import { AppText } from '../common/app-text'
 
 import { getCycleDay } from '../../db'
 import { getData, nextDate, prevDate } from '../helpers/cycle-day'
+import { useTranslation } from 'react-i18next'
 
-import {
-  desireTrackingCategoryObservable,
-  moodTrackingCategoryObservable,
-  noteTrackingCategoryObservable,
-  painTrackingCategoryObservable,
-  sexTrackingCategoryObservable,
-  temperatureTrackingCategoryObservable,
-  mucusTrackingCategoryObservable,
-  cervixTrackingCategoryObservable,
-} from '../../local-storage'
-import { Spacing } from '../../styles'
+import { isSymptomToggleOn } from '../helpers/symptom-toggles'
+import { Colors, Radius, Spacing, Typography } from '../../styles'
 import { SYMPTOMS } from '../../config'
 
 const CycleDayOverView = ({ date, setDate, isTemperatureEditView }) => {
+  const { t } = useTranslation()
   const cycleDay = getCycleDay(date)
+  const today = LocalDate.now().toString()
+  const isFuture = date > today
 
   const [editedSymptom, setEditedSymptom] = useState(
     isTemperatureEditView ? 'temperature' : ''
@@ -37,28 +34,16 @@ const CycleDayOverView = ({ date, setDate, isTemperatureEditView }) => {
     setDate(prevDate(date))
   }
 
-  const allEnabledSymptoms = SYMPTOMS.map((symptom) => {
-    if (symptom === 'temperature') {
-      return temperatureTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'sex') {
-      return sexTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'mucus') {
-      return mucusTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'cervix') {
-      return cervixTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'desire') {
-      return desireTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'pain') {
-      return painTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'mood') {
-      return moodTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'note') {
-      return noteTrackingCategoryObservable.value ? symptom : null
-    } else {
-      return symptom
-    }
-  })
-  const cleanSymptoms = allEnabledSymptoms.filter(Boolean)
+  const showToday = () => {
+    setDate(today)
+  }
+
+  const cleanSymptoms = SYMPTOMS.filter(isSymptomToggleOn)
+  // 未来日期只留给备注：生理记录写进未来会被当成周期起点，算出负的周期长度；
+  // 但「下周三复查」这类提醒本来就该提前写
+  const visibleSymptoms = isFuture
+    ? cleanSymptoms.filter((symptom) => symptom === 'note')
+    : cleanSymptoms
 
   return (
     <AppPage>
@@ -66,9 +51,20 @@ const CycleDayOverView = ({ date, setDate, isTemperatureEditView }) => {
         date={date}
         onNextCycleDay={showNextCycleDay}
         onPrevCycleDay={showPrevCycleDay}
+        onToday={showToday}
       />
+      {isFuture && (
+        <View style={styles.futureNotice}>
+          <AppText style={styles.futureTitle}>
+            {t('cycleDay.future.title')}
+          </AppText>
+          <AppText style={styles.futureText}>
+            {t('cycleDay.future.text')}
+          </AppText>
+        </View>
+      )}
       <View style={styles.container}>
-        {cleanSymptoms.map((symptom) => {
+        {visibleSymptoms.map((symptom) => {
           const symptomData =
             cycleDay && cycleDay[symptom] ? cycleDay[symptom] : null
 
@@ -90,7 +86,6 @@ const CycleDayOverView = ({ date, setDate, isTemperatureEditView }) => {
 }
 
 CycleDayOverView.propTypes = {
-  cycleDay: PropTypes.object,
   date: PropTypes.string,
   setDate: PropTypes.func,
   isTemperatureEditView: PropTypes.bool,
@@ -102,6 +97,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     padding: Spacing.base,
+  },
+  futureNotice: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    marginHorizontal: Spacing.base,
+    marginTop: Spacing.base,
+    padding: Spacing.base,
+  },
+  futureText: {
+    ...Typography.body,
+    marginTop: Spacing.small,
+  },
+  futureTitle: {
+    ...Typography.subtitle,
   },
 })
 

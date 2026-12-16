@@ -45,10 +45,11 @@ const styles = StyleSheet.create({
     ...Containers.selectGroupContainer,
   },
   text: {
-    color: Colors.orange,
+    color: Colors.inkSoft,
   },
   textActive: {
-    color: 'white',
+    color: Colors.accentDark,
+    fontWeight: '700',
   },
 })
 

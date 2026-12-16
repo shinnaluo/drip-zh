@@ -112,7 +112,7 @@ describe('maybeSetNewCycleStart', () => {
   })
 
   test('does not set new cycle start when other day of period excluded', () => {
-    const excludedBleedingValue = {
+    const otherExcludedValue = {
       value: 2,
       exclude: true,
     }
@@ -120,7 +120,7 @@ describe('maybeSetNewCycleStart', () => {
     const [cycleStartDay, mensesDaysAfter, notCycleStartDay] = getFixtures()
 
     maybeSetNewCycleStart({
-      val: excludedBleedingValue,
+      val: otherExcludedValue,
       cycleDay: notCycleStartDay,
       mensesDaysAfter,
       checkIsMensesStart,
@@ -128,7 +128,7 @@ describe('maybeSetNewCycleStart', () => {
 
     expect(cycleStartDay.isCycleStart).toBeTruthy()
     expect(notCycleStartDay.isCycleStart).toBeFalsy()
-    expect(notCycleStartDay.bleeding).toEqual(excludedBleedingValue)
+    expect(notCycleStartDay.bleeding).toEqual(otherExcludedValue)
   })
 
   test('works when there are no following bleeding days', () => {

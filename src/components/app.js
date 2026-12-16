@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { BackHandler, StyleSheet, View } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Animated, BackHandler, StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { LocalDate } from '@js-joda/core'
 
@@ -13,43 +13,90 @@ import { useNotifications } from '../notifications/use-notifications'
 const App = ({ restartApp }) => {
   const [date, setDate] = useState(LocalDate.now().toString())
   const [currentPage, setCurrentPage] = useState('Home')
-  const goBack = () => {
+  // 返回栈：以前返回只看 pages 里的 parent 映射，
+  // 从日历点进某天详情，返回会被扔回首页而不是日历
+  const [history, setHistory] = useState([])
+  const currentPageRef = useRef(currentPage)
+  currentPageRef.current = currentPage
+  const pageFade = useRef(new Animated.Value(1)).current
+
+  useEffect(() => {
+    pageFade.setValue(0)
+    Animated.timing(pageFade, {
+      toValue: 1,
+      duration: 160,
+      useNativeDriver: true,
+    }).start()
+  }, [pageFade, currentPage])
+  // 进下一级页面：把当前页压栈
+  const navigate = useCallback((next) => {
+    if (next === currentPageRef.current) return
+    setHistory((stack) => [...stack, currentPageRef.current])
+    setCurrentPage(next)
+  }, [])
+
+  // 底栏切 tab：栈清空，返回直接回首页
+  const navigateTab = useCallback((next) => {
+    setHistory([])
+    setCurrentPage(next)
+  }, [])
+
+  const goBack = useCallback(() => {
+    if (history.length > 0) {
+      const previous = history[history.length - 1]
+      setHistory((stack) => stack.slice(0, -1))
+      setCurrentPage(previous)
+      return true
+    }
+
     if (currentPage === 'Home') {
       BackHandler.exitApp()
     } else {
-      const { parent } = pages.find((p) => p.component === currentPage)
-
-      setCurrentPage(parent)
+      // 栈是空的（例如从通知直接进来的页面）时回落到 parent 映射；
+      // TemperatureEditView 等别名页面不在 pages 里，找不到就回首页，
+      // 否则解构 undefined 会直接崩掉
+      const page = pages.find((p) => p.component === currentPage)
+      setCurrentPage(page && page.parent ? page.parent : 'Home')
     }
 
     return true
-  }
+  }, [currentPage, history])
 
+  // 依赖 currentPage：之前没有依赖数组，每次渲染都要拆装一次原生监听
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       goBack
     )
     return () => backHandler.remove()
-  })
+  }, [goBack])
 
-  useNotifications({ setCurrentPage, setDate })
+  useNotifications({ navigate, setDate })
 
   const Page = viewsList[currentPage]
+  const isCycleDayAlias =
+    currentPage === 'CycleDay' || currentPage === 'TemperatureEditView'
+  const pageKey = isCycleDayAlias ? currentPage : 'page'
   const isTemperatureEditView = currentPage === 'TemperatureEditView'
-  const headerProps = { navigate: setCurrentPage }
+  const headerProps = { navigate }
   const pageProps = {
     date,
     setDate,
     isTemperatureEditView,
-    navigate: setCurrentPage,
+    navigate,
   }
 
   return (
     <View style={styles.container}>
       <Header {...headerProps} />
-      <Page {...pageProps} restartApp={restartApp} />
-      <Menu currentPage={currentPage} navigate={setCurrentPage} />
+      <Animated.View style={[styles.page, { opacity: pageFade }]}>
+        {/* views.js 里 CycleDay 与 TemperatureEditView 指向同一个组件。
+            不换 key 时 React 认成同类型复用，从通知点「记录体温」不会重挂，
+            温度盒子也就不展开。所以只在这两个别名之间换 key，
+            其余页面统一用固定 key，避免无谓的重挂 */}
+        <Page key={pageKey} {...pageProps} restartApp={restartApp} />
+      </Animated.View>
+      <Menu currentPage={currentPage} navigate={navigateTab} />
     </View>
   )
 }
@@ -60,6 +107,9 @@ App.propTypes = {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  page: {
     flex: 1,
   },
 })

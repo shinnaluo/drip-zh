@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { Keyboard } from 'react-native'
@@ -25,13 +25,9 @@ const Temperature = ({ data, date, save }) => {
     formatTemperature(data.value) || getPreviousTemperature(date)
   )
 
-  // update state in parent component once to ensure
-  // that pre-filled values are saved on button click
-  useEffect(() => {
-    if (temperature) {
-      save(temperature, 'value')
-    }
-  }, [])
+  // 注意：预填值只用于显示，不再在挂载时写库。
+  // 之前只要打开体温录入就会把「上次的体温」复制到当天，
+  // 会凭空生成数据并污染 3 over 6 判定。只有用户真正编辑过才保存。
 
   function onChangeTemperature(value) {
     const formattedValue = value.replace(',', '.').trim()

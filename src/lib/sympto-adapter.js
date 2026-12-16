@@ -11,6 +11,15 @@ export function getFertilityStatusForDay(dateString) {
     return
   }
 
+  // 只有经期数据时，sympto 从周期第 4 天起会把每天都判为「易孕期」，
+  // 与受孕概率卡的数字直接冲突。没有症状数据就不给判定。
+  try {
+    const { hasFertilitySymptoms } = require('../db')
+    if (hasFertilitySymptoms && !hasFertilitySymptoms()) return
+  } catch {
+    // 测试环境没有 db 模块时按有数据处理，保持原行为
+  }
+
   const status = getCycleStatusForDay(dateString)
   if (!status)
     return {
@@ -83,11 +92,11 @@ function formatStatus(phaseNameForDay, dateString, status) {
         statusText: i18n.t('cycleDay.fertilityStatus.preOvu'),
       }
     },
-    periOvulatory: (dateString, status) => {
+    periOvulatory: (dayString, phaseStatus) => {
       //there might not actually be any data for the phase
-      const phaseEnd = status.phases.periOvulatory?.end
+      const phaseEnd = phaseStatus.phases.periOvulatory?.end
 
-      if (phaseEnd && phaseEnd.date === dateString) {
+      if (phaseEnd && phaseEnd.date === dayString) {
         return {
           status: i18n.t('cycleDay.fertilityStatus.fertileUntilEvening'),
           phase: 2,
@@ -104,13 +113,13 @@ function formatStatus(phaseNameForDay, dateString, status) {
         statusText: i18n.t('cycleDay.fertilityStatus.periOvu'),
       }
     },
-    postOvulatory: (_, status) => {
+    postOvulatory: (_, postStatus) => {
       return {
         status: i18n.t('cycleDay.fertilityStatus.infertile'),
         phase: 3,
         statusText: i18n.t('cycleDay.fertilityStatus.postOvu', {
           rule: i18n.t('cycleDay.fertilityStatus.temperatureShift', {
-            count: status.temperatureShift.rule,
+            count: postStatus.temperatureShift.rule,
           }),
         }),
       }

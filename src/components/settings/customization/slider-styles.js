@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { Colors, Sizes } from '../../../styles'
+import { Colors, Radius, Sizes, Spacing } from '../../../styles'
 
 export const styles = StyleSheet.create({
   container: {
@@ -8,13 +8,13 @@ export const styles = StyleSheet.create({
   },
   marker: {
     backgroundColor: Colors.turquoiseDark,
-    borderRadius: 50,
+    borderRadius: Radius.pill,
     elevation: 4,
     height: Sizes.subtitle,
     width: Sizes.subtitle,
   },
   slider: {
-    borderRadius: 25,
+    borderRadius: Radius.xl,
     height: Sizes.small,
     paddingTop: Sizes.base,
   },
@@ -30,5 +30,5 @@ export const styles = StyleSheet.create({
   disabledSliderBackground: {
     backgroundColor: Colors.greyLight,
   },
-  markerOffsetY: Sizes.tiny,
+  markerOffsetY: Spacing.xs,
 })

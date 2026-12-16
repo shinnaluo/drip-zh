@@ -21,9 +21,9 @@ export default function ({
     maybeClearOldCycleStarts(cycleDay)
   }
 
-  function bleedingValueDeletedOrExcluded(val) {
-    const bleedingDeleted = !val
-    const bleedingExcluded = val && val.exclude
+  function bleedingValueDeletedOrExcluded(value) {
+    const bleedingDeleted = !value
+    const bleedingExcluded = value && value.exclude
     return bleedingDeleted || bleedingExcluded
   }
 

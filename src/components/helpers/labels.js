@@ -40,6 +40,12 @@ export const SYMPTOMS = {
   desire: {
     intensity: ['low', 'medium', 'high'],
   },
+  lh: {
+    result: ['negative', 'weak', 'strong'],
+  },
+  disturbance: {
+    reasons: ['sleepless', 'fever', 'alcohol', 'medication', 'other'],
+  },
   sex: {
     activity: ['solo', 'partner'],
     contraceptives: [

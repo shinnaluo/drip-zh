@@ -15,3 +15,30 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# --- drip 中文化版：R8 保守保留规则（RN + Hermes + Realm） ---
+-keep class com.facebook.react.** { *; }
+-keep class com.facebook.hermes.** { *; }
+-keep class com.facebook.jni.** { *; }
+-keep class io.realm.** { *; }
+-keep class com.drip.** { *; }
+-keepclassmembers class * {
+    @com.facebook.react.bridge.ReactMethod <methods>;
+}
+-keep class * implements com.facebook.react.bridge.NativeModule { *; }
+-dontwarn com.facebook.**
+-dontwarn io.realm.**
+-dontwarn javax.annotation.**
+
+# --- 只做瘦身，不改名：保留可读类名，避免反射类问题 ---
+-dontobfuscate
+-keepattributes *Annotation*
+-keep class com.drip.MainApplication { *; }
+-keep class com.drip.MainActivity { *; }
+-keep class com.reactnative.** { *; }
+-keep class com.notifee.** { *; }
+-keep class com.drpogodin.** { *; }
+-keep class com.reactnativecommunity.** { *; }
+-keep class com.swmansion.** { *; }
+-keep class com.horcrux.** { *; }
+-keep class com.rnfs.** { *; }

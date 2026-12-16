@@ -1,57 +1,251 @@
-import React from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import { CalendarList } from 'react-native-calendars'
 import { useTranslation } from 'react-i18next'
 
-import { getBleedingDaysSortedByDate } from '../db'
-import cycleModule from '../lib/cycle'
-import { firstDayOfWeekObservable } from '../local-storage'
 import {
-  calendarTheme,
-  predictionToCalFormat,
-  toCalFormat,
-  todayToCalFormat,
-} from './helpers/calendar'
-import { mergeDeep } from '../common/object'
+  getBleedingDaysSortedByDate,
+  getCycleDaysSortedByDate,
+  getDbVersion,
+} from '../db'
+import cycleModule from '../lib/cycle'
+import {
+  firstDayOfWeekObservable,
+  periodPredictionObservable,
+} from '../local-storage'
+import CalendarDay from './calendar-day'
+import { AppText } from './common/app-text'
+import { calendarTheme } from './helpers/calendar'
+import { humanizeDate } from './helpers/format-date'
+import { LocalDate } from '@js-joda/core'
+import { Colors, Fonts, Radius, Sizes, Spacing } from '../styles'
+
+const { shades } = Colors.iconColors.bleeding
+
+const CalendarLegend = ({ t }) => {
+  return (
+    <View style={styles.legend}>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendSwatch, { backgroundColor: shades[2] }]} />
+        <AppText style={styles.legendText}>
+          {t('calendar.legend.bleeding')}
+        </AppText>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendSwatch, styles.legendDashed]} />
+        <AppText style={styles.legendText}>
+          {t('calendar.legend.predicted')}
+        </AppText>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendSwatch, styles.legendSolid]} />
+        <AppText style={styles.legendText}>{t('calendar.legend.peak')}</AppText>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendSwatch, styles.legendLh]} />
+        <AppText style={styles.legendText}>{t('calendar.legend.lh')}</AppText>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendSwatch, styles.legendSex]} />
+        <AppText style={styles.legendText}>{t('calendar.legend.sex')}</AppText>
+      </View>
+    </View>
+  )
+}
+
+CalendarLegend.propTypes = {
+  t: PropTypes.func.isRequired,
+}
 
 const CalendarView = ({ setDate, navigate }) => {
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation()
+  const calendarRef = useRef(null)
   const bleedingDays = getBleedingDaysSortedByDate()
-  const predictedMenses = cycleModule().getPredictedMenses()
 
-  const passDateToDayView = ({ dateString }) => {
-    setDate(dateString)
-    navigate('CycleDay')
-  }
+  // 这三张索引表以前每次渲染都全表重建一遍，月历一滚动就是几千次循环；
+  // 现在按「库版本」记忆化，数据没变就直接复用。
+  const dbVersion = getDbVersion()
+  const bleedingByDate = useMemo(() => {
+    const map = {}
+    bleedingDays.forEach((day) => {
+      map[day.date] = day.bleeding.value
+    })
+    return map
+    // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
 
-  const markedDates = mergeDeep(
-    {
-      ...todayToCalFormat(),
-      ...toCalFormat(bleedingDays),
+  const predictionByDate = useMemo(() => {
+    // 预测本身也要算一遍周期长度和分位区间，以前每次渲染都跑一次
+    const predictionWindows = periodPredictionObservable.value
+      ? cycleModule().getPredictionWindows()
+      : []
+    const map = {}
+    predictionWindows.forEach(({ dates, center }) => {
+      // 实心只看中心日：以前取数组正中间，窗口是 20 天时
+      // 下标算成 9.5，整个日历一天实心都没有
+      dates.forEach((day) => {
+        map[day] = day === center ? 'solid' : 'dashed'
+      })
+    })
+    return map
+    // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
+
+  const { sexByDate, lhPositiveByDate } = useMemo(() => {
+    const sex = {}
+    const lh = {}
+    getCycleDaysSortedByDate().forEach((day) => {
+      if (day.sex != null) sex[day.date] = true
+      // 排卵试纸强阳（value === 2）标出来，便于对照易孕窗
+      if (day.lh != null && day.lh.value === 2) lh[day.date] = true
+    })
+    return { sexByDate: sex, lhPositiveByDate: lh }
+    // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
+
+  // The calendar library calls its own onPress with the day object, our custom
+  // day cell calls it with the date string. Accept both, ignore anything else.
+  const handleDayPress = useCallback(
+    (day) => {
+      const dateString = typeof day === 'string' ? day : day && day.dateString
+      if (!dateString) return
+      setDate(dateString)
+      navigate('CycleDay')
     },
-    predictionToCalFormat(predictedMenses)
+    [navigate, setDate]
+  )
+
+  const renderDay = useCallback(
+    ({ date }) => (
+      <CalendarDay
+        dateString={date.dateString}
+        day={date.day}
+        bleeding={bleedingByDate[date.dateString]}
+        prediction={predictionByDate[date.dateString]}
+        hasSex={!!sexByDate[date.dateString]}
+        hasLhPositive={!!lhPositiveByDate[date.dateString]}
+        accessibilityLabel={[
+          humanizeDate(date.dateString),
+          bleedingByDate[date.dateString]
+            ? t('calendar.legend.bleeding')
+            : null,
+          predictionByDate[date.dateString]
+            ? t('calendar.legend.predicted')
+            : null,
+          sexByDate[date.dateString] ? t('calendar.legend.sex') : null,
+          lhPositiveByDate[date.dateString] ? t('calendar.legend.lh') : null,
+        ]
+          .filter(Boolean)
+          .join('，')}
+        onPress={() => handleDayPress(date.dateString)}
+      />
+    ),
+    [
+      bleedingByDate,
+      predictionByDate,
+      sexByDate,
+      lhPositiveByDate,
+      handleDayPress,
+      t,
+    ]
   )
 
   return (
     <View style={styles.container}>
+      <CalendarLegend t={t} />
       <CalendarList
+        ref={calendarRef}
         key={i18n.language}
         // Note that dayNames and dayNamesShort should still start from Sunday.
         firstDay={firstDayOfWeekObservable.value}
-        onDayPress={passDateToDayView}
-        markedDates={markedDates}
-        markingType="custom"
+        onDayPress={handleDayPress}
+        dayComponent={renderDay}
         theme={calendarTheme}
         // Max amount of months allowed to scroll to the past.
         pastScrollRange={120}
       />
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('calendar.backToToday')}
+        onPress={() =>
+          calendarRef.current?.scrollToDay(LocalDate.now().toString(), 0, true)
+        }
+        style={styles.todayButton}
+      >
+        <AppText style={styles.todayText}>{t('calendar.backToToday')}</AppText>
+      </TouchableOpacity>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  legend: {
+    backgroundColor: Colors.turquoiseLight,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: Spacing.small,
+    paddingTop: Spacing.small,
+  },
+  legendItem: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginBottom: Spacing.tiny,
+    marginRight: Spacing.small,
+  },
+  legendSwatch: {
+    borderRadius: Radius.sm,
+    height: 12,
+    marginRight: Spacing.tiny,
+    width: 12,
+  },
+  legendDashed: {
+    borderColor: shades[3],
+    borderStyle: 'dashed',
+    borderWidth: 2,
+  },
+  legendSolid: {
+    borderColor: shades[3],
+    borderStyle: 'solid',
+    borderWidth: 2,
+  },
+  legendLh: {
+    borderColor: Colors.orange,
+    borderRadius: Radius.xs,
+    borderWidth: 1,
+  },
+  legendSex: {
+    backgroundColor: Colors.iconColors.sex.color,
+  },
+  todayButton: {
+    alignSelf: 'center',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    bottom: Spacing.base,
+    elevation: 4,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.small,
+    position: 'absolute',
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+  },
+  todayText: {
+    color: Colors.accent,
+    fontSize: Sizes.small,
+  },
+  legendText: {
+    color: Colors.greyDark,
+    fontFamily: Fonts.main.fontFamily,
+    fontSize: Sizes.small,
+  },
 })
 
 CalendarView.propTypes = {

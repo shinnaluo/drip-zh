@@ -1,38 +1,62 @@
-const red = '#c3000d'
-export const shadesOfRed = ['#e7999e', '#db666d', '#cf323d', '#c3000d'] // light to dark
+import { PlatformColor } from 'react-native'
 
-const blue = '#6975ab'
-const shadesOfBlue = ['#c4dbff', '#97a8d5', blue, '#3c4281', '#0d0d55'] // light to dark
-const yellow = '#facc00'
-const shadesOfYellow = ['#fdeeab', yellow] // light to dark
-const violet = '#4d006b'
-const shadesOfViolet = ['#c4abce', '#8a579d', violet] // light to dark
-const pink = '#d10070'
-const shadesOfPink = ['#f0abd0', '#e157a1', pink] // light to dark
-const lightGreen = '#bccd67'
-const orange = '#bc6642'
-const mint = '#6ca299'
-const turquoiseDark = '#69CBC1'
+// 颜色全部映射到 Android 资源（values / values-night），
+// 系统切换深浅色或调用 Appearance.setColorScheme 后重新创建 Activity，
+// 资源重新解析，无需在 JS 里维护两套样式。
+const c = (name) => PlatformColor(`@color/${name}`)
+
+const red = '#C93C63'
+export const shadesOfRed = ['#F7B9C8', '#EF83A0', '#E4567E', red] // light to dark
+
+const blue = '#6D7BC4'
+const shadesOfBlue = ['#DCE1F7', '#AEB8E6', blue, '#4B559C', '#2A3168'] // light to dark
+const yellow = '#E3AC3F'
+const shadesOfYellow = ['#FBEBC7', yellow] // light to dark
+const violet = '#7B4C9E'
+const shadesOfViolet = ['#DDCDE9', '#A780C1', violet] // light to dark
+const pink = '#D7528F'
+const shadesOfPink = ['#F7C9DF', '#E783B3', pink] // light to dark
+const lightGreen = '#8FBF6B'
+const mint = '#4FA79B'
 
 export default {
-  greyDark: '#555',
-  grey: '#888',
-  greyLight: '#CCC',
-  greyVeryLight: '#F4F4F4',
-  orange: '#F38337',
-  purple: '#3A2671',
-  purpleLight: '#938EB2',
-  turquoiseDark: turquoiseDark,
-  turquoise: '#CFECEA',
-  turquoiseLight: '#E9F2ED',
-  white: '#FFF',
+  // 语义色（随深浅色变化）
+  accent: c('app_accent'),
+  accentDark: c('app_accent_dark'),
+  accentSoft: c('app_accent_soft'),
+  accentWash: c('app_accent_wash'),
+  // 强调色底上的文字：深色主题的强调色是亮粉，白字对比度不够
+  onAccent: c('app_on_accent'),
+  background: c('app_background'),
+  border: c('app_border'),
+  ink: c('app_ink'),
+  inkSoft: c('app_ink_soft'),
+  inkFaint: c('app_ink_faint'),
+  shadow: 'rgba(0, 0, 0, 0.25)',
+  surface: c('app_surface'),
+
+  // 旧键名（保留，兼容现有引用）
+  greyDark: c('app_ink'),
+  grey: c('app_ink_soft'),
+  greyLight: c('app_ink_faint'),
+  greyVeryLight: c('app_grey_very_light'),
+  fertileWindow: c('app_fertile_window'),
+  orange: c('app_orange'),
+  purple: c('app_ink'),
+  purpleLight: c('app_purple_light'),
+  // 图表走 SVG，必须用静态色值（SVG 不认平台动态颜色）
+  turquoiseDark: '#3FA394',
+  turquoise: '#8FC7BE',
+  chartGrid: 'rgba(140, 132, 155, 0.35)',
+  turquoiseLight: c('app_background'),
+  white: '#FFFFFF',
   iconColors: {
     bleeding: {
       color: red,
       shades: shadesOfRed,
     },
     temperature: {
-      color: turquoiseDark,
+      color: c('app_turquoise_dark'),
     },
     mucus: {
       color: blue,
@@ -55,12 +79,20 @@ export default {
       shades: [lightGreen],
     },
     mood: {
-      color: orange,
-      shades: [orange],
+      color: c('app_orange'),
+      shades: [c('app_orange')],
     },
     note: {
       color: mint,
       shades: [mint],
+    },
+    lh: {
+      color: c('app_orange'),
+      shades: ['#F8C4A6', '#F2A276', c('app_orange')],
+    },
+    disturbance: {
+      color: c('app_ink_faint'),
+      shades: [c('app_ink_faint')],
     },
   },
 }

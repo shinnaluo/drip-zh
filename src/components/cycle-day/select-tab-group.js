@@ -48,6 +48,7 @@ export default function SelectTabGroup({
           styles.text,
           isSecondary && styles.purpleText,
           isActive && styles.textActive,
+          isSecondary && isActive && styles.activePurpleText,
           disabled && styles.greyText,
         ]
 
@@ -78,6 +79,8 @@ SelectTabGroup.propTypes = {
 const styles = StyleSheet.create({
   box: {
     ...Containers.box,
+    // 深色主题的 border 和 surface 几乎同色，未选中的按钮会像漂浮的文字
+    borderColor: Colors.inkFaint,
   },
   boxActive: {
     ...Containers.boxActive,
@@ -86,19 +89,27 @@ const styles = StyleSheet.create({
     ...Containers.selectGroupContainer,
   },
   text: {
-    color: Colors.orange,
+    color: Colors.inkSoft,
   },
   textActive: {
-    color: 'white',
+    color: Colors.accentDark,
+    fontWeight: '700',
   },
   purpleBox: {
-    borderColor: Colors.purple,
+    borderColor: Colors.inkFaint,
   },
   activePurpleBox: {
-    backgroundColor: Colors.purple,
+    // 以前用 Colors.purple（= ink）：深色主题下 ink 是近白色，
+    // 配上白色文字就是白底白字，选中的按钮整个看不见
+    backgroundColor: Colors.accentSoft,
+    borderColor: Colors.accent,
   },
   purpleText: {
-    color: Colors.purple,
+    color: Colors.inkSoft,
+  },
+  activePurpleText: {
+    color: Colors.accentDark,
+    fontWeight: '700',
   },
   greyText: {
     color: Colors.grey,

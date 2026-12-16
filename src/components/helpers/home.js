@@ -1,67 +1,90 @@
 import { ChronoUnit, LocalDate } from '@js-joda/core'
 
 import { formatDateForShortText } from './format-date'
-import i18n from '../../i18n/i18n'
 
-function getTimes(prediction) {
-  const todayDate = LocalDate.now()
-  const predictedBleedingStart = LocalDate.parse(prediction[0][0])
-  /* the range of predicted bleeding days can be either 3 or 5 */
-  const predictedBleedingEnd = LocalDate.parse(
-    prediction[0][prediction[0].length - 1]
-  )
-  const daysToEnd = todayDate.until(predictedBleedingEnd, ChronoUnit.DAYS)
-  return { todayDate, predictedBleedingStart, predictedBleedingEnd, daysToEnd }
+// 兼容两种入参：['2026-01-01', …][] 与 [{ dates, center }]
+// center 是预测中心日（最可能来潮那天），老调用方没传时退回窗口中间那天
+function getFirstWindow(bleedingPrediction) {
+  if (!bleedingPrediction || !bleedingPrediction.length) return null
+
+  const first = bleedingPrediction[0]
+  if (Array.isArray(first)) {
+    if (!first.length) return null
+    return { dates: first, center: first[Math.floor((first.length - 1) / 2)] }
+  }
+  if (!first || !first.dates || !first.dates.length) return null
+  return {
+    dates: first.dates,
+    center:
+      first.center || first.dates[Math.floor((first.dates.length - 1) / 2)],
+  }
 }
 
 export function determinePredictionText(bleedingPrediction, t) {
-  if (!bleedingPrediction.length)
-    return t('labels.bleedingPrediction.noPrediction')
-  const { todayDate, predictedBleedingStart, predictedBleedingEnd, daysToEnd } =
-    getTimes(bleedingPrediction)
+  const window = getFirstWindow(bleedingPrediction)
+  if (!window) return t('labels.bleedingPrediction.noPrediction')
+
+  const todayDate = LocalDate.now()
+  const predictedBleedingStart = LocalDate.parse(window.dates[0])
+  const predictedBleedingEnd = LocalDate.parse(
+    window.dates[window.dates.length - 1]
+  )
+  const predictedCenter = LocalDate.parse(window.center)
+  const startDays = todayDate.until(predictedBleedingStart, ChronoUnit.DAYS)
+
   if (todayDate.isBefore(predictedBleedingStart)) {
-    return t('cycleDay.bleedingPrediction.future', {
-      start: todayDate.until(predictedBleedingStart, ChronoUnit.DAYS),
-      end: todayDate.until(predictedBleedingEnd, ChronoUnit.DAYS),
+    if (startDays <= 1) {
+      return t('cycleDay.bleedingPrediction.futureSoon', {
+        end: formatDateForShortText(predictedBleedingEnd),
+      })
+    }
+    // 以前是「1 至 22 天后开始」：把 ±10 天的窗口压成一句天数区间，
+    // 跨度能到 21 天，等于没说。改成给具体日期，并把中点单独点出来。
+    return t('cycleDay.bleedingPrediction.futureRange', {
+      center: formatDateForShortText(predictedCenter),
+      start: formatDateForShortText(predictedBleedingStart),
+      end: formatDateForShortText(predictedBleedingEnd),
     })
   }
+
   if (todayDate.isAfter(predictedBleedingEnd)) {
     return t('cycleDay.bleedingPrediction.past', {
       start: formatDateForShortText(predictedBleedingStart),
       end: formatDateForShortText(predictedBleedingEnd),
     })
   }
-  return t('cycleDay.bleedingPrediction.day', { count: daysToEnd })
+
+  return t('cycleDay.bleedingPrediction.day', {
+    count: todayDate.until(predictedBleedingEnd, ChronoUnit.DAYS),
+  })
 }
 
-export function getOrdinalSuffix(num) {
-  if (i18n.language === 'de-DE') {
-    return '.'
+// 最近一次「已经走完」的经期长度。
+// 统计页的 latestBleeding 取的是已完成周期，首页以前直接拿 getStats()[0]
+// （进行中周期），同一个数在两页对不上，还会在经期第 8 天正常延后时误报「经期过长」。
+export function getLatestCompletedBleedingLength(stats) {
+  if (!stats || !stats.length) return null
+  for (let i = 1; i < stats.length; i++) {
+    const length = stats[i] && stats[i].bleedingLength
+    if (typeof length === 'number' && length > 0) return length
   }
-
-  // 中文没有序数后缀，数字后直接接量词（如“28 天”）
-  if (i18n.language && i18n.language.startsWith('zh')) {
-    return ''
-  }
-
-  const j = num % 10
-  const k = num % 100
-
-  if (j === 1 && k !== 11) {
-    return 'st'
-  }
-
-  if (j === 2 && k !== 12) {
-    return 'nd'
-  }
-
-  if (j === 3 && k !== 13) {
-    return 'rd'
-  }
-
-  return 'th'
+  // 只有一个周期时退回到它本身：否则新用户永远看不到这条提示
+  const first = stats[0] && stats[0].bleedingLength
+  return typeof first === 'number' && first > 0 ? first : null
 }
 
-export function formatWithOrdinalSuffix(num) {
-  return num + getOrdinalSuffix(num)
+// 孕周 / 预产期。抽成纯函数是为了能单独测：
+// 以前这段内联在组件里，超过 400 天的兜底逻辑没人验证过。
+export function getPregnancyInfo(pregnancy, todayEpochDay) {
+  if (!pregnancy || !pregnancy.enabled || !pregnancy.lmp) return null
+  const lmpEpochDay = LocalDate.parse(pregnancy.lmp).toEpochDay()
+  const daysSinceLmp = todayEpochDay - lmpEpochDay
+  if (daysSinceLmp < 0 || daysSinceLmp > 400) return null
+  return {
+    week: Math.floor(daysSinceLmp / 7),
+    days: daysSinceLmp % 7,
+    dueDate: LocalDate.parse(pregnancy.lmp).plusDays(280).toString(),
+    isOverdue: daysSinceLmp - 280 >= 0,
+    overdueDays: daysSinceLmp - 280,
+  }
 }

@@ -11,6 +11,30 @@ let db
 let checkIsMensesStart
 let getMensesDaysRightAfter
 
+// 查询缓存：cycleModule() 每次调用都会取这三个列表，
+// 图表一类页面按列取，等于同一份数据被反复查几百次。
+// Realm Results 是活对象，写入后 bump 版本号即可让缓存失效。
+let dbVersion = 0
+let queryCache = {
+  version: -1,
+  bleeding: null,
+  starts: null,
+  days: null,
+  temperatures: null,
+  symptoms: null,
+}
+
+// 供 cycleModule 之类的调用方判断「数据是否变过」，避免重复构建
+export function getDbVersion() {
+  return dbVersion
+}
+
+function writeDb(callback) {
+  const result = db.write(callback)
+  dbVersion += 1
+  return result
+}
+
 export async function openDb(hash) {
   const realmConfig = {}
   if (hash) {
@@ -57,10 +81,43 @@ export async function openDb(hash) {
   const connection = await Realm.open(latestSchemaConfig)
 
   db = connection
+  // 换了连接：旧缓存里的 Results 属于上一个 Realm 实例，必须丢弃
+  dbVersion += 1
+  queryCache = {
+    version: dbVersion,
+    bleeding: null,
+    starts: null,
+    days: null,
+    temperatures: null,
+    symptoms: null,
+  }
   const cycle = cycleModule()
   checkIsMensesStart = cycle.isMensesStart
   getMensesDaysRightAfter = cycle.getMensesDaysRightAfter
   return true
+}
+
+// 后台超时重新上锁时调用：关掉连接并把缓存标记失效。
+// 不关连接的话「重新上锁」只是遮住了界面，输任意密码都会 openDb 成功。
+export function closeDb() {
+  if (!db) return
+  try {
+    db.close()
+  } catch {
+    // 已经关过就忽略
+  }
+  db = undefined
+  checkIsMensesStart = undefined
+  getMensesDaysRightAfter = undefined
+  dbVersion += 1
+  queryCache = {
+    version: -1,
+    bleeding: null,
+    starts: null,
+    days: null,
+    temperatures: null,
+    symptoms: null,
+  }
 }
 
 export function mapRealmObjToJsObj(realmObj) {
@@ -68,10 +125,15 @@ export function mapRealmObjToJsObj(realmObj) {
 }
 
 export function getBleedingDaysSortedByDate() {
-  return db
+  if (queryCache.version === dbVersion && queryCache.bleeding) {
+    return queryCache.bleeding
+  }
+  const bleeding = db
     .objects('CycleDay')
     .filtered('bleeding != null')
     .sorted('date', true)
+  queryCache = { ...queryCache, version: dbVersion, bleeding }
+  return bleeding
 }
 
 /**
@@ -79,37 +141,75 @@ export function getBleedingDaysSortedByDate() {
  * @returns {string[]} List of filtered symptoms
  */
 export function getSymptomsWithData() {
-  return SYMPTOMS.filter((symptom) => {
+  if (queryCache.version === dbVersion && queryCache.symptoms) {
+    return queryCache.symptoms
+  }
+  const symptoms = SYMPTOMS.filter((symptom) => {
     const cycleDaysWithSymptom = db
       .objects('CycleDay')
       .filtered(`${symptom} != null`)
     return !cycleDaysWithSymptom.isEmpty()
   })
+  queryCache = { ...queryCache, version: dbVersion, symptoms }
+  return symptoms
 }
 
 export function getTemperatureDaysSortedByDate() {
-  return db
+  if (queryCache.version === dbVersion && queryCache.temperatures) {
+    return queryCache.temperatures
+  }
+  const temperatures = db
     .objects('CycleDay')
     .filtered('temperature != null')
     .sorted('date', true)
+  queryCache = { ...queryCache, version: dbVersion, temperatures }
+  return temperatures
 }
 
 export function getCycleDaysSortedByDate() {
+  if (queryCache.version === dbVersion && queryCache.days) {
+    return queryCache.days
+  }
   const cycleDays = db.objects('CycleDay').sorted('date', true)
+  queryCache = { ...queryCache, version: dbVersion, days: cycleDays }
   return cycleDays
 }
 
 export function getCycleStartsSortedByDate() {
-  return db
+  if (queryCache.version === dbVersion && queryCache.starts) {
+    return queryCache.starts
+  }
+  const starts = db
     .objects('CycleDay')
     .filtered('isCycleStart = true')
     .sorted('date', true)
+  queryCache = { ...queryCache, version: dbVersion, starts }
+  return starts
 }
+// 是否有任何体温/黏液/宫颈数据。没有的话 sympto 会把这个周期
+// 一直判成「易孕期」，跟受孕概率卡的数字互相矛盾，所以直接不显示判定。
+export function hasFertilitySymptoms() {
+  const day = db
+    .objects('CycleDay')
+    .filtered('temperature != null || mucus != null || cervix != null')
+  return !day.isEmpty()
+}
+
+// 未来日期一律不可写：日历允许翻到以后，但把「明天流血」存进去
+// 会被标成新周期起点，算出的周期长度是负数，预测中心直接被打乱
+export function isFutureDate(date) {
+  return date > LocalDate.now().toString()
+}
+
 export function saveSymptom(symptom, date, val) {
+  // 备注不算生理记录：写「下周三复查」这类未来提醒是正常用法，
+  // 它也不进周期计算，所以只拦其它症状
+  if (symptom !== 'note' && isFutureDate(date)) return false
+
   let cycleDay = getCycleDay(date)
   if (!cycleDay) cycleDay = createCycleDay(date)
 
-  db.write(() => {
+  writeDb(() => {
     if (symptom === 'bleeding') {
       const mensesDaysAfter = getMensesDaysRightAfter(cycleDay)
       maybeSetNewCycleStart({
@@ -124,8 +224,32 @@ export function saveSymptom(symptom, date, val) {
   })
 }
 
+// 清除某天的某类记录（用于「撤销」），经期会顺带重算周期起点
+export function clearSymptom(symptom, date) {
+  if (symptom !== 'note' && isFutureDate(date)) return
+  const cycleDay = getCycleDay(date)
+  if (!cycleDay) return
+
+  writeDb(() => {
+    if (symptom === 'bleeding') {
+      const mensesDaysAfter = getMensesDaysRightAfter(cycleDay)
+      maybeSetNewCycleStart({
+        val: null,
+        cycleDay,
+        mensesDaysAfter,
+        checkIsMensesStart,
+      })
+    } else {
+      cycleDay[symptom] = null
+    }
+  })
+}
+
+// 只在「整库导入」之后调用：导入前库已清空，所以只需要把起点补标上，
+// 不需要清理旧的 false。如果以后要在增量编辑里复用，必须先清空所有
+// isCycleStart 再重标，否则被删改的出血日会留下幽灵周期起点。
 export function updateCycleStartsForAllCycleDays() {
-  db.write(() => {
+  writeDb(() => {
     getBleedingDaysSortedByDate().forEach((day) => {
       if (checkIsMensesStart(day)) {
         day.isCycleStart = true
@@ -136,7 +260,7 @@ export function updateCycleStartsForAllCycleDays() {
 
 export function createCycleDay(dateString) {
   let result
-  db.write(() => {
+  writeDb(() => {
     result = db.create('CycleDay', {
       date: dateString,
       isCycleStart: false,
@@ -191,14 +315,14 @@ export function getSchema() {
 }
 
 export function tryToImportWithDelete(cycleDays) {
-  db.write(() => {
+  writeDb(() => {
     db.delete(db.objects('CycleDay'))
     cycleDays.forEach(tryToCreateCycleDayFromImport)
   })
 }
 
 export function tryToImportWithoutDelete(cycleDays) {
-  db.write(() => {
+  writeDb(() => {
     cycleDays.forEach((day, i) => {
       const existing = getCycleDay(day.date)
       if (existing) db.delete(existing)
@@ -237,7 +361,7 @@ export async function deleteDbAndOpenNew() {
 }
 
 export function clearDb() {
-  db.write(() => {
+  writeDb(() => {
     db.deleteAll()
   })
 }

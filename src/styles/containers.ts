@@ -5,16 +5,29 @@ import Spacing from './spacing'
 
 export default {
   box: {
-    borderColor: Colors.orange,
-    borderRadius: 5,
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: 12,
     borderWidth: 1,
-    marginTop: Spacing.small,
     marginRight: Spacing.small,
-    paddingHorizontal: Spacing.small,
-    paddingVertical: Spacing.tiny,
+    marginTop: Spacing.small,
+    paddingHorizontal: Spacing.base - 2,
+    paddingVertical: Spacing.tiny + 2,
   },
   boxActive: {
-    backgroundColor: Colors.orange,
+    backgroundColor: Colors.accentSoft,
+    borderColor: Colors.accent,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderRadius: 20,
+    paddingHorizontal: Spacing.large - 2,
+    paddingVertical: Spacing.large - 2,
+    shadowColor: Colors.ink,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 2,
   },
   centerItems: {
     alignItems: 'center',
@@ -22,7 +35,7 @@ export default {
     justifyContent: 'center',
   },
   pageContainer: {
-    backgroundColor: Colors.turquoiseLight,
+    backgroundColor: Colors.background,
     flex: 1,
   },
   rowContainer: {
@@ -37,7 +50,7 @@ export default {
     marginVertical: Spacing.small,
   },
   segmentContainer: {
-    marginHorizontal: Spacing.base,
     marginBottom: Spacing.base,
+    marginHorizontal: Spacing.base,
   },
 } satisfies Record<string, ViewStyle>

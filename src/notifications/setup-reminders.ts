@@ -1,15 +1,16 @@
-import { getBleedingDaysSortedByDate } from '@/db'
-import nothingChanged from '@/db/db-unchanged'
-import i18n from '@/i18n/i18n'
+import { getBleedingDaysSortedByDate } from '../db'
+import nothingChanged from '../db/db-unchanged'
 import {
   advanceNoticeDaysObservable,
+  periodPredictionObservable,
   periodReminderObservable,
+  periodReminderTimeObservable,
   tempReminderObservable,
-} from '@/local-storage'
+} from '../local-storage'
 
-import { updateTemperatureReminder } from '@/notifications/temperature'
-import { TemperatureReminder } from '@/notifications/types'
-import { updatePeriodReminder } from '@/notifications/period'
+import { updateTemperatureReminder } from './temperature'
+import { TemperatureReminder } from './types'
+import { updatePeriodReminder } from './period'
 
 const logError = (error: unknown): void =>
   console.error('Error updating reminder:', error)
@@ -35,17 +36,24 @@ export const refreshReminders = (): void => {
 export const setupReminders = (): (() => void) => {
   const bleedingDays = getBleedingDaysSortedByDate()
   bleedingDays.addListener(onBleedingDaysChange)
-  i18n.on('languageChanged', refreshReminders)
 
   const unsubscribers: (() => void)[] = [
     periodReminderObservable(onPeriodInputChange, false),
+    // 关掉「周期预测」要立刻把已排的提醒撤掉：
+    // 以前只有数据变化才重排，关了预测仍会连着三个早晨收到「预计经期」
+    periodPredictionObservable(onPeriodInputChange, false),
     advanceNoticeDaysObservable(onPeriodInputChange, false),
+    periodReminderTimeObservable(onPeriodInputChange, false),
     tempReminderObservable(onTemperatureReminderChange, false),
   ]
 
   return () => {
-    bleedingDays.removeListener(onBleedingDaysChange)
-    i18n.off('languageChanged', refreshReminders)
+    // 后台重新上锁时会先关 Realm，这里可能拿到已失效的 Results
+    try {
+      bleedingDays.removeListener(onBleedingDaysChange)
+    } catch {
+      // 连接已经关了，监听也随之失效，忽略即可
+    }
     unsubscribers.forEach((unsubscribe) => unsubscribe())
   }
 }

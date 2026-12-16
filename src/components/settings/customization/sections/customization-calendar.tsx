@@ -1,14 +1,14 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AppText } from '@/components/common/app-text'
-import { Segment } from '@/components/common/segment'
-import SelectTabGroup from '@/components/cycle-day/select-tab-group'
+import { AppText } from '../../../common/app-text'
+import { Segment } from '../../../common/segment'
+import SelectTabGroup from '../../../cycle-day/select-tab-group'
 import {
   FirstDayOfWeek,
   firstDayOfWeekObservable,
   saveFirstDayOfWeek,
-} from '@/local-storage'
+} from '../../../../local-storage'
 
 export const CustomizationCalendar = () => {
   const { t } = useTranslation(undefined, {

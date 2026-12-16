@@ -7,10 +7,15 @@ import {
 } from '../../db'
 import getColumnNamesForCsv from './get-csv-column-names'
 import replaceWithNullIfAllPropertiesAreNull from './replace-with-null'
+import { splitSettingsLine } from './settings-line'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
-export default async function importCsv(csv, deleteFirst) {
+export default async function importCsv(rawCsv, deleteFirst) {
+  // 导出文件尾部带一行 #settings {...}：不摘掉会被当成数据行，
+  // 解析时报「日期格式不对」，整个导入失败
+  const { csv } = splitSettingsLine(rawCsv)
+
   const parseFuncs = {
     bool: (val) => {
       if (val.toLowerCase() === 'true') return true
@@ -44,6 +49,10 @@ export default async function importCsv(csv, deleteFirst) {
     }, {}),
   }
 
+  // 表头先自己校验一遍：csvtojson 的 header 回调里抛错不会变成 reject，
+  // 而是变成未捕获异常，用户只会看到「导入没反应」。
+  validateHeaders(getHeaderLine(csv))
+
   const cycleDays = await csvParser(config)
     .fromString(csv)
     .on('header', (headers) => validateHeaders(headers))
@@ -53,6 +62,7 @@ export default async function importCsv(csv, deleteFirst) {
 
   //remove symptoms where all fields are null
   putNullForEmptySymptoms(cycleDays)
+  assertDatesAreValid(cycleDays)
   throwIfFutureData(cycleDays)
 
   if (deleteFirst) {
@@ -61,6 +71,13 @@ export default async function importCsv(csv, deleteFirst) {
     tryToImportWithoutDelete(cycleDays)
   }
   updateCycleStartsForAllCycleDays()
+}
+
+function getHeaderLine(csv) {
+  const firstLine = (csv.split(/\r?\n/, 1)[0] || '').replace(/^\ufeff/, '')
+  return firstLine
+    .split(',')
+    .map((header) => header.trim().replace(/^"|"$/g, ''))
 }
 
 function validateHeaders(headers) {
@@ -75,6 +92,28 @@ function validateHeaders(headers) {
         incorrectColumns: expectedHeaders.join(),
       })
     )
+  }
+  // date 是唯一必需列：缺了它每一行都无从落库，
+  // 以前缺列不会报错，导入「成功」但一条数据都没有。
+  if (!headers.includes('date')) {
+    throw new Error(
+      i18next.t('sideMenu.settings.data.import.error.missingDate')
+    )
+  }
+}
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+function assertDatesAreValid(cycleDays) {
+  for (const day of cycleDays) {
+    const date = day.date
+    if (typeof date !== 'string' || !DATE_PATTERN.test(date)) {
+      throw new Error(
+        i18next.t('sideMenu.settings.data.import.error.badDate', {
+          date: String(date),
+        })
+      )
+    }
   }
 }
 

@@ -5,8 +5,7 @@ import notifee, {
   TriggerType,
 } from 'react-native-notify-kit'
 import { Linking, Platform } from 'react-native'
-import { ReminderId } from './types'
-import { Colors } from '@/styles'
+import { NOTIFICATION_LIGHT_COLOR, ReminderId } from './types'
 
 export interface ReminderContent {
   title: string
@@ -35,8 +34,11 @@ export const scheduleReminder = async (
 ): Promise<void> => {
   if (!(await isAuthorized())) return
 
-  const channelId = await notifee.createChannel({
-    id,
+  // period2 / period3 只是「备用实例」，通知渠道统一落到 period 上，
+  // 否则系统通知设置里会出现三个同名渠道
+  const channelId = id.replace(/\d+$/, '')
+  await notifee.createChannel({
+    id: channelId,
     name: channelName,
     importance,
   })
@@ -50,7 +52,7 @@ export const scheduleReminder = async (
         channelId,
         pressAction: { id: 'default', launchActivity: 'default' },
         smallIcon: 'ic_notification',
-        color: Colors.purple,
+        color: NOTIFICATION_LIGHT_COLOR,
         lightUpScreen: true,
       },
     },

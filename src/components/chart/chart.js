@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Dimensions, PixelRatio, StyleSheet, View } from 'react-native'
+import { PixelRatio, StyleSheet, View, useWindowDimensions } from 'react-native'
+
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import AppPage from '../common/app-page'
 
@@ -12,28 +14,29 @@ import NoTemperature from './no-temperature'
 import Tutorial from './tutorial'
 import YAxis from './y-axis'
 
-import { getSymptomsWithData } from '../../db'
+import { getDbVersion, getSymptomsWithData } from '../../db'
 import {
   getChartFlag,
   setChartFlag,
-  desireTrackingCategoryObservable,
-  moodTrackingCategoryObservable,
-  noteTrackingCategoryObservable,
-  painTrackingCategoryObservable,
-  sexTrackingCategoryObservable,
   temperatureTrackingCategoryObservable,
-  mucusTrackingCategoryObservable,
-  cervixTrackingCategoryObservable,
+  fertilityTrackingObservable,
 } from '../../local-storage'
-import { makeColumnInfo } from '../helpers/chart'
+import { makeColumnInfo, normalizeToScale } from '../helpers/chart'
+import { isSymptomToggleOn } from '../helpers/symptom-toggles'
+import { getCycleStatusForDay } from '../../lib/sympto-adapter'
+import cycleModule from '../../lib/cycle'
+import { getFertilityEstimate } from '../../lib/conception-probability'
 
 import {
   CHART_COLUMN_WIDTH,
   CHART_GRID_LINE_HORIZONTAL_WIDTH,
   CHART_SYMPTOM_HEIGHT_RATIO,
   CHART_X_AXIS_HEIGHT_RATIO,
+  HEADER_HEIGHT,
+  getBottomMenuHeight,
 } from '../../config'
-import { Spacing } from '../../styles'
+import { Colors, Spacing } from '../../styles'
+import { LocalDate } from '@js-joda/core'
 
 const CycleChart = ({ navigate, setDate }) => {
   const [shouldShowHint, setShouldShowHint] = useState(false)
@@ -60,31 +63,32 @@ const CycleChart = ({ navigate, setDate }) => {
     setChartFlag()
   }
 
-  const chartSymptoms = useMemo(() => getSymptomsWithData(), [])
-
-  const symptomRowSymptoms = chartSymptoms.filter(
-    (symptom) => symptom !== 'temperature'
+  // 依赖库版本：以前写死 []，页面停留期间数据变了图表也不刷新
+  const dbVersion = getDbVersion()
+  const chartSymptoms = useMemo(
+    () => getSymptomsWithData(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dbVersion]
   )
 
-  const symptomRowEnabledSymptoms = symptomRowSymptoms.filter((symptom) => {
-    if (symptom === 'sex') {
-      return sexTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'mucus') {
-      return mucusTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'cervix') {
-      return cervixTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'desire') {
-      return desireTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'pain') {
-      return painTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'mood') {
-      return moodTrackingCategoryObservable.value ? symptom : null
-    } else if (symptom === 'note') {
-      return noteTrackingCategoryObservable.value ? symptom : null
-    } else {
-      return symptom
-    }
-  })
+  // LH 与干扰因素不占图表行（没有对应图标，且不是每日数值型症状）
+  // 这一串派生结果以前每次渲染都重算：滚动、切深浅色、甚至父组件重渲一次，
+  // 都要再走一遍全表查询与十来个 observable 判断
+  const symptomRowSymptoms = useMemo(
+    () =>
+      chartSymptoms.filter(
+        (symptom) =>
+          symptom !== 'temperature' &&
+          symptom !== 'lh' &&
+          symptom !== 'disturbance'
+      ),
+    [chartSymptoms]
+  )
+
+  const symptomRowEnabledSymptoms = useMemo(
+    () => symptomRowSymptoms.filter((symptom) => isSymptomToggleOn(symptom)),
+    [symptomRowSymptoms]
+  )
 
   const isTemperatureEnabled = temperatureTrackingCategoryObservable.value
   const shouldShowTemperatureColumn =
@@ -92,11 +96,19 @@ const CycleChart = ({ navigate, setDate }) => {
   const shouldShowNoDataWarning =
     isTemperatureEnabled && chartSymptoms.indexOf('temperature') <= -1
 
-  const { width, height } = Dimensions.get('window')
+  // 图表高度按「窗口高度 - 头部 - 悬浮底栏」算：写死 *0.7 时
+  // 小屏会顶出屏幕、大屏又留一大截空白
+  const { width, height } = useWindowDimensions()
+  // 底栏高度跟着手势条走，不再用写死的 76 估
+  const { bottom: bottomInset } = useSafeAreaInsets()
   const numberOfColumnsToRender = Math.round(width / CHART_COLUMN_WIDTH)
 
-  const xAxisHeight = height * 0.7 * CHART_X_AXIS_HEIGHT_RATIO
-  const remainingHeight = height * 0.7 - xAxisHeight
+  const chartScreenHeight = Math.max(
+    height - HEADER_HEIGHT - getBottomMenuHeight(bottomInset),
+    260
+  )
+  const xAxisHeight = chartScreenHeight * CHART_X_AXIS_HEIGHT_RATIO
+  const remainingHeight = chartScreenHeight - xAxisHeight
   const symptomHeight = PixelRatio.roundToNearestPixel(
     remainingHeight * CHART_SYMPTOM_HEIGHT_RATIO
   )
@@ -107,26 +119,89 @@ const CycleChart = ({ navigate, setDate }) => {
   const columnHeight = remainingHeight - symptomRowHeight
 
   const chartHeight = shouldShowTemperatureColumn
-    ? height * 0.7
+    ? chartScreenHeight
     : symptomRowHeight + xAxisHeight
 
-  const columns = makeColumnInfo()
+  // 覆盖线：3 over 6 规则算出的阈值温度，画成整幅的橙色虚线
+  const coverline = useMemo(() => {
+    if (!fertilityTrackingObservable.value) return null
+    const status = getCycleStatusForDay(LocalDate.now().toString())
+    const temperatureShift = status && status.temperatureShift
+    return temperatureShift && typeof temperatureShift.coverline === 'number'
+      ? temperatureShift.coverline
+      : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
+  const coverlineY =
+    coverline !== null && shouldShowTemperatureColumn
+      ? normalizeToScale(coverline, columnHeight)
+      : null
 
-  const renderColumn = ({ item }) => {
-    return (
-      <DayColumn
-        setDate={setDate}
-        dateString={item}
-        navigate={navigate}
-        symptomHeight={symptomHeight}
-        columnHeight={columnHeight}
-        symptomRowSymptoms={symptomRowEnabledSymptoms}
-        chartSymptoms={chartSymptoms}
-        shouldShowTemperatureColumn={shouldShowTemperatureColumn}
-        xAxisHeight={xAxisHeight}
-      />
-    )
-  }
+  // 预测易孕窗（排卵日前 3 天到排卵日后 1 天），用于给图表列加淡红底
+  // 与首页峰值区间完全同一套算法，避免两个页面标出的易孕日不一致
+  const fertileCycleDays = useMemo(() => {
+    const estimate = getFertilityEstimate(cycleModule().getAllCycleLengths())
+    if (!estimate) return null
+    const set = new Set()
+    for (let day = estimate.start; day <= estimate.end; day++) {
+      if (day > 0) set.add(day)
+    }
+    return set
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
+
+  const columns = useMemo(
+    () => makeColumnInfo(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dbVersion]
+  )
+
+  // 一次算完所有列的周期天数，避免每列各查一次库
+  const cycleDayNumbers = useMemo(() => {
+    const map = {}
+    if (!fertileCycleDays) return map
+    const { getCycleDayNumber } = cycleModule()
+    columns.forEach((dateString) => {
+      map[dateString] = getCycleDayNumber(dateString)
+    })
+    return map
+  }, [columns, fertileCycleDays])
+
+  const renderColumn = useCallback(
+    ({ item }) => {
+      return (
+        <DayColumn
+          setDate={setDate}
+          dateString={item}
+          navigate={navigate}
+          symptomHeight={symptomHeight}
+          columnHeight={columnHeight}
+          symptomRowSymptoms={symptomRowEnabledSymptoms}
+          chartSymptoms={chartSymptoms}
+          shouldShowTemperatureColumn={shouldShowTemperatureColumn}
+          xAxisHeight={xAxisHeight}
+          cycleDayNumber={cycleDayNumbers[item]}
+          isFertileWindow={
+            fertileCycleDays
+              ? fertileCycleDays.has(cycleDayNumbers[item])
+              : false
+          }
+        />
+      )
+    },
+    [
+      chartSymptoms,
+      columnHeight,
+      cycleDayNumbers,
+      fertileCycleDays,
+      navigate,
+      setDate,
+      shouldShowTemperatureColumn,
+      symptomHeight,
+      symptomRowEnabledSymptoms,
+      xAxisHeight,
+    ]
+  )
 
   const hasDataToDisplay = chartSymptoms.length > 0
 
@@ -142,6 +217,7 @@ const CycleChart = ({ navigate, setDate }) => {
       <View style={styles.chartContainer}>
         {shouldShowHint && <Tutorial onClose={hideHint} />}
         {shouldShowNoDataWarning && <NoTemperature />}
+        {!isTemperatureEnabled && <NoTemperature trackingOff />}
         <View style={styles.chartArea}>
           <YAxis
             height={columnHeight}
@@ -158,6 +234,12 @@ const CycleChart = ({ navigate, setDate }) => {
           />
           {shouldShowTemperatureColumn && (
             <HorizontalGrid height={columnHeight} />
+          )}
+          {coverlineY !== null && (
+            <View
+              pointerEvents="none"
+              style={[styles.coverline, { top: coverlineY }]}
+            />
           )}
         </View>
       </View>
@@ -176,6 +258,14 @@ const styles = StyleSheet.create({
   },
   chartContainer: {
     flexDirection: 'column',
+  },
+  coverline: {
+    borderColor: Colors.orange,
+    borderStyle: 'dashed',
+    borderTopWidth: 1,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
   page: {
     marginVertical: Spacing.small,

@@ -1,6 +1,6 @@
 import Reminders from './reminders/reminders'
 import Customization from './customization'
-import { LanguageSetting } from './language/language'
+import { AppearanceSetting } from './appearance/appearance'
 import DataManagement from './data-management/data-management'
 import Password from './password'
 import About from './about'
@@ -15,5 +15,5 @@ export default {
   About,
   License,
   PrivacyPolicy,
-  Language: LanguageSetting,
+  Appearance: AppearanceSetting,
 }

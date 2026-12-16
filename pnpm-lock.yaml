@@ -35,9 +35,6 @@ importers:
       '@react-native-vector-icons/icomoon':
         specifier: ^13.2.4
         version: 13.2.4(@react-native/assets-registry@0.83.2)(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(react@19.2.0)
-      '@types/react':
-        specifier: ^19.2.14
-        version: 19.2.14
       csvtojson:
         specifier: ^2.0.14
         version: 2.0.14
@@ -80,9 +77,6 @@ importers:
       react-native-notify-kit:
         specifier: ^10.8.0
         version: 10.8.0(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(typescript@5.9.3)
-      react-native-permissions:
-        specifier: ^5.4.4
-        version: 5.4.4(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(react@19.2.0)
       react-native-safe-area-context:
         specifier: ^5.6.2
         version: 5.7.0(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(react@19.2.0)
@@ -102,6 +96,9 @@ importers:
         specifier: 3.0.2
         version: 3.0.2
     devDependencies:
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.2.14
       '@babel/core':
         specifier: ^7.28.6
         version: 7.29.0
@@ -3814,16 +3811,6 @@ packages:
       react-native: '>=0.73.0'
     peerDependenciesMeta:
       expo:
-        optional: true
-
-  react-native-permissions@5.4.4:
-    resolution: {integrity: sha512-WB5lRCBGXETfuaUhem2vgOceb9+URCeyfKpLGFSwoOffLuyJCA6+NTR3l1KLkrK4Ykxsig37z16/shUVufmt7A==}
-    peerDependencies:
-      react: '>=18.1.0'
-      react-native: '>=0.70.0'
-      react-native-windows: '>=0.70.0'
-    peerDependenciesMeta:
-      react-native-windows:
         optional: true
 
   react-native-safe-area-context@5.7.0:
@@ -9147,11 +9134,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
-
-  react-native-permissions@5.4.4(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(react@19.2.0):
-    dependencies:
-      react: 19.2.0
-      react-native: 0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0)
 
   react-native-safe-area-context@5.7.0(react-native@0.83.2(@babel/core@7.29.0)(@react-native-community/cli@20.1.2(typescript@5.9.3))(@react-native/metro-config@0.83.2(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.0))(react@19.2.0):
     dependencies:

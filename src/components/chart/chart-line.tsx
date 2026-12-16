@@ -2,7 +2,7 @@ import React from 'react'
 
 import { Path } from 'react-native-svg'
 
-import { Colors } from '../../styles'
+import { CHART_NFP_LINE, useChartGrid } from '../../styles/chart-grid'
 import {
   CHART_STROKE_WIDTH,
   CHART_GRID_LINE_HORIZONTAL_WIDTH,
@@ -14,7 +14,8 @@ interface ChartLineProps {
 }
 
 const ChartLine = ({ path, isNfpLine = false }: ChartLineProps) => {
-  const color = isNfpLine ? Colors.orange : Colors.grey
+  const chartGrid = useChartGrid()
+  const color = isNfpLine ? CHART_NFP_LINE : chartGrid
   const width = isNfpLine
     ? CHART_STROKE_WIDTH
     : CHART_GRID_LINE_HORIZONTAL_WIDTH * 2.5

@@ -1,0 +1,178 @@
+import React, { useState } from 'react'
+import PropTypes from 'prop-types'
+import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native'
+
+import AppPage from './common/app-page'
+import { AppText } from './common/app-text'
+import Button from './common/button'
+
+import { clearSymptom, saveSymptom } from '../db'
+import { LocalDate } from '@js-joda/core'
+import { Colors, Radius, Sizes, Spacing } from '../styles'
+import { useTranslation } from 'react-i18next'
+
+// 快速记录页：一键写进「今天 / 昨天」，不必逐项点开。
+// 昨天漏记是最常见的场景，以前只能进日历翻回昨天、再点开盒子。
+const QuickRecord = ({ navigate, setDate }) => {
+  const { t } = useTranslation()
+  const todayDateString = LocalDate.now().toString()
+  const yesterdayDateString = LocalDate.now().minusDays(1).toString()
+  const [targetDate, setTargetDate] = useState(todayDateString)
+
+  const dateOptions = [
+    { value: todayDateString, label: t('labels.quickRecord.dateToday') },
+    {
+      value: yesterdayDateString,
+      label: t('labels.quickRecord.dateYesterday'),
+    },
+  ]
+
+  // 记错了要能撤：确认框里直接给一个「撤销」，写错一次不用去翻日历
+  const confirmWithUndo = (message, symptom) => {
+    Alert.alert(t('labels.quickRecord.title'), message, [
+      {
+        text: t('labels.quickRecord.undo'),
+        style: 'destructive',
+        onPress: () => clearSymptom(symptom, targetDate),
+      },
+      { text: t('labels.quickRecord.ok'), style: 'cancel' },
+    ])
+  }
+
+  // 只有「今天 / 昨天」两个选项，提示里直接用相对说法，比印个日期好读
+  const targetLabel =
+    targetDate === todayDateString
+      ? t('labels.quickRecord.dateToday')
+      : t('labels.quickRecord.dateYesterday')
+
+  const savePeriodStart = () => {
+    saveSymptom('bleeding', targetDate, { exclude: false, value: 2 })
+    confirmWithUndo(
+      t('labels.quickRecord.periodDoneOn', { date: targetLabel }),
+      'bleeding'
+    )
+  }
+
+  const saveSex = () => {
+    // 只记「有房事」这一事实：不替用户勾「无避孕措施」，
+    // 那是个会被后续分析当真的选择
+    saveSymptom('sex', targetDate, { partner: true })
+    confirmWithUndo(
+      t('labels.quickRecord.sexDoneOn', { date: targetLabel }),
+      'sex'
+    )
+  }
+
+  // 体温只能现在量，所以这个入口永远指向今天
+  const openTemperature = () => {
+    setDate(todayDateString)
+    navigate('CycleDay')
+  }
+
+  return (
+    <AppPage title={t('labels.quickRecord.title')}>
+      <View style={styles.container}>
+        <AppText style={styles.hint}>{t('labels.quickRecord.hint')}</AppText>
+        <View style={styles.dates}>
+          {dateOptions.map((option) => {
+            const isActive = option.value === targetDate
+
+            return (
+              <TouchableOpacity
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isActive }}
+                onPress={() => setTargetDate(option.value)}
+                style={[styles.dateChip, isActive && styles.dateChipActive]}
+              >
+                <AppText
+                  style={[
+                    styles.dateChipText,
+                    isActive && styles.dateChipTextActive,
+                  ]}
+                >
+                  {option.label}
+                </AppText>
+              </TouchableOpacity>
+            )
+          })}
+        </View>
+        <Button onPress={savePeriodStart} size="large">
+          {t('labels.quickRecord.period')}
+        </Button>
+        <View style={styles.spacer} />
+        <Button onPress={saveSex} size="large" variant="secondary">
+          {t('labels.quickRecord.sex')}
+        </Button>
+        <View style={styles.spacer} />
+        <Button onPress={openTemperature} size="large" variant="secondary">
+          {t('labels.quickRecord.temp')}
+        </Button>
+        <TouchableOpacity
+          style={styles.link}
+          onPress={() => {
+            setDate(targetDate)
+            navigate('CycleDay')
+          }}
+        >
+          <AppText style={styles.linkText}>
+            {t('labels.quickRecord.openDetail')}
+          </AppText>
+        </TouchableOpacity>
+      </View>
+    </AppPage>
+  )
+}
+
+QuickRecord.propTypes = {
+  navigate: PropTypes.func,
+  setDate: PropTypes.func,
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: Spacing.base,
+  },
+  dateChip: {
+    backgroundColor: Colors.accentWash,
+    borderRadius: Radius.pill,
+    marginRight: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+  },
+  dateChipActive: {
+    backgroundColor: Colors.accent,
+  },
+  dateChipText: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small + 1,
+  },
+  dateChipTextActive: {
+    // 用背景色而不是写死白色：深色主题下 accent 偏亮，白字会糊成一片
+    color: Colors.background,
+    fontWeight: '700',
+  },
+  dates: {
+    flexDirection: 'row',
+    marginBottom: Spacing.base,
+  },
+  hint: {
+    color: Colors.grey,
+    fontSize: Sizes.small,
+    marginBottom: Spacing.base,
+  },
+  spacer: {
+    height: Spacing.base,
+  },
+  link: {
+    marginTop: Spacing.large,
+    paddingVertical: Spacing.tiny,
+  },
+  linkText: {
+    color: Colors.purple,
+    fontSize: Sizes.small,
+    textDecorationLine: 'underline',
+  },
+})
+
+export default QuickRecord

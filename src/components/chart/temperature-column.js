@@ -16,10 +16,15 @@ const TemperatureColumn = ({
   data,
   columnHeight,
   isWeekend,
+  isFertileWindow,
 }) => {
   const x = CHART_STROKE_WIDTH / 2
 
-  const backgroundColor = isWeekend ? Colors.greyVeryLight : 'white'
+  const backgroundColor = isFertileWindow
+    ? Colors.fertileWindow
+    : isWeekend
+    ? Colors.greyVeryLight
+    : Colors.surface
   return (
     <View
       style={{
@@ -66,6 +71,7 @@ const TemperatureColumn = ({
 TemperatureColumn.propTypes = {
   horizontalLinePosition: PropTypes.number,
   isVerticalLine: PropTypes.bool,
+  isFertileWindow: PropTypes.bool,
   data: PropTypes.object,
   columnHeight: PropTypes.number,
   isWeekend: PropTypes.bool,

@@ -9,7 +9,7 @@ const Asterisk = () => <AppText style={styles.asterisk}>*</AppText>
 
 const styles = StyleSheet.create({
   asterisk: {
-    color: Colors.orange,
+    color: Colors.accent,
   },
 })
 

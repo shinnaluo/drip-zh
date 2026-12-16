@@ -3,11 +3,11 @@ import { FlatList, StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
-import { AppModal } from '@/components/modal/app-modal'
-import { AppText } from '@/components/common/app-text'
+import { AppModal } from '../modal/app-modal'
+import { AppText } from '../common/app-text'
 
 import cycleModule from '../../lib/cycle'
-import { Colors, Spacing, Typography } from '../../styles'
+import { Colors, Sizes, Spacing, Typography } from '../../styles'
 import { humanizeDate } from '../helpers/format-date'
 
 const Item = ({ data }) => {
@@ -15,12 +15,17 @@ const Item = ({ data }) => {
 
   if (!data) return false
 
-  const { date, cycleLength, bleedingLength } = data
+  const { date, cycleLength, bleedingLength, isCurrent } = data
 
   return (
     <View style={styles.row}>
       <View style={styles.accentCell}>
         <AppText>{humanizeDate(date)}</AppText>
+        {isCurrent && (
+          <AppText style={styles.badge}>
+            {t('stats.details.currentCycle')}
+          </AppText>
+        )}
       </View>
       <View style={styles.cell}>
         <AppText>{t('shared.day', { count: cycleLength })}</AppText>
@@ -39,7 +44,12 @@ Item.propTypes = {
 const PeriodDetailsModal = ({ onClose }) => {
   const { t } = useTranslation()
   const renderItem = ({ item }) => <Item data={item} />
-  const data = cycleModule().getStats()
+  // 第一行是本轮进行中的周期：它的周期天数和经期天数都还没走完。
+  // 统计页把这一项排除在「已完成周期」之外，这里也要标出来，
+  // 否则同一份数据在两个页面看起来像两个数
+  const data = cycleModule()
+    .getStats()
+    .map((item, index) => ({ ...item, isCurrent: index === 0 }))
 
   if (!data || data.length === 0) return false
 
@@ -88,6 +98,11 @@ const FlatListHeader = () => {
 }
 
 const styles = StyleSheet.create({
+  badge: {
+    color: Colors.inkFaint,
+    fontSize: Sizes.footnote,
+    marginTop: 2,
+  },
   divider: {
     height: 1,
     width: '100%',
@@ -105,7 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: Spacing.tiny,
-    backgroundColor: 'white',
+    backgroundColor: Colors.surface,
   },
   cell: {
     flex: 2,

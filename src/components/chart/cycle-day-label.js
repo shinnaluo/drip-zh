@@ -6,12 +6,11 @@ import { StyleSheet, View } from 'react-native'
 import { AppText } from '../common/app-text'
 
 import { dateToShortMonth } from '../helpers/format-date'
-import cycleModule from '../../lib/cycle'
-import { getOrdinalSuffix } from '../helpers/home'
 import { Typography, Sizes } from '../../styles'
 
-const CycleDayLabel = ({ height, date }) => {
-  const cycleDayNumber = cycleModule().getCycleDayNumber(date)
+// cycleDayNumber 由父组件一次性算好传入：
+// 这里以前每列都自己 cycleModule()，图表铺几百列就是几百次全库查询
+const CycleDayLabel = ({ height, date, cycleDayNumber }) => {
   const cycleDayLabel = cycleDayNumber ? cycleDayNumber : ' '
 
   const dayOfMonth = LocalDate.parse(date).dayOfMonth()
@@ -33,17 +32,13 @@ const CycleDayLabel = ({ height, date }) => {
         {!isFirstDayOfMonth && (
           <AppText style={styles.textSmall}>{dayOfMonth}</AppText>
         )}
-        {!isFirstDayOfMonth && (
-          <AppText style={styles.textLight}>
-            {getOrdinalSuffix(dayOfMonth)}
-          </AppText>
-        )}
       </View>
     </View>
   )
 }
 
 CycleDayLabel.propTypes = {
+  cycleDayNumber: PropTypes.number,
   height: PropTypes.number,
   date: PropTypes.string,
 }

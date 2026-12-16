@@ -5,7 +5,6 @@ import {
   advanceNoticeDaysObservable,
   FirstDayOfWeek,
   firstDayOfWeekObservable,
-  getLanguage,
   painTrackingCategoryObservable,
   periodReminderObservable,
   saveAdvanceNoticeDays,
@@ -14,6 +13,8 @@ import {
   saveTrackingCategory,
   tempReminderObservable,
   toAdvanceNoticeDays,
+  toReminderTime,
+  DEFAULT_REMINDER_TIME,
   toFirstDayOfWeek,
 } from '../local-storage'
 
@@ -22,7 +23,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: jest.fn(),
 }))
 
-const mockedGetItem = jest.mocked(AsyncStorage.getItem)
 const mockedSetItem = jest.mocked(AsyncStorage.setItem)
 
 describe('local-storage', () => {
@@ -94,27 +94,16 @@ describe('local-storage', () => {
     })
   })
 
-  describe('getLanguage', () => {
-    it('returns the stored language when it is supported', async () => {
-      // Arrange
-      mockedGetItem.mockResolvedValueOnce('de-DE')
-
-      // Act
-      const language = await getLanguage()
-
-      // Assert
-      expect(language).toBe('de-DE')
+  describe('toReminderTime', () => {
+    it('keeps a valid HH:MM time and pads the hour', async () => {
+      expect(toReminderTime('7:30')).toBe('07:30')
+      expect(toReminderTime('23:59')).toBe('23:59')
     })
 
-    it('falls back to the device default language when the stored language is not supported', async () => {
-      // Arrange
-      mockedGetItem.mockResolvedValueOnce('fr-FR')
-
-      // Act
-      const language = await getLanguage()
-
-      // Assert
-      expect(['en-US', 'zh-CN']).toContain(language)
+    it('falls back to the default when the stored value is unusable', async () => {
+      expect(toReminderTime(undefined)).toBe(DEFAULT_REMINDER_TIME)
+      expect(toReminderTime('25:00')).toBe(DEFAULT_REMINDER_TIME)
+      expect(toReminderTime(7)).toBe(DEFAULT_REMINDER_TIME)
     })
   })
 

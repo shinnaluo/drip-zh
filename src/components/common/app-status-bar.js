@@ -6,7 +6,7 @@ import { Colors } from '../../styles'
 
 const AppStatusBar = () => (
   <View style={styles.statusBar}>
-    <SystemBars style="light" />
+    <SystemBars style="auto" />
   </View>
 )
 
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusBar: {
-    backgroundColor: Colors.purple,
+    backgroundColor: Colors.background,
   },
 })
 

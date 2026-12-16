@@ -4,11 +4,12 @@ import { StyleSheet, View, TouchableOpacity } from 'react-native'
 
 import { AppText } from '../common/app-text'
 import DripIcon from '../../assets/icons/drip-icons'
+import { getSymptomIcon } from '../helpers/symptom-icon'
 import { SymptomEditView } from './symptom-edit-view'
 
 import { isDateInFuture } from '../helpers/cycle-day'
 
-import { Colors, Sizes, Spacing } from '../../styles'
+import { Colors, Radius, Sizes, Spacing } from '../../styles'
 import { useTranslation } from 'react-i18next'
 import { scale } from '../../common/scale-utils'
 
@@ -25,8 +26,8 @@ const SymptomBox = ({
   const isSymptomDisabled = isDateInFuture(date) && symptom !== 'note'
   const isExcluded = symptomData !== null ? symptomData.exclude : false
 
-  const iconColor = isSymptomDisabled ? Colors.greyLight : Colors.grey
-  const iconName = `drip-icon-${symptom}`
+  const iconColor = isSymptomDisabled ? Colors.inkFaint : Colors.accent
+  const iconName = getSymptomIcon(symptom)
   const symptomNameStyle = [
     styles.symptomName,
     isSymptomDisabled && styles.symptomNameDisabled,
@@ -50,17 +51,27 @@ const SymptomBox = ({
       )}
 
       <TouchableOpacity
+        accessibilityHint={
+          isSymptomDisabled ? t('futureDisabled') : t('tapToEdit')
+        }
+        accessibilityLabel={t(symptom)}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isSymptomDisabled }}
         disabled={isSymptomDisabled}
         onPress={() => setEditedSymptom(symptom)}
         style={styles.container}
         testID={iconName}
       >
-        <DripIcon
-          color={iconColor}
-          isActive={!isSymptomDisabled}
-          name={iconName}
-          size={Sizes.icon}
-        />
+        <View
+          style={[styles.iconChip, isSymptomDisabled && styles.iconChipMuted]}
+        >
+          <DripIcon
+            color={iconColor}
+            isActive={!isSymptomDisabled}
+            name={iconName}
+            size={Sizes.icon - 8}
+          />
+        </View>
         <View style={styles.textContainer}>
           <AppText style={symptomNameStyle}>{t(symptom)}</AppText>
           {symptomDataToDisplay ? (
@@ -86,20 +97,37 @@ SymptomBox.propTypes = {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: scale(10),
-    elevation: 4,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    elevation: 2,
     flexDirection: 'row',
-    height: scale(110),
+    height: scale(104),
     marginBottom: Spacing.base,
-    paddingHorizontal: Spacing.small,
+    paddingHorizontal: Spacing.base - 4,
     paddingVertical: Spacing.base,
+    shadowColor: Colors.ink,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     width: Spacing.symptomTileWidth,
   },
+  iconChip: {
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.accentSoft,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    height: scale(48),
+    justifyContent: 'center',
+    width: scale(48),
+  },
+  iconChipMuted: {
+    borderColor: Colors.border,
+  },
   symptomName: {
-    paddingTop: Sizes.tiny,
-    color: Colors.purple,
-    fontSize: Sizes.base,
+    color: Colors.ink,
+    fontSize: Sizes.base - 1,
+    paddingTop: Spacing.xs,
   },
   symptomNameDisabled: {
     color: Colors.grey,

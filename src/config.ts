@@ -11,11 +11,21 @@ export const SYMPTOMS = [
   'pain',
   'mood',
   'note',
+  'lh',
+  'disturbance',
 ] as const
 
 export type Symptom = (typeof SYMPTOMS)[number]
 
-export const CHART_COLUMN_WIDTH = 32
+export const CHART_COLUMN_WIDTH = 26
+// 头部与悬浮底栏占掉的固定高度，图表高度要扣掉它们
+export const HEADER_HEIGHT = 56
+// 底栏本体高度（不含系统手势条）。以前图表格子按 76 写死扣高度，
+// 手势导航的机器上 insets.bottom 有 34，真实底栏 90 左右，
+// 图表的 x 轴会被压在底栏下面
+export const BOTTOM_MENU_CONTENT_HEIGHT = 56
+export const getBottomMenuHeight = (bottomInset: number): number =>
+  BOTTOM_MENU_CONTENT_HEIGHT + Math.max(bottomInset || 0, 12)
 export const CHART_COLUMN_MIDDLE = CHART_COLUMN_WIDTH / 2
 export const CHART_DOT_RADIUS_SYMPTOM = scale(6)
 export const CHART_DOT_RADIUS_TEMPERATURE = scale(4)

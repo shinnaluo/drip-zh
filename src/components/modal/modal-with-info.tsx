@@ -1,9 +1,9 @@
 import React, { ReactNode, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 
-import { AppModal } from '@/components/modal/app-modal'
+import { AppModal } from './app-modal'
 
-import { Spacing } from '@/styles'
+import { Spacing } from '../../styles'
 
 interface ModalWithInfoProps {
   children?: ReactNode

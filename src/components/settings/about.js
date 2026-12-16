@@ -1,36 +1,31 @@
 import React from 'react'
-import { Linking, Platform, StyleSheet } from 'react-native'
+import { Linking, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppPage from '../common/app-page'
 import { AppText } from '../common/app-text'
 import AppLink from '../common/app-link'
 import { getLinks } from '../../common/links'
+import { APP_VERSION } from '../../version'
 import { Segment } from '../common/segment'
 import Button from '../common/button'
-import ButtonRow from '../common/button-row'
 import { Spacing } from '../../styles'
 
+// 「关于」页以前把用户往上游团队送：邮件是德国的邮箱、网站和 FAQ 是
+// dripapp.org、捐助是 ko-fi 上的上游账号。这个分支只在本机跑，
+// 没有客服也没有募捐，所以只留「本分支是什么」和「源码在哪」。
 const AboutSection = () => {
   const { t } = useTranslation(null, { keyPrefix: 'sideMenu.about' })
-  const { t: tRoot } = useTranslation()
-  const links = getLinks(tRoot)
+  const links = getLinks()
 
   return (
     <AppPage title={t('title')}>
       <Segment>
         <AppText>{t('intro.text')}</AppText>
-        <Button onPress={() => Linking.openURL(links.faq.url)}>
-          {t('intro.faq')}
+        <AppText style={styles.marginTop}>{t('intro.branch')}</AppText>
+        <Button onPress={() => Linking.openURL(links.gitlab.url)}>
+          {t('intro.source')}
         </Button>
-        <AppText style={styles.marginTop}>{t('intro.contact')}</AppText>
-        <ButtonRow>
-          {[links.email, links.gitlab, links.website].map((link) => (
-            <Button key={link.url} onPress={() => Linking.openURL(link.url)}>
-              {link.text}
-            </Button>
-          ))}
-        </ButtonRow>
       </Segment>
       <Segment title={t('philosophy.title')}>
         <AppText>{t('philosophy.text')}</AppText>
@@ -47,17 +42,10 @@ const AboutSection = () => {
           <AppLink url={links.kazachek.url}>kazachek</AppLink>,{' '}
           <AppLink url={links.freepik.url}>freepik</AppLink>.
         </AppText>
-      </Segment>
-      <Segment title={t('donate.title')}>
-        <AppText>{t('donate.text')}</AppText>
-        {Platform.OS !== 'ios' && (
-          <Button onPress={() => Linking.openURL(links.donate.url)}>
-            {t('donate.button')}
-          </Button>
-        )}
+        <AppText style={styles.marginTop}>{t('credits.upstream')}</AppText>
       </Segment>
       <Segment title={t('version.title')} last>
-        <AppText>{require('../../../package.json').version}</AppText>
+        <AppText>{APP_VERSION}</AppText>
       </Segment>
     </AppPage>
   )

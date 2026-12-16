@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { AppText } from './app-text'
 
-import { Colors, Containers, Spacing, Typography } from '../../styles'
+import { Colors, Containers, Radius, Spacing, Typography } from '../../styles'
 
 type SegmentProps = PropsWithChildren<{
   last?: boolean
@@ -30,14 +30,18 @@ export const Segment = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderStyle: 'solid',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.greyLight,
-    paddingBottom: Spacing.base,
     ...Containers.segmentContainer,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.base - 2,
   },
   containerLast: {
     ...Containers.segmentContainer,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.base - 2,
   },
   title: {
     ...Typography.subtitle,

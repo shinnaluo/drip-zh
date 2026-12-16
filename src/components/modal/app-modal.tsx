@@ -8,13 +8,15 @@ import {
   ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import { Colors, Radius } from '../../styles'
 import { useTranslation } from 'react-i18next'
 
-import { AppText } from '@/components/common/app-text'
-import CloseIconJs from '@/components/common/close-icon'
-import { IconButton } from '@/components/button/icon-button'
+import { AppText } from '../common/app-text'
+import CloseIconJs from '../common/close-icon'
+import { IconButton } from '../button/icon-button'
 
-import { HIT_SLOP } from '@/config'
+import { HIT_SLOP } from '../../config'
 import { Sizes, Spacing, Typography } from '../../styles'
 
 const TITLE_LINE_HEIGHT = Math.round(Sizes.subtitle * 1.3)
@@ -112,8 +114,8 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.small,
   },
   modalWindow: {
-    backgroundColor: 'white',
-    borderRadius: 10,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
     marginHorizontal: Spacing.base,
     maxHeight: '70%',
     paddingBottom: Spacing.large,

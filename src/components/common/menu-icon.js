@@ -7,15 +7,16 @@ import { Colors, Sizes } from '../../styles'
 
 const Icon = createIconSet(iconConfig, { fontFileName: 'Menu.ttf' })
 
-const MenuIcon = ({ isActive, name }) => {
-  const color = isActive ? Colors.greyDark : Colors.grey
+const MenuIcon = ({ isActive, name, size = Sizes.menuIcon }) => {
+  const color = isActive ? Colors.accent : Colors.inkFaint
 
-  return <Icon name={name} size={Sizes.icon} color={color} />
+  return <Icon name={name} size={size} color={color} />
 }
 
 MenuIcon.propTypes = {
   isActive: PropTypes.bool,
   name: PropTypes.string.isRequired,
+  size: PropTypes.number,
 }
 
 export default MenuIcon

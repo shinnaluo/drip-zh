@@ -26,6 +26,8 @@ const DayColumn = ({
   symptomHeight,
   symptomRowSymptoms,
   xAxisHeight,
+  isFertileWindow,
+  cycleDayNumber,
 }) => {
   const momentDate = moment(dateString)
   const isWeekend = momentDate.day() === 0 || momentDate.day() === 6
@@ -77,10 +79,15 @@ const DayColumn = ({
           data={data && data.temperature}
           columnHeight={columnHeight}
           isWeekend={isWeekend}
+          isFertileWindow={isFertileWindow}
         />
       )}
 
-      <CycleDayLabel height={xAxisHeight} date={dateString} />
+      <CycleDayLabel
+        height={xAxisHeight}
+        date={dateString}
+        cycleDayNumber={cycleDayNumber}
+      />
 
       {symptomRowSymptoms.map((symptom, i) => {
         const hasSymptomData = Object.prototype.hasOwnProperty.call(
@@ -106,6 +113,7 @@ const DayColumn = ({
 }
 
 DayColumn.propTypes = {
+  cycleDayNumber: PropTypes.number,
   dateString: PropTypes.string.isRequired,
   chartSymptoms: PropTypes.array,
   columnHeight: PropTypes.number.isRequired,
@@ -114,7 +122,10 @@ DayColumn.propTypes = {
   shouldShowTemperatureColumn: PropTypes.bool,
   symptomHeight: PropTypes.number.isRequired,
   symptomRowSymptoms: PropTypes.array,
+  isFertileWindow: PropTypes.bool,
   xAxisHeight: PropTypes.number,
 }
 
-export default DayColumn
+// 图表一屏十来列，滚动时如果每列都跟着父组件重渲，
+// 每列还要各自查一次库、算一次 NFP 线，低端机会明显掉帧
+export default React.memo(DayColumn)

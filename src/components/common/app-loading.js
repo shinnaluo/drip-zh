@@ -6,7 +6,7 @@ import { Containers, Colors } from '../../styles'
 const AppLoadingView = () => {
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color={Colors.orange} />
+      <ActivityIndicator size="large" color={Colors.accent} />
     </View>
   )
 }

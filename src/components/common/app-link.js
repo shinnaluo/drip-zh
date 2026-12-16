@@ -20,7 +20,7 @@ AppLink.propTypes = {
 const styles = StyleSheet.create({
   link: {
     ...Typography.mainText,
-    color: Colors.purple,
+    color: Colors.accent,
     textDecorationLine: 'underline',
   },
 })

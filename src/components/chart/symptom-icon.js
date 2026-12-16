@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { StyleSheet, View } from 'react-native'
 
 import DripIcon from '../../assets/icons/drip-icons'
+import { getSymptomIcon } from '../helpers/symptom-icon'
 
 import { Colors, Containers } from '../../styles'
 import { CHART_Y_AXIS_WIDTH, CHART_ICON_SIZE } from '../../config'
@@ -12,8 +13,8 @@ const SymptomIcon = ({ symptom, height }) => {
     <View style={styles.container} width={CHART_Y_AXIS_WIDTH} height={height}>
       <DripIcon
         size={CHART_ICON_SIZE}
-        name={`drip-icon-${symptom}`}
-        color={Colors.iconColors[symptom].color}
+        name={getSymptomIcon(symptom)}
+        color={Colors.accent}
       />
     </View>
   )

@@ -7,8 +7,10 @@ import {
   TEMP_SCALE_MIN,
   TEMP_SCALE_UNITS,
 } from './config'
-import { isLanguage, Language } from './i18n/constants'
 import { PeriodReminder, TemperatureReminder } from './notifications/types'
+
+// 必须在第一次 setObvWithInitValue 之前初始化（模块顶层的 const 有 TDZ）
+const initializers: Initializer[] = []
 
 type Scale = { min: number; max: number }
 
@@ -21,6 +23,8 @@ export type TrackingCategory =
   | 'pain'
   | 'mood'
   | 'note'
+  | 'lh'
+  | 'disturbance'
 
 export const scaleObservable = Observable()
 setObvWithInitValue('tempScale', scaleObservable, {
@@ -68,6 +72,57 @@ export async function savePeriodReminder(
   periodReminderObservable.set(reminder)
 }
 
+export const DEFAULT_REMINDER_TIME = '06:00'
+
+const REMINDER_TIME_PATTERN = /^([01]?\d|2[0-3]):([0-5]\d)$/
+
+// 提醒时间统一存 'HH:MM'，和体温提醒一致（以前只存整点，7:30 提醒做不到）
+export function toReminderTime(value: unknown): string {
+  if (typeof value === 'string' && REMINDER_TIME_PATTERN.test(value)) {
+    const [hour, minute] = value.split(':')
+    return `${hour.padStart(2, '0')}:${minute}`
+  }
+  return DEFAULT_REMINDER_TIME
+}
+
+// 1.2611.47 只存了整点（periodReminderHour），升级后一次性迁移成 HH:MM，
+// 否则用户改过的时间会被悄悄打回 06:00
+async function migrateReminderHour(): Promise<void> {
+  try {
+    const existing = await AsyncStorage.getItem('periodReminderTime')
+    if (existing !== null) return
+    const storedHour = await AsyncStorage.getItem('periodReminderHour')
+    if (storedHour === null) return
+    const hour = Number(JSON.parse(storedHour))
+    const time = toReminderTime(`${Number.isFinite(hour) ? hour : 6}:00`)
+    await AsyncStorage.setItem('periodReminderTime', JSON.stringify(time))
+  } catch {
+    // 迁移失败就走默认值，不阻塞启动
+  }
+}
+
+export const periodReminderTimeObservable = Observable()
+// 先给一个同步可用的默认值：初始化是异步的，
+// 期间读 .value 会拿到 undefined，`${time}.split(':')` 直接把页面打崩
+periodReminderTimeObservable.set(DEFAULT_REMINDER_TIME)
+;(async () => {
+  await migrateReminderHour()
+  await setObvWithInitValue(
+    'periodReminderTime',
+    periodReminderTimeObservable,
+    DEFAULT_REMINDER_TIME,
+    toReminderTime
+  )
+})().catch(() => {
+  // 读存储失败就留在默认值上，不阻塞启动
+})
+
+export async function savePeriodReminderTime(time: string): Promise<void> {
+  const safeTime = toReminderTime(time)
+  await AsyncStorage.setItem('periodReminderTime', JSON.stringify(safeTime))
+  periodReminderTimeObservable.set(safeTime)
+}
+
 export const periodPredictionObservable = Observable()
 setObvWithInitValue('periodPrediction', periodPredictionObservable, true)
 
@@ -83,6 +138,17 @@ export async function savePeriodPrediction(
   if (!periodPrediction) {
     await savePeriodReminder({ enabled: false })
   }
+}
+
+// 备份保留份数：3 份太紧，恢复/导入/清空前都会各存一份，
+// 一次误操作就可能把有价值的老备份挤掉
+export const BACKUP_LIMIT_OPTIONS = [3, 5, 10]
+export const backupLimitObservable = Observable()
+setObvWithInitValue('backupLimit', backupLimitObservable, 3)
+
+export async function saveBackupLimit(limit: number): Promise<void> {
+  await AsyncStorage.setItem('backupLimit', JSON.stringify(limit))
+  backupLimitObservable.set(limit)
 }
 
 export const advanceNoticeDaysObservable = Observable()
@@ -161,6 +227,38 @@ export async function saveEncryptionFlag(isEncrypted: boolean): Promise<void> {
   hasEncryptionObservable.set(isEncrypted)
 }
 
+// 退到后台多久重新上锁（只在设了应用密码时起作用），0 表示立即上锁。
+// 以前硬编码 3 分钟：想更严的人没得选，想宽松的人每次切出去都要重输。
+export const RELOCK_MINUTES_OPTIONS = [0, 1, 3, 5, 10, 30]
+export const DEFAULT_RELOCK_MINUTES = 3
+
+export function toRelockMinutes(value: unknown): number {
+  const minutes = Number(value)
+  return RELOCK_MINUTES_OPTIONS.includes(minutes)
+    ? minutes
+    : DEFAULT_RELOCK_MINUTES
+}
+
+export const relockMinutesObservable = Observable()
+// 与提醒时间同样处理：先给同步默认值，避免初始化前读到 undefined
+relockMinutesObservable.set(DEFAULT_RELOCK_MINUTES)
+;(async () => {
+  await setObvWithInitValue(
+    'relockMinutes',
+    relockMinutesObservable,
+    DEFAULT_RELOCK_MINUTES,
+    toRelockMinutes
+  )
+})().catch(() => {
+  // 同上
+})
+
+export async function saveRelockMinutes(minutes: number): Promise<void> {
+  const value = toRelockMinutes(minutes)
+  await AsyncStorage.setItem('relockMinutes', JSON.stringify(value))
+  relockMinutesObservable.set(value)
+}
+
 export async function getLicenseFlag(): Promise<string | null> {
   return AsyncStorage.getItem('agreedToLicense')
 }
@@ -202,6 +300,12 @@ setObvWithInitValue('mood', moodTrackingCategoryObservable, true)
 export const noteTrackingCategoryObservable = Observable()
 setObvWithInitValue('note', noteTrackingCategoryObservable, true)
 
+export const lhTrackingCategoryObservable = Observable()
+setObvWithInitValue('lh', lhTrackingCategoryObservable, true)
+
+export const disturbanceTrackingCategoryObservable = Observable()
+setObvWithInitValue('disturbance', disturbanceTrackingCategoryObservable, true)
+
 const trackingCategoryObservables = {
   temperature: temperatureTrackingCategoryObservable,
   mucus: mucusTrackingCategoryObservable,
@@ -211,6 +315,8 @@ const trackingCategoryObservables = {
   pain: painTrackingCategoryObservable,
   mood: moodTrackingCategoryObservable,
   note: noteTrackingCategoryObservable,
+  lh: lhTrackingCategoryObservable,
+  disturbance: disturbanceTrackingCategoryObservable,
 } satisfies Record<TrackingCategory, unknown>
 
 export async function saveTrackingCategory(
@@ -231,8 +337,33 @@ async function disableTempReminder(): Promise<void> {
   }
 }
 
+export type TrackingMode = 'track' | 'conceive' | 'avoid'
+
+export const trackingModeObservable = Observable()
+setObvWithInitValue('trackingMode', trackingModeObservable, 'track')
+
+export async function saveTrackingMode(mode: TrackingMode): Promise<void> {
+  await AsyncStorage.setItem('trackingMode', JSON.stringify(mode))
+  trackingModeObservable.set(mode)
+}
+
+export type PregnancyState = { enabled: boolean; lmp: string | null }
+
+export const pregnancyObservable = Observable()
+setObvWithInitValue('pregnancy', pregnancyObservable, {
+  enabled: false,
+  lmp: null,
+})
+
+export async function savePregnancy(state: PregnancyState): Promise<void> {
+  await AsyncStorage.setItem('pregnancy', JSON.stringify(state))
+  pregnancyObservable.set(state)
+}
+
 export const fertilityTrackingObservable = Observable()
-setObvWithInitValue('fertilityTracking', fertilityTrackingObservable, true)
+// 默认关闭：没有体温/黏液数据时 sympto 会把整个周期判为「易孕期」，
+// 与受孕概率卡的数字自相矛盾。用户主动开启后才显示 NFP 判定。
+setObvWithInitValue('fertilityTracking', fertilityTrackingObservable, false)
 
 export async function saveFertilityTrackingEnabled(
   isEnabled: boolean
@@ -241,44 +372,53 @@ export async function saveFertilityTrackingEnabled(
   fertilityTrackingObservable.set(isEnabled)
 }
 
+// 所有 persistent observable 的初始化器都登记在这里，
+// 这样「恢复备份」写回设置后可以整批重读，不用重启 App。
+type Initializer = {
+  key: string
+  obv: { set(value: unknown): void }
+  defaultValue: unknown
+  parse?: (value: unknown) => unknown
+}
+
+async function applyInitializer(initializer: Initializer): Promise<void> {
+  const { key, obv, defaultValue, parse } = initializer
+  let result: string | null = null
+  try {
+    result = await AsyncStorage.getItem(key)
+  } catch {
+    result = null
+  }
+  let value: unknown = defaultValue
+  if (result !== null && result !== undefined) {
+    try {
+      value = JSON.parse(result)
+    } catch {
+      value = defaultValue
+    }
+  }
+  obv.set(parse ? parse(value) : value)
+}
+
 async function setObvWithInitValue<T>(
   key: string,
   obv: { set(value: T): void },
   defaultValue: T,
   parse?: (value: unknown) => T
 ): Promise<void> {
-  const result = await AsyncStorage.getItem(key)
-  const value = result ? JSON.parse(result) : defaultValue
-  obv.set(parse ? parse(value) : value)
-}
-
-// 首次启动时跟随系统语言：中文环境默认简体中文，其余默认英文
-function getDeviceDefaultLanguage(): Language {
-  try {
-    const locale = new Intl.DateTimeFormat().resolvedOptions().locale
-    return locale.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US'
-  } catch {
-    return 'en-US'
+  const initializer: Initializer = {
+    key,
+    obv,
+    defaultValue,
+    parse: parse as ((value: unknown) => unknown) | undefined,
   }
+  initializers.push(initializer)
+  await applyInitializer(initializer)
 }
 
-export async function getLanguage(): Promise<Language> {
-  try {
-    const storedLanguage = await AsyncStorage.getItem('language')
-    return isLanguage(storedLanguage)
-      ? storedLanguage
-      : getDeviceDefaultLanguage()
-  } catch {
-    return getDeviceDefaultLanguage()
-  }
-}
-
-export async function saveLanguage(selectedLanguage: Language): Promise<void> {
-  try {
-    await AsyncStorage.setItem('language', selectedLanguage)
-  } catch {
-    console.error(
-      `An error occurred. Tried to store language ${selectedLanguage} in local storage`
-    )
+// 恢复备份后调用：把 AsyncStorage 里刚写回去的设置重新读进 observable
+export async function reloadSettings(): Promise<void> {
+  for (const initializer of initializers) {
+    await applyInitializer(initializer)
   }
 }

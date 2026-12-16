@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { Path, Circle } from 'react-native-svg'
 
 import { Colors } from '../../styles'
+import { useChartGrid } from '../../styles/chart-grid'
 
 import {
   CHART_COLUMN_WIDTH,
@@ -20,6 +21,7 @@ const DotAndLine = ({
   rightY,
   y,
 }) => {
+  const chartGrid = useChartGrid()
   let excludeLeftLine, excludeRightLine, lineLeft, lineRight
 
   if (leftY) {
@@ -34,12 +36,8 @@ const DotAndLine = ({
   }
 
   const dotColor = exclude ? Colors.turquoise : Colors.turquoiseDark
-  const lineColorLeft = excludeLeftLine
-    ? Colors.turquoise
-    : Colors.turquoiseDark
-  const lineColorRight = excludeRightLine
-    ? Colors.turquoise
-    : Colors.turquoiseDark
+  const lineColorLeft = excludeLeftLine ? chartGrid : Colors.turquoiseDark
+  const lineColorRight = excludeRightLine ? chartGrid : Colors.turquoiseDark
 
   return (
     <React.Fragment>

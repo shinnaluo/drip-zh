@@ -35,11 +35,11 @@ const TemperatureReminder = ({ requestPermission }) => {
   }
 
   const onPickDate = (date) => {
-    const time = padWithZeros(date)
+    const pickedTime = padWithZeros(date)
     setIsEnabled(true)
     setIsTimePickerVisible(false)
-    setTime(time)
-    saveTempReminder({ time, enabled: true })
+    setTime(pickedTime)
+    saveTempReminder({ time: pickedTime, enabled: true })
   }
 
   const onPickDateCancel = () => {

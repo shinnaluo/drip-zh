@@ -1,11 +1,11 @@
 import React, { ComponentProps } from 'react'
-import { StyleProp, StyleSheet, TextStyle } from 'react-native'
+import { ColorValue, StyleProp, StyleSheet, TextStyle } from 'react-native'
 import { Entypo as Icon } from '@react-native-vector-icons/entypo/static'
 
 import { Sizes } from '../../styles'
 
 interface AppIconProps extends Omit<ComponentProps<typeof Icon>, 'style'> {
-  color?: string
+  color?: ColorValue
   style?: StyleProp<TextStyle>
 }
 

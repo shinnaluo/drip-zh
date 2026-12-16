@@ -1,6 +1,6 @@
 import notifee, { RepeatFrequency } from 'react-native-notify-kit'
-import i18n from '@/i18n/i18n'
-import { updateTemperatureReminder } from '@/notifications/temperature'
+import i18n from '../../i18n/i18n'
+import { updateTemperatureReminder } from '../temperature'
 
 const mockedNotifee = notifee as jest.Mocked<typeof notifee>
 
@@ -51,21 +51,27 @@ describe('updateTemperatureReminder', () => {
     })
   })
 
-  it('uses texts of the language active at schedule time', async () => {
+  // 只保留中文包，断言直接用当前语言包的文案：
+  // 改文案时这里不会假失败，但文案被误删/键名写错会立刻红
+  it('uses the Chinese reminder texts', async () => {
     // Arrange
-    await i18n.changeLanguage('de-DE')
+    await i18n.changeLanguage('zh-CN')
 
     // Act
     await updateTemperatureReminder({ enabled: true, time: '10:00' })
 
     // Assert
     const [notification] = scheduledCalls()[0]
-    expect(notification.title).toBe('Temperaturerinnerung')
-    expect(notification.body).toBe('Miss deine Basaltemperatur')
-    expect(notifee.createChannel).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Temperaturerinnerung' })
+    expect(notification.title).toBe(
+      i18n.t('sideMenu.settings.reminders.temperatureReminder.title')
     )
-
-    await i18n.changeLanguage('en-US')
+    expect(notification.body).toBe(
+      i18n.t('sideMenu.settings.reminders.temperatureReminder.notification')
+    )
+    expect(notifee.createChannel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: i18n.t('notifications.temperature.channelName'),
+      })
+    )
   })
 })

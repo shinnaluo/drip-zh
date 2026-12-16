@@ -5,20 +5,23 @@ import PropTypes from 'prop-types'
 import { AppText } from './app-text'
 
 import DripIcon from '../../assets/icons/drip-icons'
-import { Colors, Containers, Sizes, Spacing } from '../../styles'
+import { getSymptomIcon } from '../helpers/symptom-icon'
+import { Colors, Containers, Radius, Sizes, Spacing } from '../../styles'
 
 const TrackingCategorySwitch = ({ onToggle, symptom, text, value }) => {
-  const trackColor = { true: Colors.turquoiseDark }
-  const iconColor = value ? Colors.iconColors[symptom].color : Colors.grey
+  const trackColor = { false: Colors.greyLight, true: Colors.accent }
+  const iconColor = value ? Colors.accent : Colors.inkFaint
 
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
-        <DripIcon
-          color={iconColor}
-          name={`drip-icon-${symptom}`}
-          size={Sizes.title}
-        />
+        <View style={[styles.iconChip, !value && styles.iconChipMuted]}>
+          <DripIcon
+            color={iconColor}
+            name={getSymptomIcon(symptom)}
+            size={Sizes.title}
+          />
+        </View>
       </View>
       <View style={styles.textContainer}>
         <AppText>{text}</AppText>
@@ -45,9 +48,23 @@ const styles = StyleSheet.create({
     ...Containers.rowContainer,
     marginVertical: Spacing.tiny,
   },
+  iconChip: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.accentSoft,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    height: 38,
+    justifyContent: 'center',
+    width: 38,
+  },
+  iconChipMuted: {
+    borderColor: Colors.border,
+  },
   iconContainer: {
-    marginRight: Spacing.tiny,
     flex: 1,
+    marginRight: Spacing.tiny,
   },
   textContainer: {
     flex: 5,

@@ -5,7 +5,7 @@ import notifee, {
   EventType,
   NotificationSettings,
 } from 'react-native-notify-kit'
-import { useNotifications } from '@/notifications/use-notifications'
+import { useNotifications } from '../use-notifications'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -38,7 +38,7 @@ const withAuthorization = (authorizationStatus: AuthorizationStatus): void => {
 
 const createActions = () => ({
   setDate: jest.fn(),
-  setCurrentPage: jest.fn(),
+  navigate: jest.fn(),
 })
 
 const flushPromises = () =>
@@ -139,7 +139,7 @@ describe('useNotifications', () => {
 
       // Assert
       expect(actions.setDate).toHaveBeenCalledTimes(1)
-      expect(actions.setCurrentPage).toHaveBeenCalledWith('TemperatureEditView')
+      expect(actions.navigate).toHaveBeenCalledWith('TemperatureEditView')
     })
 
     it('opens home for the period reminder', () => {
@@ -148,7 +148,7 @@ describe('useNotifications', () => {
 
       // Assert
       expect(actions.setDate).not.toHaveBeenCalled()
-      expect(actions.setCurrentPage).toHaveBeenCalledWith('Home')
+      expect(actions.navigate).toHaveBeenCalledWith('Home')
     })
   })
 })

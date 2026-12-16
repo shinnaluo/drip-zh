@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用语义色（深色） -->
+    <color name="app_background">#0F0D13</color>
+    <color name="app_surface">#1A1720</color>
+    <color name="app_ink">#F3F0F7</color>
+    <color name="app_ink_soft">#B9B2C6</color>
+    <color name="app_ink_faint">#857E93</color>
+    <color name="app_border">#2A2532</color>
+    <color name="app_accent">#F2708F</color>
+    <color name="app_accent_dark">#FF9BB2</color>
+    <color name="app_accent_soft">#38202B</color>
+    <color name="app_accent_wash">#33F2708F</color>
+    <color name="app_grey_very_light">#221E2A</color>
+    <color name="app_fertile_window">#2E1D26</color>
+    <color name="app_purple_light">#8B8499</color>
+    <color name="app_turquoise">#6BADA4</color>
+    <color name="app_turquoise_dark">#57C6B6</color>
+    <color name="app_orange">#FF9E5E</color>
+    <color name="app_on_accent">#2B0E16</color>
+</resources>

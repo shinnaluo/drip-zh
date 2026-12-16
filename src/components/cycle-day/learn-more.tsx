@@ -1,9 +1,9 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AppText } from '@/components/common/app-text'
+import { AppText } from '../common/app-text'
 
-import { Symptom } from '@/config'
+import { Symptom } from '../../config'
 
 interface LearnMoreProps {
   symptom: Symptom

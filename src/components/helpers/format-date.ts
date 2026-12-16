@@ -68,6 +68,16 @@ export function todayToFullDate(): string {
   return formatLocalDate(LocalDate.now(), FULL_DATE_OPTIONS)
 }
 
+// 「2026-01-05」→「2026年1月5日」。分享摘要、通知这类要发出去给人看的文字
+// 不能出现 ISO 日期，跟 App 里其他地方两种写法对不上。
+export function dateToFullDate(dateString: string): string {
+  try {
+    return formatLocalDate(LocalDate.parse(dateString), FULL_DATE_OPTIONS)
+  } catch {
+    return dateString
+  }
+}
+
 export function dateToShortMonth(dateString: string): string {
   return formatLocalDate(LocalDate.parse(dateString), SHORT_MONTH_OPTIONS)
 }

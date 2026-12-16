@@ -11,7 +11,7 @@ const menuItems = [
   { label: 'reminders', componentName: 'Reminders' },
   { label: 'dataManagement', componentName: 'DataManagement' },
   { label: 'password', componentName: 'Password' },
-  { label: 'language', componentName: 'Language' },
+  { label: 'appearance', componentName: 'Appearance' },
 ]
 
 const SettingsMenu = ({ navigate }) => {

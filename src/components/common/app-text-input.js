@@ -2,10 +2,19 @@ import React from 'react'
 import { StyleSheet, TextInput } from 'react-native'
 import PropTypes from 'prop-types'
 
-import { Colors, Spacing, Typography } from '../../styles'
+import { Colors, Radius, Spacing, Typography } from '../../styles'
 
-const AppTextInput = ({ style, ...props }) => (
+// autoCapitalize / autoCorrect 以前没兜底：Android 输入法会把首字母自动大写，
+// 密码这类字段设的时候是大写、解锁时手打小写就对不上
+const AppTextInput = ({
+  style,
+  autoCapitalize = 'none',
+  autoCorrect = false,
+  ...props
+}) => (
   <TextInput
+    autoCapitalize={autoCapitalize}
+    autoCorrect={autoCorrect}
     placeholderTextColor={Colors.grey}
     style={[styles.input, style]}
     {...props}
@@ -13,21 +22,22 @@ const AppTextInput = ({ style, ...props }) => (
 )
 
 AppTextInput.propTypes = {
+  autoCapitalize: PropTypes.string,
+  autoCorrect: PropTypes.bool,
   style: PropTypes.object,
 }
 
 const styles = StyleSheet.create({
   input: {
-    backgroundColor: 'white',
+    backgroundColor: Colors.surface,
     borderColor: Colors.grey,
-    borderRadius: 5,
+    borderRadius: Radius.md,
     borderStyle: 'solid',
     borderWidth: 1,
     color: Colors.greyDark,
     marginTop: Spacing.base,
-    minWidth: '80%',
     paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.tiny,
+    paddingVertical: Spacing.small,
     ...Typography.mainText,
   },
 })

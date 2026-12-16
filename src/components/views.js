@@ -5,6 +5,9 @@ import Chart from './chart/chart'
 import SettingsMenu from './settings/settings-menu'
 import settingsViews from './settings'
 import Stats from './stats'
+import TemperatureGuide from './temperature-guide'
+import QuickRecord from './quick-record'
+import NoteSearch from './note-search'
 
 export const viewsList = {
   Home,
@@ -15,4 +18,7 @@ export const viewsList = {
   SettingsMenu,
   ...settingsViews,
   Stats,
+  TemperatureGuide,
+  QuickRecord,
+  NoteSearch,
 }

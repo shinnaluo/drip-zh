@@ -4,6 +4,9 @@ import { Alert, Platform } from 'react-native'
 import { pick, types } from '@react-native-documents/picker'
 import * as fs from '@dr.pogodin/react-native-fs'
 import importCsv from '../../../lib/import-export/import-from-csv'
+import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import { applyBackupSettings, autoBackup } from './backup'
+import { reloadSettings } from '../../../local-storage'
 import alertError from '../common/alert-error'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
@@ -20,8 +23,15 @@ export default function ImportData({
 
   async function startImport(shouldDeleteExistingData) {
     setIsLoading(true)
-    await importData(shouldDeleteExistingData)
-    setIsLoading(false)
+    try {
+      await autoBackup().catch(() => {
+        // 备份失败不阻断导入
+      })
+      await importData(shouldDeleteExistingData)
+    } finally {
+      // 没有 finally 时，一旦导入抛异常转圈会一直转下去
+      setIsLoading(false)
+    }
   }
 
   async function getFileInfo() {
@@ -65,9 +75,29 @@ export default function ImportData({
 
     try {
       await importCsv(fileContent, shouldDeleteExistingData)
-      Alert.alert(t('success.title'), t('success.message'))
+      const restoredSettings = await restoreSettings(fileContent)
+      Alert.alert(
+        t('success.title'),
+        restoredSettings > 0
+          ? t('success.messageWithSettings', { count: restoredSettings })
+          : t('success.message')
+      )
     } catch (err) {
       showImportErrorAlert(err.message)
+    }
+  }
+
+  // 单文件备份里带着设置快照：导入时顺手回填，换机不用再逐项重设
+  async function restoreSettings(fileContent) {
+    try {
+      const { settings } = splitSettingsLine(fileContent)
+      if (!settings) return 0
+      const count = await applyBackupSettings(settings)
+      if (count > 0) await reloadSettings()
+      return count
+    } catch {
+      // 设置回填失败不影响数据导入
+      return 0
     }
   }
 

@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import AppIcon from './app-icon'
 
-import { HIT_SLOP } from '@/config'
-import { Colors, Sizes } from '@/styles'
+import { HIT_SLOP } from '../../config'
+import { Colors, Spacing } from '../../styles'
 
 const CloseIcon = ({ onClose, color, ...props }) => {
   const { t } = useTranslation()
@@ -20,7 +20,7 @@ const CloseIcon = ({ onClose, color, ...props }) => {
       style={styles.container}
       {...props}
     >
-      <AppIcon name="cross" color={color ? color : Colors.orange} />
+      <AppIcon name="cross" color={color ? color : Colors.ink} />
     </TouchableOpacity>
   )
 }
@@ -33,7 +33,7 @@ CloseIcon.propTypes = {
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'flex-start',
-    marginBottom: Sizes.base,
+    marginBottom: Spacing.base,
   },
 })
 

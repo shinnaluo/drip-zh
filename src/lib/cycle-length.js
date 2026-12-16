@@ -1,7 +1,32 @@
+// 预测用的中心值：一半看最近一个周期，一半看最近六个的均值。
+// 入参需按「从最新到最旧」排列，与 getAllCycleLengths 的输出一致。
+
+export function getPredictionCycleLength(cycleLengths) {
+  if (!cycleLengths || !cycleLengths.length) return null
+  const recent = cycleLengths.slice(0, 6)
+  const mean = recent.reduce((sum, length) => sum + length, 0) / recent.length
+  const blended = 0.5 * cycleLengths[0] + 0.5 * mean
+  return Math.round(blended)
+}
+
+// 取分位数（线性插值）：用来划出不对称的预测区间。
+// 周期长度是右偏的（20–56 天这种），对称的 ±标准差盖不住长尾。
+export function getQuantile(cycleLengths, quantile) {
+  const sorted = [...cycleLengths].sort((a, b) => a - b)
+  if (sorted.length === 1) return sorted[0]
+  const position = quantile * (sorted.length - 1)
+  const lower = Math.floor(position)
+  const upper = Math.ceil(position)
+  const fraction = position - lower
+  return sorted[lower] + (sorted[upper] - sorted[lower]) * fraction
+}
+
 export function getCycleLengthStats(cycleLengths) {
   throwIfArgsAreNotInRequiredFormat(cycleLengths)
   const cycleLengthStats = {}
-  const sortedCycleLengths = cycleLengths.sort((a, b) => {
+  // 复制一份再排序：原地排序会把调用方的数组（往往是 getAllCycleLengths
+  // 的结果）打乱，后面的「最近一次」之类的取数就全错了
+  const sortedCycleLengths = [...cycleLengths].sort((a, b) => {
     return a - b
   })
   cycleLengthStats.minimum = sortedCycleLengths[0]

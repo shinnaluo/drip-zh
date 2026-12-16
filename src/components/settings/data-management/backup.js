@@ -1,0 +1,197 @@
+import * as fs from '@dr.pogodin/react-native-fs'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+
+import transformToCsv from '../../../lib/import-export/export-to-csv'
+import {
+  appendSettingsLine,
+  SETTINGS_LINE_PREFIX,
+} from '../../../lib/import-export/settings-line'
+import { getCycleDaysSortedByDate, mapRealmObjToJsObj } from '../../../db'
+import { backupLimitObservable } from '../../../local-storage'
+import { EXPORT_FILE_NAME } from './constants'
+
+export const BACKUP_DIR = `${fs.DocumentDirectoryPath}/backups`
+
+// 上限可在设置里改（3/5/10 份），这里始终按当前设置算
+const getBackupLimit = () => backupLimitObservable.value || 3
+
+// 这两项跟「数据库是否加密」绑定，恢复回去会让 App 以为库是加密的、
+// 拿一个不存在的密码去开库，所以永远不进设置备份。
+const SETTINGS_EXCLUDED_KEYS = ['hasEncryption', 'agreedToLicense']
+
+// backup-YYYYMMDDTHHmmss（本地时间）。
+// 精确到秒：恢复前会自动备份、手动也能点，同一分钟内两次备份
+// 以前会写到同一个文件名上，前一份直接没了
+function getLocalStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return [
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`,
+    `T${pad(date.getHours())}${pad(date.getMinutes())}${pad(
+      date.getSeconds()
+    )}`,
+  ].join('')
+}
+
+export function getSettingsPath(stamp) {
+  return `${BACKUP_DIR}/settings-${stamp}.json`
+}
+
+// 从备份文件名里还原出时间戳，用来配对同名设置文件
+export function getStampFromBackupName(name) {
+  // 兼容老文件（到分钟）和新文件（到秒）
+  const match = name.match(/backup-(\d{8}T\d{4}(?:\d{2})?)/)
+  return match ? match[1] : null
+}
+
+// 当前安装的全部设置快照（不含与加密绑定的两项）
+export async function collectSettings() {
+  const keys = (await AsyncStorage.getAllKeys()).filter(
+    (key) => !SETTINGS_EXCLUDED_KEYS.includes(key)
+  )
+  const pairs = await AsyncStorage.multiGet(keys)
+  const settings = {}
+  pairs.forEach(([key, value]) => {
+    settings[key] = value
+  })
+  return settings
+}
+
+// 备份设置（模式、提醒、外观、症状开关…）。
+// 以前只导周期数据，换机恢复后所有开关都要重设。
+async function backupSettings(stamp) {
+  const settings = await collectSettings()
+  await fs.writeFile(
+    getSettingsPath(stamp),
+    JSON.stringify({ version: 1, settings }),
+    'utf8'
+  )
+}
+
+// 自动备份：导入前、清空数据前、恢复前、用户手动点「现在备份」各存一份
+// 返回刚写下的备份文件名（没有可备份的数据时返回 null）
+export async function autoBackup() {
+  const cycleDays = mapRealmObjToJsObj(getCycleDaysSortedByDate())
+  if (!cycleDays.length) return null
+
+  const csv = transformToCsv(cycleDays)
+  // 用本地时间拼文件名：toISOString 是 UTC，列表里会显示成 8 小时前
+  const stamp = getLocalStamp()
+
+  if (!(await fs.exists(BACKUP_DIR))) await fs.mkdir(BACKUP_DIR)
+
+  const fileName = `${EXPORT_FILE_NAME}-backup-${stamp}.csv`
+  // 设置同时写进 CSV 尾部（自包含，导出的单文件也能还原设置），
+  // 配对 json 仍保留，应用内恢复走 json 更直接
+  const csvWithSettings = appendSettingsLine(csv, await collectSettings())
+  await fs.writeFile(`${BACKUP_DIR}/${fileName}`, csvWithSettings, 'utf8')
+  await backupSettings(stamp)
+
+  const files = (await listBackups()).filter((file) =>
+    file.name.endsWith('.csv')
+  )
+  for (const file of files.slice(getBackupLimit())) {
+    await fs.unlink(file.path)
+    const fileStamp = getStampFromBackupName(file.name)
+    const settingsPath = fileStamp ? getSettingsPath(fileStamp) : null
+    if (settingsPath && (await fs.exists(settingsPath))) {
+      await fs.unlink(settingsPath)
+    }
+  }
+
+  return fileName
+}
+
+// 「清空所有数据」时配合调用：把历史备份一起清掉，只留刚刚生成的那一份安全备份。
+// 以前只清数据库，3 份旧备份里还完整存着经期和房事记录。
+export async function clearBackupsExcept(keepFileName) {
+  const files = await listBackups()
+  for (const file of files) {
+    if (keepFileName && file.name === keepFileName) continue
+    try {
+      await removeBackup(file.path)
+    } catch {
+      // 单个文件删不掉不影响整体清理
+    }
+  }
+}
+
+// 备份列表（按时间从新到旧）
+export async function listBackups() {
+  if (!(await fs.exists(BACKUP_DIR))) return []
+  const files = await fs.readDir(BACKUP_DIR)
+  return files
+    .filter((file) => file.name.endsWith('.csv'))
+    .sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
+}
+
+export async function readBackup(path) {
+  return fs.readFile(path, 'utf8')
+}
+
+// 读取与某份备份配对的设置快照；老备份没有这个文件，返回 null
+export async function readBackupSettings(fileName) {
+  const stamp = getStampFromBackupName(fileName)
+  if (!stamp) return null
+  const settingsPath = getSettingsPath(stamp)
+  if (!(await fs.exists(settingsPath))) return null
+  try {
+    const raw = await fs.readFile(settingsPath, 'utf8')
+    const parsed = JSON.parse(raw)
+    return parsed && parsed.settings ? parsed.settings : null
+  } catch {
+    return null
+  }
+}
+
+// 只写回备份里出现过的键，不动当前安装特有的东西
+export async function applyBackupSettings(settings) {
+  const keys = Object.keys(settings).filter(
+    (key) => !SETTINGS_EXCLUDED_KEYS.includes(key) && settings[key] !== null
+  )
+  if (!keys.length) return 0
+  await AsyncStorage.multiSet(keys.map((key) => [key, settings[key]]))
+  return keys.length
+}
+
+export async function removeBackup(path) {
+  const exists = await fs.exists(path)
+  if (exists) await fs.unlink(path)
+  const stamp = getStampFromBackupName(path.split('/').pop() || '')
+  const settingsPath = stamp ? getSettingsPath(stamp) : null
+  if (settingsPath && (await fs.exists(settingsPath))) {
+    await fs.unlink(settingsPath)
+  }
+}
+
+export async function getBackupSummary() {
+  const files = await listBackups()
+  let bytes = 0
+  const sizes = await Promise.all(
+    files.map(async (file) => {
+      try {
+        return Number(await fs.stat(file.path)) || 0
+      } catch {
+        return 0
+      }
+    })
+  )
+  sizes.forEach((size) => {
+    bytes += size
+  })
+  return { count: files.length, max: getBackupLimit(), bytes }
+}
+
+// 只读文件末尾几 KB 判断「含设置」：整份 CSV 读进内存会让备份多的机器
+// 一进备份页就卡一下
+export async function backupHasSettings(file) {
+  try {
+    const size = Number(await fs.stat(file.path))
+    if (!size) return false
+    const length = Math.min(size, 4096)
+    const tail = await fs.read(file.path, length, size - length, 'utf8')
+    if (String(tail).includes(SETTINGS_LINE_PREFIX)) return true
+  } catch {
+    return false
+  }
+  return (await readBackupSettings(file.name)) !== null
+}

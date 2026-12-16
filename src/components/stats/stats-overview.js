@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   accentOrange: {
     ...Typography.accentOrange,
     fontSize: Sizes.small,
-    margin: Sizes.tiny,
+    margin: Spacing.sm,
   },
   accentPurpleBig: {
     ...Typography.accentPurpleBig,

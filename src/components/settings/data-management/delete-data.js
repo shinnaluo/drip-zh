@@ -12,6 +12,7 @@ import { clearDb, isDbEmpty } from '../../../db'
 import { showToast } from '../../helpers/general'
 import { hasEncryptionObservable } from '../../../local-storage'
 import { EXPORT_FILE_NAME } from './constants'
+import { autoBackup, clearBackupsExcept } from './backup'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
 import { useTranslation } from 'react-i18next'
@@ -63,9 +64,19 @@ const DeleteData = ({
   const deleteAppData = async () => {
     setIsLoading(true)
     try {
+      // 清空是不可逆的，先自动留一份，避免误删后无路可退
+      let safetyBackup = null
       if (!isDbEmpty()) {
+        try {
+          safetyBackup = await autoBackup()
+        } catch {
+          // 备份失败不阻断删除
+        }
         clearDb()
       }
+      // 只清数据库是不够的：历史备份里还完整存着记录。
+      // 保留刚才那份安全备份，其余一律删掉（含配对的设置快照）。
+      await clearBackupsExcept(safetyBackup)
       await deleteExportedFile()
       showToast(t('success.message'))
     } catch {

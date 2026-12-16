@@ -1,10 +1,10 @@
 import React, { ComponentProps } from 'react'
 import { Pressable, PressableProps, StyleSheet, View } from 'react-native'
 
-import AppIcon from '@/components/common/app-icon'
+import AppIcon from '../common/app-icon'
 
-import { HIT_SLOP } from '@/config'
-import { Colors, Sizes } from '@/styles'
+import { HIT_SLOP } from '../../config'
+import { Colors, Sizes } from '../../styles'
 
 interface IconButtonProps {
   accessibilityLabel: string
@@ -31,13 +31,13 @@ export const IconButton = ({
     {variant === 'outlined' ? (
       <View style={styles.outline}>
         <AppIcon
-          color={Colors.orange}
+          color={Colors.accent}
           name={name}
           style={styles.outlinedIcon}
         />
       </View>
     ) : (
-      <AppIcon color={Colors.orange} name={name} />
+      <AppIcon color={Colors.accent} name={name} />
     )}
   </Pressable>
 )
@@ -45,7 +45,7 @@ export const IconButton = ({
 const styles = StyleSheet.create({
   outline: {
     alignItems: 'center',
-    borderColor: Colors.orange,
+    borderColor: Colors.accent,
     borderRadius: '50%',
     borderWidth: 1.5,
     height: Sizes.subtitle,

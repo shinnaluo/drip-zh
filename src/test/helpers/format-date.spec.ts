@@ -9,134 +9,97 @@ import {
 } from '../../components/helpers/format-date'
 import i18n from '../../i18n/i18n'
 
+// 只保留中文包后，这些断言统一按 zh-CN 的 Intl 输出写死，
+// 目的是一旦格式化逻辑或语言回落到别的 locale 能立刻发现。
 describe('humanizeDate', () => {
-  afterEach(async () => {
-    await i18n.changeLanguage('en-US')
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-CN')
   })
 
   test('if receives null, returns empty string', () => {
-    const result = humanizeDate(null)
-
-    expect(result).toEqual('')
+    expect(humanizeDate(null)).toEqual('')
   })
 
   test('if receives undefined, returns empty string', () => {
-    const result = humanizeDate(undefined)
-
-    expect(result).toEqual('')
+    expect(humanizeDate(undefined)).toEqual('')
   })
 
   test('if receives incorrectly formatted date, returns empty string', () => {
-    const result = humanizeDate('abc')
-
-    expect(result).toEqual('')
+    expect(humanizeDate('abc')).toEqual('')
   })
 
   test('if receives correct date string, returns date in humanized format', () => {
-    const result = humanizeDate('2022-01-07')
-
-    expect(result).toEqual('Jan 07, 22')
+    expect(humanizeDate('2022-01-07')).toEqual('22年1月07日')
   })
 
-  test('if language is German, returns date in German format', async () => {
-    await i18n.changeLanguage('de-DE')
-
-    const result = humanizeDate('2022-01-07')
-
-    expect(result).toEqual('07. Jan 22')
+  test('if receives today, returns the today label', () => {
+    expect(humanizeDate(LocalDate.now().toString())).toEqual('今天')
   })
 })
 
 describe('dateToTitle', () => {
-  afterEach(async () => {
-    await i18n.changeLanguage('en-US')
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-CN')
   })
 
-  test('if receives today, returns the translated today label', async () => {
-    await i18n.changeLanguage('de-DE')
-
-    const result = dateToTitle(LocalDate.now().toString())
-
-    expect(result).toEqual('Heute')
+  test('if receives today, returns the translated today label', () => {
+    expect(dateToTitle(LocalDate.now().toString())).toEqual('今天')
   })
 
   test('if receives another date, returns the localized title', () => {
-    const result = dateToTitle('2022-01-07')
-
-    expect(result).toEqual('Fri, Jan 07, 22')
-  })
-
-  test('if language is German, returns title in German format', async () => {
-    await i18n.changeLanguage('de-DE')
-
-    const result = dateToTitle('2022-01-07')
-
-    expect(result).toEqual('Fr., 07. Jan 22')
+    expect(dateToTitle('2022-01-07')).toEqual('22年1月07日周五')
   })
 })
 
 describe('dateToShortMonth', () => {
-  afterEach(async () => {
-    await i18n.changeLanguage('en-US')
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-CN')
   })
 
   test('returns the short month name', () => {
-    const result = dateToShortMonth('2022-10-01')
-
-    expect(result).toEqual('Oct')
-  })
-
-  test('if language is German, returns the short month name without dot', async () => {
-    await i18n.changeLanguage('de-DE')
-
-    const result = dateToShortMonth('2022-10-01')
-
-    expect(result).toEqual('Okt')
+    expect(dateToShortMonth('2022-10-01')).toEqual('10月')
   })
 })
 
 describe('getMonthNames', () => {
-  afterEach(async () => {
-    await i18n.changeLanguage('en-US')
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-CN')
   })
 
   test('returns 12 long month names starting with January', () => {
     const result = getMonthNames('long')
 
     expect(result).toHaveLength(12)
-    expect(result[0]).toEqual('January')
-    expect(result[11]).toEqual('December')
+    expect(result[0]).toEqual('一月')
+    expect(result[11]).toEqual('十二月')
   })
 
-  test('if language is German, returns German month names', async () => {
-    await i18n.changeLanguage('de-DE')
+  test('returns short month names for the calendar header', () => {
+    const result = getMonthNames('short')
 
-    const result = getMonthNames('long')
-
-    expect(result[2]).toEqual('März')
-    expect(result[9]).toEqual('Oktober')
+    expect(result).toHaveLength(12)
+    expect(result[9]).toEqual('10月')
   })
 })
 
 describe('getWeekdayNames', () => {
-  afterEach(async () => {
-    await i18n.changeLanguage('en-US')
+  beforeEach(async () => {
+    await i18n.changeLanguage('zh-CN')
   })
 
   test('returns 7 weekday names starting with Sunday', () => {
     const result = getWeekdayNames('long')
 
     expect(result).toHaveLength(7)
-    expect(result[0]).toEqual('Sunday')
-    expect(result[6]).toEqual('Saturday')
+    expect(result[0]).toEqual('星期日')
+    expect(result[6]).toEqual('星期六')
   })
 
-  test('if language is German, returns German weekday names', async () => {
-    await i18n.changeLanguage('de-DE')
+  test('returns short weekday names for the calendar header', () => {
+    const result = getWeekdayNames('short')
 
-    const result = getWeekdayNames('long')
-
-    expect(result[0]).toEqual('Sonntag')
-    expect(result[1]).toEqual('Montag')
+    expect(result).toHaveLength(7)
+    expect(result[0]).toEqual('周日')
+    expect(result[1]).toEqual('周一')
   })
 })

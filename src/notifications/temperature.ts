@@ -1,12 +1,12 @@
 import { AndroidImportance, RepeatFrequency } from 'react-native-notify-kit'
 import moment from 'moment'
-import i18n from '@/i18n/i18n'
+import i18n from '../i18n/i18n'
 import {
   cancelReminder,
   ReminderContent,
   scheduleReminder,
 } from './notifications'
-import { TemperatureReminder } from '@/notifications/types'
+import { TemperatureReminder } from './types'
 
 const getContent = (): ReminderContent => ({
   title: i18n.t('sideMenu.settings.reminders.temperatureReminder.title'),

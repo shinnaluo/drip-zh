@@ -1,14 +1,10 @@
 import notifee from 'react-native-notify-kit'
-import i18n from '@/i18n/i18n'
 import {
   advanceNoticeDaysObservable,
   periodReminderObservable,
   tempReminderObservable,
-} from '@/local-storage'
-import {
-  refreshReminders,
-  setupReminders,
-} from '@/notifications/setup-reminders'
+} from '../../local-storage'
+import { refreshReminders, setupReminders } from '../setup-reminders'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -100,16 +96,16 @@ describe('setupReminders', () => {
     expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
   })
 
-  it('refreshes both reminders when the app language changes', async () => {
+  // 只保留中文包后语言不会再切换，languageChanged 监听已删除；
+  // 改为直接验证「手动刷新」这条路（重启 App、改完数据后的重排都走它）
+  it('refreshes both reminders when refreshReminders is called', async () => {
     // Act
-    await i18n.changeLanguage('de-DE')
+    refreshReminders()
     await flushPromises()
 
     // Assert
     expect(notifee.cancelNotification).toHaveBeenCalledWith('period')
     expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
-
-    await i18n.changeLanguage('en-US')
   })
 
   it('stops listening after teardown', async () => {
@@ -117,14 +113,11 @@ describe('setupReminders', () => {
     teardown()
     periodReminderObservable.set({ enabled: false })
     tempReminderObservable.set({ enabled: false })
-    await i18n.changeLanguage('de-DE')
     await flushPromises()
 
     // Assert
     expect(mockRemoveListener).toHaveBeenCalledTimes(1)
     expect(notifee.cancelNotification).not.toHaveBeenCalled()
-
-    await i18n.changeLanguage('en-US')
   })
 })
 

@@ -8,13 +8,13 @@ import { useNotificationPermission } from './use-notification-permission'
 
 const openReminderScreen = (
   { id }: Notification,
-  { setDate, setCurrentPage }: NavigationActions
+  { setDate, navigate }: NavigationActions
 ): void => {
   if (id === 'temperature') {
     setDate(LocalDate.now().toString())
-    setCurrentPage('TemperatureEditView')
+    navigate('TemperatureEditView')
   } else {
-    setCurrentPage('Home')
+    navigate('Home')
   }
 }
 
@@ -31,7 +31,7 @@ const openInitialNotification = async (
 
 export const useNotifications = ({
   setDate,
-  setCurrentPage,
+  navigate,
 }: NavigationActions): void => {
   const { isGranted } = useNotificationPermission()
 
@@ -42,7 +42,7 @@ export const useNotifications = ({
   }, [isGranted])
 
   useEffect(() => {
-    const actions = { setDate, setCurrentPage }
+    const actions = { setDate, navigate }
     const unsubscribe = notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS && detail.notification) {
         openReminderScreen(detail.notification, actions)
@@ -52,5 +52,5 @@ export const useNotifications = ({
     openInitialNotification(actions).catch(console.error)
 
     return unsubscribe
-  }, [setDate, setCurrentPage])
+  }, [setDate, navigate])
 }

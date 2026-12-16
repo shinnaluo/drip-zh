@@ -3,8 +3,8 @@ import {
   advanceNoticeDaysObservable,
   periodPredictionObservable,
   periodReminderObservable,
-} from '@/local-storage'
-import { updatePeriodReminder } from '@/notifications/period'
+} from '../../local-storage'
+import { updatePeriodReminder } from '../period'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -97,7 +97,7 @@ describe('updatePeriodReminder', () => {
     expect(notifee.createTriggerNotification).not.toHaveBeenCalled()
   })
 
-  it('schedules only the next prediction, advance notice days before at 6 am', async () => {
+  it('schedules every predicted cycle, advance notice days before at 6 am', async () => {
     // Arrange
     mockGetPredictedMenses.mockReturnValue([
       ['2025-01-10', '2025-01-11'],
@@ -107,10 +107,12 @@ describe('updatePeriodReminder', () => {
     // Act
     await updatePeriodReminder()
 
-    // Assert
-    expect(scheduledCalls()).toHaveLength(1)
-    const [, trigger] = scheduledCalls()[0]
-    expect(trigger).toMatchObject({ timestamp: 1736226000000 }) // 2025-01-07 06:00 Europe/Berlin
+    // Assert 未来每个预测周期各排一条（这里两个窗口 → 两条）
+    expect(scheduledCalls()).toHaveLength(2)
+    const [firstNotification, firstTrigger] = scheduledCalls()[0]
+    expect(firstNotification.id).toBe('period')
+    expect(firstTrigger).toMatchObject({ timestamp: 1736226000000 }) // 2025-01-07 06:00 Europe/Berlin
+    expect(scheduledCalls()[1][0].id).toBe('period2')
   })
 
   it('respects the configured advance notice days', async () => {
@@ -135,11 +137,12 @@ describe('updatePeriodReminder', () => {
 
     // Assert
     const [notification] = scheduledCalls()[0]
+    // 现在只打包中文包，正文固定中文；且和首页一致给具体日期，不再是天数区间
     expect(notification.body).toBe(
-      'Your next period is likely to start in 3 to 4 days.'
+      '下次月经预计在 1月10日星期五 至 1月11日星期六 之间开始。'
     )
     expect(notifee.createChannel).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'period', name: 'Period reminder' })
+      expect.objectContaining({ id: 'period' })
     )
   })
 })

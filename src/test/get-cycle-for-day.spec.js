@@ -84,14 +84,14 @@ describe('getCycleForDay', () => {
   })
 
   test('returns null if the cycle is longer than the max', () => {
-    const { getCycleForDay } = cycleModule({
+    const shortCycle = cycleModule({
       cycleDaysSortedByDate,
       cycleStartsSortedByDate: cycleDaysSortedByDate.filter((d) => {
         return cycleStarts.includes(d.date)
       }),
       maxCycleLength: 3,
     })
-    const result = getCycleForDay('2018-04-04')
+    const result = shortCycle.getCycleForDay('2018-04-04')
     expect(result).toBeNull()
   })
 

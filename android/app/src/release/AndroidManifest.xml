@@ -2,7 +2,35 @@
     package="com.drip"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 纯本地应用：不需要联网、悬浮窗 -->
     <uses-permission tools:node="remove" android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission tools:node="remove" android:name="android.permission.INTERNET" />
 
+    <!-- react-native-fs 带来的，Android 10+ 已无意义，
+         却会在「应用信息-权限」里显示“修改或删除 SD 卡内容” -->
+    <uses-permission tools:node="remove" android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- 文件选择走 SAF，不需要任何存储读取权限 -->
+    <uses-permission tools:node="remove" android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- notifee 默认带上的「勿扰访问」「前台服务」「网络状态」，
+         本应用只用定时通知，这三项都用不到 -->
+    <uses-permission tools:node="remove" android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission tools:node="remove" android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission tools:node="remove" android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- 只保留 USE_EXACT_ALARM（免手动授权），去掉重复的 SCHEDULE_EXACT_ALARM -->
+    <uses-permission tools:node="remove" android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <application>
+        <!-- 前台服务权限上面已经去掉，但 notifee / WorkManager 的
+             前台服务组件仍会被合并进来：真有一条路径去 startForeground，
+             系统会直接抛 SecurityException 把 App 干掉。组件一并移除。
+             只发本地定时通知，走不到这两个服务。 -->
+        <service
+            tools:node="remove"
+            android:name="app.notifee.core.ForegroundService" />
+        <service
+            tools:node="remove"
+            android:name="androidx.work.impl.foreground.SystemForegroundService" />
+    </application>
 </manifest>

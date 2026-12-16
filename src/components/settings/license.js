@@ -17,6 +17,7 @@ const License = ({ children }) => {
     <AppPage title={t('title')} contentContainerStyle={styles.contentContainer}>
       <Segment last>
         <AppText>{t('text', { currentYear })}</AppText>
+        <AppText style={styles.branch}>{t('branch')}</AppText>
         <AppLink url={link}>{link}</AppLink>
         {children}
       </Segment>
@@ -29,6 +30,9 @@ License.propTypes = {
 }
 
 const styles = StyleSheet.create({
+  branch: {
+    marginTop: Spacing.base,
+  },
   contentContainer: {
     marginTop: Spacing.large,
   },

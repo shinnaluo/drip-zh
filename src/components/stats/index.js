@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
+import { LocalDate } from '@js-joda/core'
 import { ImageBackground, StyleSheet, ScrollView, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +9,11 @@ import Button from '../common/button'
 import Footnote from '../common/footnote'
 import StatsOverview from './stats-overview'
 import PeriodDetailsModal from './period-details-modal'
+import CycleLengthChart from './cycle-length-chart'
+import ShareSummary from './share-summary'
 
 import cycleModule from '../../lib/cycle'
+import { getCycleDaysSortedByDate, getDbVersion } from '../../db'
 import { getCycleLengthStats as getCycleInfo } from '../../lib/cycle-length'
 import { formatDecimal } from '../helpers/cycle-day'
 
@@ -18,15 +22,101 @@ import { scale } from '../../common/scale-utils'
 
 const image = require('../../assets/images/cycle-icon.png')
 
-const Stats = () => {
+const Stats = ({ navigate }) => {
   const { t } = useTranslation(null, { keyPrefix: 'stats' })
 
-  const cycleLengths = cycleModule().getAllCycleLengths()
-  const numberOfCycles = cycleLengths.length
-  const hasData = numberOfCycles > 0
-  const cycleData = hasData
-    ? getCycleInfo(cycleLengths)
-    : { minimum: '—', maximum: '—', stdDeviation: '—' }
+  // 这一页要扫整库（周期长度、周期起点、每天的记录），以前每次渲染都重跑一遍：
+  // 点一下「查看周期详情」这种纯 state 变化都会再扫一次库。
+  // 现在和日历页、图表页统一，按库版本记忆化。
+  const dbVersion = getDbVersion()
+  const data = useMemo(() => {
+    const cycle = cycleModule()
+    const cycleLengths = cycle.getAllCycleLengths()
+    const numberOfCycles = cycleLengths.length
+    const hasData = numberOfCycles > 0
+    const cycleData = hasData
+      ? getCycleInfo(cycleLengths)
+      : { minimum: '—', maximum: '—', stdDeviation: '—' }
+
+    // 不要就地改 cycleData：它是 lib/cycle 返回的对象，
+    // 把 number 改成 string 会让后面所有继续用它的计算悄悄变成字符串拼接
+    const meanCycleLength = cycleData.mean
+      ? formatDecimal(cycleData.mean, 1)
+      : cycleData.mean
+
+    // 经期天数与记录量：原来统计页只有周期长度，和「记录经期 + 房事」的用法对不上。
+    // 第一项是「正在进行的这个周期」，它的经期天数还没走完，
+    // 拿去当「上次经期」会显示成 2 天这种明显不对的数，所以只用已结束的周期。
+    const cycleStarts = hasData ? cycle.getStats() : []
+    const completedCycles =
+      cycleStarts.length > 1 ? cycleStarts.slice(1) : cycleStarts
+    const bleedingLengths = completedCycles
+      .map((item) => item.bleedingLength)
+      .filter((length) => typeof length === 'number' && length > 0)
+    const averageBleeding = bleedingLengths.length
+      ? Math.round(
+          (bleedingLengths.reduce((sum, length) => sum + length, 0) /
+            bleedingLengths.length) *
+            10
+        ) / 10
+      : null
+    const latestBleeding = bleedingLengths.length ? bleedingLengths[0] : null
+    // 趋势图直接复用 cycleLengths：它已经是「已结束且长度合理」的周期，
+    // 和上面的「已完成周期」是同一份数据（之前两者各算一套，数字会打架）
+    const allCycleDays = hasData ? getCycleDaysSortedByDate() : []
+    // 未来日允许写备注（提前记下要问医生的事），但那不是「记录过的一天」，
+    // 算进记录天数会让统计页凭空多一天
+    const today = LocalDate.now().toString()
+    const recordedCycleDays = allCycleDays.filter((day) => day.date <= today)
+    const sexDays = recordedCycleDays.filter((day) => day.sex != null).length
+    const recordedDays = recordedCycleDays.length
+
+    // 分享摘要用的原始值：全部是这一页已经在算的数，不额外查库
+    const sortedLengths = [...cycleLengths].sort((a, b) => a - b)
+    const summary = {
+      date: today,
+      count: numberOfCycles,
+      first: cycleStarts.length ? cycleStarts[cycleStarts.length - 1].date : '',
+      min: sortedLengths.length ? sortedLengths[0] : null,
+      max: sortedLengths.length
+        ? sortedLengths[sortedLengths.length - 1]
+        : null,
+      mean: cycleData.mean ? formatDecimal(cycleData.mean, 1) : null,
+      irregular: cycleLengths.filter((length) => length < 21 || length > 35)
+        .length,
+      bleedingAverage: averageBleeding,
+      bleedingLatest: latestBleeding,
+      recordedDays,
+    }
+
+    return {
+      hasData,
+      cycleLengths,
+      numberOfCycles,
+      cycleData,
+      meanCycleLength,
+      averageBleeding,
+      latestBleeding,
+      sexDays,
+      recordedDays,
+      summary,
+    }
+    // dbVersion 只用来让缓存在数据变化时失效，不需要在函数体里读
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion])
+
+  const {
+    hasData,
+    cycleLengths,
+    numberOfCycles,
+    cycleData,
+    meanCycleLength,
+    averageBleeding,
+    latestBleeding,
+    sexDays,
+    recordedDays,
+    summary,
+  } = data
 
   const standardDeviation = cycleData.stdDeviation
     ? formatDecimal(cycleData.stdDeviation, 1)
@@ -43,10 +133,6 @@ const Stats = () => {
     { value: numberOfCycles, label: t('overview.completedCycles') },
   ]
 
-  if (cycleData.mean) {
-    cycleData.mean = formatDecimal(cycleData.mean, 1)
-  }
-
   return (
     <View style={styles.pageContainer}>
       <ScrollView contentContainerStyle={styles.overviewContainer}>
@@ -54,7 +140,28 @@ const Stats = () => {
           {t('intro')}
         </AppText>
         {hasData ? (
-          <StatsContent mean={cycleData.mean} data={statsData} />
+          <StatsContent
+            cycleLengths={cycleLengths}
+            mean={meanCycleLength}
+            data={statsData}
+            summary={summary}
+            onSearchNotes={() => navigate('NoteSearch')}
+            bodyData={[
+              {
+                value:
+                  averageBleeding === null
+                    ? '—'
+                    : formatDecimal(averageBleeding, 1),
+                label: t('bleeding.average'),
+              },
+              {
+                value: latestBleeding === null ? '—' : latestBleeding,
+                label: t('bleeding.last'),
+              },
+              { value: sexDays, label: t('sexDays') },
+              { value: recordedDays, label: t('recordedDays') },
+            ]}
+          />
         ) : (
           <AppText>{t('noData')}</AppText>
         )}
@@ -63,7 +170,14 @@ const Stats = () => {
   )
 }
 
-const StatsContent = ({ mean, data }) => {
+const StatsContent = ({
+  cycleLengths,
+  mean,
+  data,
+  bodyData,
+  summary,
+  onSearchNotes,
+}) => {
   const [isPeriodDetailsModalOpen, setIsPeriodDetailsModalOpen] =
     useState(false)
   const { t } = useTranslation(null, { keyPrefix: 'stats' })
@@ -94,8 +208,18 @@ const StatsContent = ({ mean, data }) => {
           <StatsOverview data={data} />
         </View>
       </View>
+      <View style={styles.bodyOverview}>
+        <StatsOverview data={bodyData} />
+      </View>
+      <CycleLengthChart lengths={cycleLengths} />
       <Button onPress={() => setIsPeriodDetailsModalOpen(true)}>
         {t('showStats.button')}
+      </Button>
+      <ShareSummary summary={summary} />
+      {/* 备注搜索原来藏在「设置 → 数据管理」第三层，而备注是记录时随手写的东西，
+          想看往往是刚从图表/统计里发现异常。这里给一个直达入口。 */}
+      <Button onPress={onSearchNotes} variant="secondary">
+        {t('noteSearch.button')}
       </Button>
       {isPeriodDetailsModalOpen && (
         <PeriodDetailsModal
@@ -108,6 +232,10 @@ const StatsContent = ({ mean, data }) => {
 }
 
 StatsContent.propTypes = {
+  onSearchNotes: PropTypes.func.isRequired,
+  summary: PropTypes.object.isRequired,
+  bodyData: PropTypes.array.isRequired,
+  cycleLengths: PropTypes.array,
   mean: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   data: PropTypes.array.isRequired,
 }
@@ -128,6 +256,10 @@ const styles = StyleSheet.create({
   accentPurpleHuge: {
     ...Typography.accentPurpleHuge,
     marginTop: scale(Spacing.base * -1),
+  },
+  bodyOverview: {
+    marginTop: scale(Spacing.base),
+    paddingHorizontal: scale(Spacing.base),
   },
   container: {
     alignItems: 'center',
@@ -164,4 +296,8 @@ const styles = StyleSheet.create({
     ...Typography.titleWithoutMargin,
   },
 })
+Stats.propTypes = {
+  navigate: PropTypes.func.isRequired,
+}
+
 export default Stats

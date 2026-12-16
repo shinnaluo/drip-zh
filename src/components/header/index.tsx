@@ -1,11 +1,12 @@
 import React from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
 
 import Logo from './logo'
 import HamburgerMenu from './hamburger-menu'
 
-import { Colors, Containers, Sizes } from '../../styles'
+import { Colors, Containers, Spacing } from '../../styles'
 
 interface StaticHeaderProps {
   isStatic: true
@@ -21,14 +22,19 @@ type HeaderProps = StaticHeaderProps | NavigableHeaderProps
 
 const Header = ({ isStatic, navigate }: HeaderProps) => {
   const { top } = useSafeAreaInsets()
+  const { t } = useTranslation()
 
   return (
-    <View style={[styles.header, { paddingTop: Sizes.base + top }]}>
+    <View style={[styles.header, { paddingTop: Spacing.base + top }]}>
       {isStatic ? (
         <Logo />
       ) : (
         <>
-          <TouchableOpacity onPress={() => navigate('Home')}>
+          <TouchableOpacity
+            accessibilityLabel={t('goHome')}
+            accessibilityRole="button"
+            onPress={() => navigate('Home')}
+          >
             <Logo />
           </TouchableOpacity>
           <HamburgerMenu navigate={navigate} />
@@ -40,8 +46,9 @@ const Header = ({ isStatic, navigate }: HeaderProps) => {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: Colors.purple,
-    padding: Sizes.base,
+    backgroundColor: Colors.background,
+    padding: Spacing.base,
+    paddingBottom: Spacing.sm,
     ...Containers.rowContainer,
   },
 })

@@ -7,11 +7,12 @@ import { AppText } from '../common/app-text'
 import AppIcon from '../common/app-icon'
 import CloseIcon from '../common/close-icon'
 
-import { Colors, Sizes, Typography } from '../../styles'
+import { Colors, Radius, Spacing, Typography } from '../../styles'
 import { HIT_SLOP } from '../../config'
 import { useTranslation } from 'react-i18next'
 
 const settingsMenuItems = [
+  { labelKey: 'home', componentName: 'Home' },
   { labelKey: 'settings', componentName: 'SettingsMenu' },
   { labelKey: 'about', componentName: 'About' },
   { labelKey: 'license', componentName: 'License' },
@@ -27,8 +28,13 @@ const HamburgerMenu = ({ navigate }) => {
 
   if (!isOpen)
     return (
-      <TouchableOpacity onPress={() => setIsOpen(true)} hitSlop={HIT_SLOP}>
-        <AppIcon name="dots-three-vertical" color={Colors.orange} />
+      <TouchableOpacity
+        accessibilityLabel={t('openMenu')}
+        accessibilityRole="button"
+        onPress={() => setIsOpen(true)}
+        hitSlop={HIT_SLOP}
+      >
+        <AppIcon name="dots-three-vertical" color={Colors.accent} />
       </TouchableOpacity>
     )
 
@@ -42,7 +48,8 @@ const HamburgerMenu = ({ navigate }) => {
       <TouchableOpacity onPress={closeMenu} style={styles.blackBackground} />
       <View style={[styles.menu, { paddingTop: top }]}>
         <View style={styles.iconContainer}>
-          <CloseIcon color={'black'} onClose={closeMenu} />
+          {/* 以前写死黑色：深色主题下面板是深色，× 直接看不见 */}
+          <CloseIcon onClose={closeMenu} />
         </View>
         {settingsMenuItems.map(({ labelKey, componentName }) => (
           <TouchableOpacity
@@ -65,21 +72,27 @@ HamburgerMenu.propTypes = {
 
 const styles = StyleSheet.create({
   blackBackground: {
-    backgroundColor: 'black',
+    backgroundColor: Colors.ink,
     flex: 1,
-    opacity: 0.65,
+    opacity: 0.32,
   },
   iconContainer: {
     alignSelf: 'flex-end',
-    marginBottom: Sizes.base,
+    marginBottom: Spacing.base,
   },
   menu: {
     alignSelf: 'flex-end',
-    backgroundColor: 'white',
+    backgroundColor: Colors.surface,
+    borderBottomLeftRadius: Radius.xl,
+    borderTopLeftRadius: Radius.xl,
     height: '100%',
-    padding: Sizes.base,
+    padding: Spacing.base,
     position: 'absolute',
-    width: '60%',
+    width: '72%',
   },
-  menuItem: Typography.subtitle,
+  menuItem: {
+    ...Typography.subtitle,
+    color: Colors.ink,
+    paddingVertical: Spacing.sm,
+  },
 })

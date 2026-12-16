@@ -16,6 +16,8 @@ const MenuItem = ({ item, last, navigate }) => {
   return (
     <Segment last={last}>
       <TouchableOpacity
+        accessibilityLabel={t(`${item.label}.name`)}
+        accessibilityRole="button"
         style={styles.container}
         key={item.label}
         onPress={() => navigate(item.componentName)}
@@ -27,7 +29,7 @@ const MenuItem = ({ item, last, navigate }) => {
         <AppIcon
           style={styles.chevronContainer}
           name="chevron-right"
-          color={Colors.orange}
+          color={Colors.accent}
         />
       </TouchableOpacity>
     </Segment>
@@ -45,8 +47,8 @@ const styles = StyleSheet.create({
     ...Containers.rowContainer,
   },
   title: {
-    color: Colors.purple,
-    fontSize: Sizes.subtitle,
+    color: Colors.ink,
+    fontSize: Sizes.base + 2,
   },
   textContainer: {
     flex: 5,

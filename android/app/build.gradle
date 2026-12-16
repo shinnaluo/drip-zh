@@ -57,7 +57,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -79,11 +79,17 @@ android {
 
     namespace "com.drip"
     defaultConfig {
-        applicationId "com.drip"
+        applicationId "com.drip.zh"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-         versionCode 59
-         versionName "1.2611.27.a"
+        // 版本号唯一来源：项目根目录的 package.json（version / versionCode）。
+        // 以前这里手写、version.ts 手写、package.json 又是另一套，
+        // 结果「关于」页显示的版本落后了好几个版本才发现。
+        def appVersion = getAppVersion()
+        versionCode appVersion.code
+        versionName appVersion.name
+        // 只保留中文资源，丢掉其它语言的 strings
+        resConfigs "zh"
     }
     signingConfigs {
         debug {
@@ -103,6 +109,23 @@ android {
         }
     }
 
+    packagingOptions {
+        // .so 压缩存放，能显著减小安装包体积（安装时由系统解包）
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += [
+                "**/*.map",
+                "**/DebugProbesKt.bin",
+                "META-INF/*.kotlin_module",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "kotlin-tooling-metadata.json",
+            ]
+        }
+    }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -111,7 +134,8 @@ android {
         release {
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            shrinkResources enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
 }
@@ -125,4 +149,13 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+}
+
+// 读取 package.json 里的 version / versionCode
+def getAppVersion() {
+    def pkgFile = file('../../package.json')
+    def pkg = new groovy.json.JsonSlurper().parseText(pkgFile.text)
+    def name = pkg.version ?: '0.0.0'
+    def code = pkg.versionCode ?: 1
+    return [name: name, code: code as Integer]
 }

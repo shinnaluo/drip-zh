@@ -9,7 +9,7 @@ import {
 
 import { AppText } from './app-text'
 
-import { Colors, Containers, Typography } from '../../styles'
+import { Colors, Containers, Spacing, Typography } from '../../styles'
 
 type Props = PropsWithChildren<{
   contentContainerStyle?: StyleProp<ViewStyle>
@@ -43,6 +43,8 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.title,
+    alignSelf: 'flex-start',
+    marginHorizontal: Spacing.base + 2,
   },
 })
 
