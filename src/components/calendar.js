@@ -150,6 +150,7 @@ const CalendarView = ({ setDate, navigate }) => {
       <CalendarDay
         dateString={date.dateString}
         day={date.day}
+        isToday={date.dateString === todayString}
         bleeding={bleedingByDate[date.dateString]}
         prediction={predictionByDate[date.dateString]}
         hasSex={showSex && !!sexByDate[date.dateString]}
@@ -183,6 +184,7 @@ const CalendarView = ({ setDate, navigate }) => {
       showLh,
       showSex,
       t,
+      todayString,
     ]
   )
 

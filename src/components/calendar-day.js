@@ -1,7 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LocalDate } from '@js-joda/core'
 
 import { Colors, Fonts, Radius, Sizes, Spacing } from '../styles'
 import { pickReadableTextColor } from './helpers/contrast'
@@ -20,6 +19,9 @@ const BLEEDING_TEXT_LIGHT = '#FFFFFF'
 const CalendarDay = ({
   dateString,
   day,
+  // 由日历页按 useToday() 的日期比对后传入：格子自己取一次当前时间的话，
+  // 跨过零点不会重算，今天圈会一直留在昨天
+  isToday,
   bleeding,
   prediction,
   hasSex,
@@ -27,7 +29,6 @@ const CalendarDay = ({
   accessibilityLabel,
   onPress,
 }) => {
-  const isToday = dateString === LocalDate.now().toString()
   const hasBleeding = typeof bleeding === 'number'
   const bleedingShade = hasBleeding ? shades[bleeding] : null
   // 浅色阶上用深字、深色阶上用白字：以前一律白字，最浅两档几乎看不清
@@ -82,6 +83,7 @@ const CalendarDay = ({
 }
 
 CalendarDay.propTypes = {
+  isToday: PropTypes.bool,
   dateString: PropTypes.string.isRequired,
   day: PropTypes.number.isRequired,
   bleeding: PropTypes.number,
