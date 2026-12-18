@@ -52,3 +52,15 @@ describe('keyPrefix 与翻译键', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('文案点名的界面名称', () => {
+  test('「数据 → 备份」要和分段标题「自动备份」一致', () => {
+    // 分段标题是「自动备份」，文案里却写「设置 → 数据 → 备份」，
+    // 用户照着找会找不到入口
+    expect(zh['sideMenu.settings.data.backup.title']).toBe('自动备份')
+    Object.entries(zh).forEach(([key, value]) => {
+      if (typeof value !== 'string') return
+      expect(`${key}: ${value}`).not.toContain('数据 → 备份')
+    })
+  })
+})
