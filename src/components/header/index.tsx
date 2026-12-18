@@ -31,7 +31,7 @@ const Header = ({ isStatic, navigate }: HeaderProps) => {
       ) : (
         <>
           <TouchableOpacity
-            accessibilityLabel={t('goHome')}
+            accessibilityLabel={t('header.goHome')}
             accessibilityRole="button"
             onPress={() => navigate('Home')}
           >

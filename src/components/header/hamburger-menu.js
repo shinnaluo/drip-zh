@@ -24,12 +24,15 @@ const HamburgerMenu = ({ navigate }) => {
   const closeMenu = () => setIsOpen(false)
   const { top } = useSafeAreaInsets()
 
-  const { t } = useTranslation(null, { keyPrefix: 'sideMenu.menuItems' })
+  // 不再用 keyPrefix：这个组件还要念「打开菜单」，而它是 header.* 下的键。
+  // 带前缀时 t('header.openMenu') 会被拼成 sideMenu.menuItems.header.openMenu，
+  // 查不到就退回键名，读屏会直接念出英文 openMenu。
+  const { t } = useTranslation()
 
   if (!isOpen)
     return (
       <TouchableOpacity
-        accessibilityLabel={t('openMenu')}
+        accessibilityLabel={t('header.openMenu')}
         accessibilityRole="button"
         onPress={() => setIsOpen(true)}
         hitSlop={HIT_SLOP}
@@ -63,7 +66,9 @@ const HamburgerMenu = ({ navigate }) => {
             onPress={() => onPress(componentName)}
             key={labelKey}
           >
-            <AppText style={styles.menuItem}>{t(labelKey)}</AppText>
+            <AppText style={styles.menuItem}>
+              {t(`sideMenu.menuItems.${labelKey}`)}
+            </AppText>
           </TouchableOpacity>
         ))}
       </View>

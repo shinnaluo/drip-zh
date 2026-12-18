@@ -27,6 +27,14 @@ describe('中文文案', () => {
     ).toBe('是该记录你的晨起体温了')
   })
 
+  test('顶栏按钮的无障碍文案用的是 header.* 下真实存在的键', () => {
+    // t('openMenu') / t('goHome') 曾经查不到键，读屏会把键名直接念出来
+    expect(zh['header.openMenu']).toBeTruthy()
+    expect(zh['header.goHome']).toBeTruthy()
+    expect(zh['openMenu']).toBeUndefined()
+    expect(zh['goHome']).toBeUndefined()
+  })
+
   test('经期提醒的天数不走 $t(shared.day) 嵌套（会多出一个空格）', () => {
     const nested = values.filter((text) => text.includes('$t(shared.day)'))
     expect(nested).toEqual([])
