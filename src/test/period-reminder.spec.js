@@ -29,6 +29,6 @@ describe('PeriodReminder', () => {
       <PeriodReminder requestPermission={() => Promise.resolve(true)} />
     )
 
-    expect(getByText(/周期预测已关闭/)).toBeTruthy()
+    expect(getByText(/经期预测已关闭/)).toBeTruthy()
   })
 })

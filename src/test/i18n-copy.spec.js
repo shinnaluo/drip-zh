@@ -27,12 +27,28 @@ describe('中文文案', () => {
     ).toBe('是该记录你的晨起体温了')
   })
 
+  test('同一个功能只有一个名字：经期预测 / 月经提醒', () => {
+    // 开关标题叫「经期预测」，提示里却写「周期预测」，用户照着去设置里找不到
+    expect(values.filter((text) => text.includes('周期预测'))).toEqual([])
+    // 设置页标题是「下次月经提醒」，别处又写「经期提醒」
+    expect(values.filter((text) => text.includes('经期提醒'))).toEqual([])
+  })
+
+  test('文案里点名的按钮就是界面上那个按钮', () => {
+    // 「包含设置」不存在，导出页的勾选项叫「一并导出设置（换机还原用）」
+    expect(values.filter((text) => text.includes('包含设置'))).toEqual([])
+    expect(zh['sideMenu.settings.data.export.withSettings']).toBe(
+      '一并导出设置（换机还原用）'
+    )
+  })
+
   test('顶栏按钮的无障碍文案用的是 header.* 下真实存在的键', () => {
     // t('openMenu') / t('goHome') 曾经查不到键，读屏会把键名直接念出来
     expect(zh['header.openMenu']).toBeTruthy()
     expect(zh['header.goHome']).toBeTruthy()
-    expect(zh['openMenu']).toBeUndefined()
-    expect(zh['goHome']).toBeUndefined()
+    const keys = Object.keys(zh)
+    expect(keys).not.toContain('openMenu')
+    expect(keys).not.toContain('goHome')
   })
 
   test('经期提醒的天数不走 $t(shared.day) 嵌套（会多出一个空格）', () => {
