@@ -19,6 +19,7 @@ import {
   determinePredictionText,
   getLatestCompletedBleedingLength,
   getPregnancyInfo,
+  hasOnlyPastPredictions,
 } from './helpers/home'
 import {
   fertilityTrackingObservable,
@@ -128,7 +129,14 @@ const Home = ({ navigate, setDate }) => {
   const needsFertilitySymptoms =
     isFertilityTrackingEnabled && !fertilityStatus && !pregnancyEnabled
   const isPeriodPredictionEnabled = periodPredictionObservable.value
-  const prediction = determinePredictionText(cycle.getPredictionWindows(), t)
+  const predictionWindows = cycle.getPredictionWindows()
+  // 长间隔（>maxCycleLength）时预测窗口全在过去：不念那个早已过去的日期，
+  // 直接说该怎么把预测救回来
+  const prediction =
+    hasOnlyPastPredictions(predictionWindows, todayDateString) &&
+    !cycleDayNumber
+      ? t('labels.home.longGapPrediction')
+      : determinePredictionText(predictionWindows, t)
 
   const allCycleLengths = cycle.getAllCycleLengths()
   const recentCycleLengths = allCycleLengths.slice(0, 6)

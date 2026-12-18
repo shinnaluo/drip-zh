@@ -20,6 +20,19 @@ function getFirstWindow(bleedingPrediction) {
   }
 }
 
+// 一百多天没记新周期时，三个预测窗口全落在今天之前。
+// 日历那边已经不再把圈画到过去（buildPredictionByDate），首页的
+// 预测行却还照样念「你的月经可能是在 8 月 20 日至 22 日之间开始的」——
+// 和首屏「距上次经期开始 120 天」互相打架，也没有任何可执行的信息。
+export function hasOnlyPastPredictions(bleedingPrediction, todayString) {
+  if (!bleedingPrediction || !bleedingPrediction.length) return false
+  return bleedingPrediction.every((window) => {
+    const dates = Array.isArray(window) ? window : window && window.dates
+    if (!dates || !dates.length) return true
+    return dates[dates.length - 1] < todayString
+  })
+}
+
 export function determinePredictionText(bleedingPrediction, t) {
   const window = getFirstWindow(bleedingPrediction)
   if (!window) return t('labels.bleedingPrediction.noPrediction')

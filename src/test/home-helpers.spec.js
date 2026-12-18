@@ -4,6 +4,7 @@ import {
   determinePredictionText,
   getLatestCompletedBleedingLength,
   getPregnancyInfo,
+  hasOnlyPastPredictions,
 } from '../components/helpers/home'
 
 // 这些函数以前内联在首页组件里，靠界面对不对来发现问题；
@@ -118,6 +119,40 @@ describe('home helpers', () => {
       expect(determinePredictionText([], t).key).toBe(
         'labels.bleedingPrediction.noPrediction'
       )
+    })
+  })
+
+  describe('hasOnlyPastPredictions', () => {
+    const today = '2026-12-18'
+
+    test('三个窗口都过去了才算', () => {
+      expect(
+        hasOnlyPastPredictions(
+          [
+            { dates: ['2026-08-20', '2026-08-21'], center: '2026-08-20' },
+            { dates: ['2026-09-24', '2026-09-25'], center: '2026-09-24' },
+            { dates: ['2026-10-29', '2026-10-30'], center: '2026-10-29' },
+          ],
+          today
+        )
+      ).toBe(true)
+    })
+
+    test('只要有一个窗口没走完就不算（今天还在窗口里）', () => {
+      expect(
+        hasOnlyPastPredictions(
+          [
+            { dates: ['2026-08-20', '2026-08-21'], center: '2026-08-20' },
+            { dates: ['2026-12-17', '2026-12-18'], center: '2026-12-17' },
+          ],
+          today
+        )
+      ).toBe(false)
+    })
+
+    test('没有窗口时不算（交给空态文案）', () => {
+      expect(hasOnlyPastPredictions([], today)).toBe(false)
+      expect(hasOnlyPastPredictions(null, today)).toBe(false)
     })
   })
 })

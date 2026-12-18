@@ -200,6 +200,7 @@
   "labels.home.disturbanceExcluded": "本周期有 {{count}} 天体温因干扰因素被跳过",
   "labels.home.emptyText": "先记下这次月经开始的那天，应用才能算出周期长度和预测。",
   "labels.home.longGapText": "本周期已经超过 99 天，应用不再推算周期天数（再往下算没有参考意义）。如果中间其实来过，把那次开始的日子补上就好。",
+  "labels.home.longGapPrediction": "先补记一次经期开始的日子，预测会重新算。",
   "labels.home.longGapTitle": "距上次经期开始 {{days}} 天",
   "labels.home.emptyTitle": "还没有记录",
   "labels.home.fertilityNeedsSymptoms": "症状体温法需要体温、宫颈黏液或宫颈数据才能判断。先去「记录今天的数据」里记一次体温，这里就会显示当前所处的阶段。",
