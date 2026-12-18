@@ -312,6 +312,8 @@ BackupList.propTypes = {
   setIsLoading: PropTypes.func.isRequired,
 }
 
+export default BackupList
+
 const styles = StyleSheet.create({
   action: {
     color: Colors.accentDark,
