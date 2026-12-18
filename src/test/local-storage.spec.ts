@@ -3,6 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { ADVANCE_PERIOD_NOTICE_DAYS_INIT_VALUE } from '../config'
 import {
   advanceNoticeDaysObservable,
+  fertilityTrackingObservable,
+  initializeSettings,
+  trackingModeObservable,
   FirstDayOfWeek,
   firstDayOfWeekObservable,
   painTrackingCategoryObservable,
@@ -24,6 +27,30 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }))
 
 const mockedSetItem = jest.mocked(AsyncStorage.setItem)
+
+describe('initializeSettings', () => {
+  it('等所有设置读回来之后再返回（首屏不会先按默认值画一遍）', async () => {
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementation((key: string) =>
+        Promise.resolve(
+          key === 'trackingMode'
+            ? JSON.stringify('conceive')
+            : key === 'fertilityTracking'
+            ? JSON.stringify(true)
+            : null
+        )
+      )
+
+    trackingModeObservable.set('track')
+    fertilityTrackingObservable.set(false)
+
+    await initializeSettings()
+
+    expect(trackingModeObservable.value).toBe('conceive')
+    expect(fertilityTrackingObservable.value).toBe(true)
+  })
+})
 
 describe('local-storage', () => {
   beforeEach(() => {

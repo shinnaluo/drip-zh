@@ -416,6 +416,16 @@ async function setObvWithInitValue<T>(
   await applyInitializer(initializer)
 }
 
+// 冷启动时调用：模块顶层的 setObvWithInitValue 是「发出去就不等」的，
+// 主界面可能在设置还没读回来时就渲染出来了（首页会按默认值显示成
+// 「未开启生育力追踪 / 只记录模式」，而且不会自己纠正）。启动时显式等一轮，
+// 顺便保证拿到的是最新值 —— applyInitializer 只是读 AsyncStorage，可重复执行。
+export async function initializeSettings(): Promise<void> {
+  await Promise.all(
+    initializers.map((initializer) => applyInitializer(initializer))
+  )
+}
+
 // 恢复备份后调用：把 AsyncStorage 里刚写回去的设置重新读进 observable
 export async function reloadSettings(): Promise<void> {
   for (const initializer of initializers) {

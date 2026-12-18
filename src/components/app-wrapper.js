@@ -6,6 +6,7 @@ import i18n from '../i18n/i18n'
 
 import {
   getLicenseFlag,
+  initializeSettings,
   hasEncryptionObservable,
   relockMinutesObservable,
   saveEncryptionFlag,
@@ -62,6 +63,9 @@ export default function AppWrapper() {
         checkIsLicenseAccepted(),
         loadLanguage(),
         applyStoredTheme(),
+        // 设置必须在首屏渲染前读回来：observable 的初始化是不等待的，
+        // 否则首屏会先按默认值画一遍（模式、生育力追踪、孕期都是默认值）
+        initializeSettings(),
         checkIsDbEncrypted(),
       ])
     } catch (error) {
