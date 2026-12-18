@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.65.zh"
+  APP_VERSION: "1.2611.66.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "660b12d43a9e8ced6ca210f57362153753195d83a8e606a991304dd3a7e8704e  src.zip" | sha256sum -c -
+          echo "f92e1c57fe1664bba27decb62db0a73b9cb2ba37b023f99b002e7bab11fc160c  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.65.zh' drip/package.json
-          grep -q '"versionCode": 97' drip/package.json
+          grep -q '1.2611.66.zh' drip/package.json
+          grep -q '"versionCode": 98' drip/package.json
           # 首屏大数字写死行高会在系统字体放大时切字，且要限 1.3 倍避免撑破卡片
           grep -q 'maxFontSizeMultiplier={1.3}' drip/src/components/home.js
           if grep -q 'lineHeight: Sizes.display + 8' drip/src/components/home.js; then
@@ -289,7 +289,7 @@ jobs:
           grep -q "if (isPregnant) return {}" drip/src/components/calendar.js
           grep -q "showPrediction={!isPregnant && hasPredictionMark}" drip/src/components/calendar.js
           # 预测圈不许画到已经过去的日期上（要靠消费侧过滤，别改 cycle.js 的窗口）
-          grep -q "buildPredictionByDate(predictionWindows, LocalDate.now().toString())" drip/src/components/calendar.js
+          grep -q "buildPredictionByDate(predictionWindows, todayString)" drip/src/components/calendar.js
           # 日历经期格子按对比度选字色，浅两档不再是白字
           grep -q "pickReadableTextColor(" drip/src/components/calendar-day.js
           # 长间隔时不能拿早过去的预测日当「下次月经」
@@ -373,7 +373,59 @@ jobs:
             exit 1
           fi
           grep -q "links.source.url" drip/src/components/settings/about.js
-          echo "源码就绪（v42：字体放大不再裁掉首屏数字、症状盒子跟随缩放上限）"
+          # v43：桌面快捷方式（长按图标）
+          test -f drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q "android.app.shortcuts" drip/android/app/src/main/AndroidManifest.xml
+          grep -q 'android:scheme="dripzh"' drip/android/app/src/main/AndroidManifest.xml
+          grep -q "dripzh://shortcut/temperature" drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q "dripzh://shortcut/period" drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q "export const resolveShortcut" drip/src/common/use-shortcuts.js
+          grep -q "useShortcuts({ navigate, setDate })" drip/src/components/app.js
+          if grep -q "category.BROWSABLE" drip/android/app/src/main/AndroidManifest.xml; then
+            echo "快捷方式的 scheme 不要挂 BROWSABLE，否则网页也能拉起 App"; exit 1
+          fi
+
+          # v43：导入前预览影响面
+          grep -q "export async function parseCsvForImport" drip/src/lib/import-export/import-from-csv.js
+          grep -q "buildImportPreview" drip/src/lib/import-export/import-preview.js
+          grep -q "buildImportPreview(" drip/src/components/settings/data-management/import-data.js
+          grep -q "import.dialog.preview" drip/src/i18n/zh.json
+
+          # v43：图表横轴的周期天数不再被易孕窗顺带关掉
+          if grep -q "if (!fertileCycleDays) return map" drip/src/components/chart/chart.js; then
+            echo "cycleDayNumbers 又被 fertileCycleDays 守卫住了，刚开始记录时横轴会空"; exit 1
+          fi
+
+          # v43：日历的今天圈由 useToday 的日期驱动，格子不再自己取时间
+          grep -q "isToday={date.dateString === todayString}" drip/src/components/calendar.js
+          if grep -q "LocalDate.now()" drip/src/components/calendar-day.js; then
+            echo "日历格子又自己取当前时间，跨零点今天圈会留在昨天"; exit 1
+          fi
+
+          # v43：开关的说明文字也能点，且禁用时不响应
+          grep -q "toggleFromText" drip/src/components/common/app-switch.js
+
+          # v43：次要症状按钮缺少条件时要有提示，不是「点了没反应」
+          if grep -q "!isMucusTrackingCategoryEnabled &&" drip/src/components/settings/customization/index.js; then
+            echo "次要症状的提示条件又写窄了，只开一个时会静默无响应"; exit 1
+          fi
+
+          # v43：顶栏无障碍文案走 header.* 且不再用 keyPrefix 拼接
+          grep -q "t('header.openMenu')" drip/src/components/header/hamburger-menu.js
+          grep -q "t('header.goHome')" drip/src/components/header/index.tsx
+          if grep -q "keyPrefix: 'sideMenu.menuItems'" drip/src/components/header/hamburger-menu.js; then
+            echo "汉堡菜单又挂 keyPrefix，t('header.openMenu') 会被拼错键"; exit 1
+          fi
+
+          # v43：同一功能只允许一个名字
+          if grep -q "包含设置" drip/src/i18n/zh.json; then
+            echo "导出页的勾选项叫「一并导出设置」，文案别再写「包含设置」"; exit 1
+          fi
+          if grep -q "周期预测" drip/src/i18n/zh.json; then
+            echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
+          fi
+
+          echo "源码就绪（v43：桌面快捷方式、导入前预览、跨零点与文案一致性守卫）"
 
       - name: 安装 Android SDK
         run: |
