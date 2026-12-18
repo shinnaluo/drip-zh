@@ -13,6 +13,7 @@ import cycleModule from '../lib/cycle'
 import {
   firstDayOfWeekObservable,
   periodPredictionObservable,
+  pregnancyObservable,
 } from '../local-storage'
 import CalendarDay from './calendar-day'
 import { AppText } from './common/app-text'
@@ -23,7 +24,8 @@ import { Colors, Fonts, Radius, Sizes, Spacing } from '../styles'
 
 const { shades } = Colors.iconColors.bleeding
 
-const CalendarLegend = ({ t }) => {
+// 孕期不显示预测：图上不画虚线圈，图例里也不该留着这两项
+const CalendarLegend = ({ t, showPrediction = true }) => {
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
@@ -32,16 +34,22 @@ const CalendarLegend = ({ t }) => {
           {t('calendar.legend.bleeding')}
         </AppText>
       </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.legendSwatch, styles.legendDashed]} />
-        <AppText style={styles.legendText}>
-          {t('calendar.legend.predicted')}
-        </AppText>
-      </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.legendSwatch, styles.legendSolid]} />
-        <AppText style={styles.legendText}>{t('calendar.legend.peak')}</AppText>
-      </View>
+      {showPrediction && (
+        <View style={styles.legendItem}>
+          <View style={[styles.legendSwatch, styles.legendDashed]} />
+          <AppText style={styles.legendText}>
+            {t('calendar.legend.predicted')}
+          </AppText>
+        </View>
+      )}
+      {showPrediction && (
+        <View style={styles.legendItem}>
+          <View style={[styles.legendSwatch, styles.legendSolid]} />
+          <AppText style={styles.legendText}>
+            {t('calendar.legend.peak')}
+          </AppText>
+        </View>
+      )}
       <View style={styles.legendItem}>
         <View style={[styles.legendSwatch, styles.legendLh]} />
         <AppText style={styles.legendText}>{t('calendar.legend.lh')}</AppText>
@@ -55,6 +63,7 @@ const CalendarLegend = ({ t }) => {
 }
 
 CalendarLegend.propTypes = {
+  showPrediction: PropTypes.bool,
   t: PropTypes.func.isRequired,
 }
 
@@ -66,6 +75,8 @@ const CalendarView = ({ setDate, navigate }) => {
   // 这三张索引表以前每次渲染都全表重建一遍，月历一滚动就是几千次循环；
   // 现在按「库版本」记忆化，数据没变就直接复用。
   const dbVersion = getDbVersion()
+  // 怀孕期间不会有「下次月经」：首页已经把它藏了，日历不能再画一圈可能范围
+  const isPregnant = !!pregnancyObservable.value?.enabled
   const bleedingByDate = useMemo(() => {
     const map = {}
     bleedingDays.forEach((day) => {
@@ -77,6 +88,7 @@ const CalendarView = ({ setDate, navigate }) => {
   }, [dbVersion])
 
   const predictionByDate = useMemo(() => {
+    if (isPregnant) return {}
     // 预测本身也要算一遍周期长度和分位区间，以前每次渲染都跑一次
     const predictionWindows = periodPredictionObservable.value
       ? cycleModule().getPredictionWindows()
@@ -92,7 +104,7 @@ const CalendarView = ({ setDate, navigate }) => {
     return map
     // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion])
+  }, [dbVersion, isPregnant])
 
   const { sexByDate, lhPositiveByDate } = useMemo(() => {
     const sex = {}
@@ -141,7 +153,7 @@ const CalendarView = ({ setDate, navigate }) => {
         ]
           .filter(Boolean)
           .join('，')}
-        onPress={() => handleDayPress(date.dateString)}
+        onPress={handleDayPress}
       />
     ),
     [
@@ -156,7 +168,7 @@ const CalendarView = ({ setDate, navigate }) => {
 
   return (
     <View style={styles.container}>
-      <CalendarLegend t={t} />
+      <CalendarLegend showPrediction={!isPregnant} t={t} />
       <CalendarList
         ref={calendarRef}
         key={i18n.language}

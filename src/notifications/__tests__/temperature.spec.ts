@@ -1,6 +1,15 @@
 import notifee, { RepeatFrequency } from 'react-native-notify-kit'
 import i18n from '../../i18n/i18n'
+import { temperatureTrackingCategoryObservable } from '../../local-storage'
 import { updateTemperatureReminder } from '../temperature'
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+  clear: jest.fn(),
+  getAllKeys: jest.fn(),
+}))
 
 const mockedNotifee = notifee as jest.Mocked<typeof notifee>
 
@@ -9,6 +18,8 @@ const scheduledCalls = () => mockedNotifee.createTriggerNotification.mock.calls
 describe('updateTemperatureReminder', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    // 默认开着体温记录：老用例都是「能排上」的前提
+    temperatureTrackingCategoryObservable.set(true)
     // 2025-01-15 09:00 Europe/Berlin
     jest
       .spyOn(Date, 'now')
@@ -17,6 +28,29 @@ describe('updateTemperatureReminder', () => {
 
   afterEach(() => {
     jest.restoreAllMocks()
+  })
+
+  it('does not schedule while temperature tracking is turned off', async () => {
+    // Arrange 用户在「记录项目」里关掉了体温，但提醒开关还留着
+    temperatureTrackingCategoryObservable.set(false)
+
+    // Act
+    await updateTemperatureReminder({ enabled: true, time: '10:00' })
+
+    // Assert
+    expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
+    expect(notifee.createTriggerNotification).not.toHaveBeenCalled()
+  })
+
+  it('schedules again once temperature tracking is back on', async () => {
+    // Arrange
+    temperatureTrackingCategoryObservable.set(true)
+
+    // Act
+    await updateTemperatureReminder({ enabled: true, time: '10:00' })
+
+    // Assert
+    expect(scheduledCalls()).toHaveLength(1)
   })
 
   it('only cancels when the reminder is disabled', async () => {

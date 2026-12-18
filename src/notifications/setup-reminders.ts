@@ -7,6 +7,7 @@ import {
   periodReminderTimeObservable,
   pregnancyObservable,
   tempReminderObservable,
+  temperatureTrackingCategoryObservable,
 } from '../local-storage'
 
 import { updateTemperatureReminder } from './temperature'
@@ -22,6 +23,11 @@ const onPeriodInputChange = (): void => {
 
 const onTemperatureReminderChange = (reminder: TemperatureReminder): void => {
   updateTemperatureReminder(reminder).catch(logError)
+}
+
+// 关掉体温记录时同步撤掉每日提醒，重新开启后按原时间恢复
+const onTemperatureTrackingChange = (): void => {
+  updateTemperatureReminder(tempReminderObservable.value).catch(logError)
 }
 
 const onBleedingDaysChange = (_: unknown, changes: unknown): void => {
@@ -48,6 +54,7 @@ export const setupReminders = (): (() => void) => {
     // 孕期要立刻把已排的经期提醒撤掉；取消怀孕后按老周期重新排上
     pregnancyObservable(onPeriodInputChange, false),
     tempReminderObservable(onTemperatureReminderChange, false),
+    temperatureTrackingCategoryObservable(onTemperatureTrackingChange, false),
   ]
 
   return () => {

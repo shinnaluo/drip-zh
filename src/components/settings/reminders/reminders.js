@@ -25,6 +25,8 @@ const Reminders = () => {
   const requestPermission = usePermissionDialog()
   // 孕期不排经期提醒（period.ts 里同一条件），这里要说清楚为什么收不到
   const isPregnant = !!pregnancyObservable.value?.enabled
+  // 体温记录关掉后体温提醒也不排（temperature.ts 里同一条件）
+  const isTemperatureTrackingOff = !temperatureTrackingCategoryObservable.value
 
   const periodReminderDisabledPrompt = () => {
     if (!periodPredictionObservable.value) {
@@ -56,6 +58,11 @@ const Reminders = () => {
       </Pressable>
       <Pressable onPress={tempReminderDisabledPrompt}>
         <Segment title={t('temperatureReminder.title')} last>
+          {isTemperatureTrackingOff && (
+            <AppText style={styles.pausedHint}>
+              {t('temperaturePaused')}
+            </AppText>
+          )}
           <TemperatureReminder requestPermission={requestPermission} />
         </Segment>
       </Pressable>

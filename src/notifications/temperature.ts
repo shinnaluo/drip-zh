@@ -7,6 +7,7 @@ import {
   scheduleReminder,
 } from './notifications'
 import { TemperatureReminder } from './types'
+import { temperatureTrackingCategoryObservable } from '../local-storage'
 
 const getContent = (): ReminderContent => ({
   title: i18n.t('sideMenu.settings.reminders.temperatureReminder.title'),
@@ -29,6 +30,9 @@ export const updateTemperatureReminder = async (
 ): Promise<void> => {
   await cancelReminder('temperature')
   if (!reminder?.enabled) return
+  // 「记录项目」里关掉体温后就不该再每天催测体温了：
+  // 以前只认提醒开关，关掉体温记录仍会天天收到「该记录你的晨起体温了」
+  if (!temperatureTrackingCategoryObservable.value) return
 
   await scheduleReminder(
     'temperature',

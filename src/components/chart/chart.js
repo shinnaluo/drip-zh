@@ -20,6 +20,7 @@ import {
   setChartFlag,
   temperatureTrackingCategoryObservable,
   fertilityTrackingObservable,
+  pregnancyObservable,
 } from '../../local-storage'
 import { makeColumnInfo, normalizeToScale } from '../helpers/chart'
 import { isSymptomToggleOn } from '../helpers/symptom-toggles'
@@ -65,6 +66,9 @@ const CycleChart = ({ navigate, setDate }) => {
 
   // 依赖库版本：以前写死 []，页面停留期间数据变了图表也不刷新
   const dbVersion = getDbVersion()
+  // 孕期不画易孕窗口与覆盖线：首页已经把受孕/月经信息收起来了，
+  // 图表还涂着一片淡红在暗示「这几天可能受孕」
+  const isPregnant = !!pregnancyObservable.value?.enabled
   const chartSymptoms = useMemo(
     () => getSymptomsWithData(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -124,14 +128,14 @@ const CycleChart = ({ navigate, setDate }) => {
 
   // 覆盖线：3 over 6 规则算出的阈值温度，画成整幅的橙色虚线
   const coverline = useMemo(() => {
-    if (!fertilityTrackingObservable.value) return null
+    if (isPregnant || !fertilityTrackingObservable.value) return null
     const status = getCycleStatusForDay(LocalDate.now().toString())
     const temperatureShift = status && status.temperatureShift
     return temperatureShift && typeof temperatureShift.coverline === 'number'
       ? temperatureShift.coverline
       : null
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion])
+  }, [dbVersion, isPregnant])
   const coverlineY =
     coverline !== null && shouldShowTemperatureColumn
       ? normalizeToScale(coverline, columnHeight)
@@ -140,6 +144,7 @@ const CycleChart = ({ navigate, setDate }) => {
   // 预测易孕窗（排卵日前 3 天到排卵日后 1 天），用于给图表列加淡红底
   // 与首页峰值区间完全同一套算法，避免两个页面标出的易孕日不一致
   const fertileCycleDays = useMemo(() => {
+    if (isPregnant) return null
     const estimate = getFertilityEstimate(cycleModule().getAllCycleLengths())
     if (!estimate) return null
     const set = new Set()
@@ -148,7 +153,7 @@ const CycleChart = ({ navigate, setDate }) => {
     }
     return set
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion])
+  }, [dbVersion, isPregnant])
 
   const columns = useMemo(
     () => makeColumnInfo(),

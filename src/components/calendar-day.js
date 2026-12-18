@@ -31,7 +31,7 @@ const CalendarDay = ({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       style={styles.cell}
-      onPress={onPress}
+      onPress={() => onPress(dateString)}
       activeOpacity={0.6}
     >
       <View
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
 
 // 日历一次会挂十几个月的格子，任何一次状态变化（切月、点某天）
 // 都会让 CalendarList 重渲染所有可见格子。只比数据 props：
-// onPress 每次都是新闭包，但它只用 dateString，旧闭包照样正确。
+// onPress 现在由日历页 useCallback 稳定传入，comparator 里仍不比它。
 export default React.memo(CalendarDay, (prev, next) => {
   return (
     prev.dateString === next.dateString &&
