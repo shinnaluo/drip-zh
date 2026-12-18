@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { AppText } from './app-text'
 import Button from './button'
@@ -115,12 +115,19 @@ export function DialogHost() {
       >
         {/* 点卡片本身不该把弹窗关掉 */}
         <Pressable onPress={() => {}} style={styles.card}>
-          {current.title ? (
-            <AppText style={styles.title}>{current.title}</AppText>
-          ) : null}
-          {current.message ? (
-            <AppText style={styles.message}>{current.message}</AppText>
-          ) : null}
+          {/* 导入失败、Realm 报错这类正文能有十几行，不限制高度会把按钮顶出屏幕 */}
+          <ScrollView
+            bounces={false}
+            contentContainerStyle={styles.bodyContent}
+            style={styles.body}
+          >
+            {current.title ? (
+              <AppText style={styles.title}>{current.title}</AppText>
+            ) : null}
+            {current.message ? (
+              <AppText style={styles.message}>{current.message}</AppText>
+            ) : null}
+          </ScrollView>
           <View style={[styles.buttons, isRow && styles.buttonsRow]}>
             {(isRow ? [...cancelFirst, ...actions] : buttons).map(
               (button, index) => (
@@ -154,9 +161,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: Spacing.large,
   },
+  body: {
+    flexGrow: 0,
+  },
+  bodyContent: {
+    paddingBottom: Spacing.tiny,
+  },
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.card,
+    maxHeight: '80%',
     padding: Spacing.xl,
     width: '100%',
   },

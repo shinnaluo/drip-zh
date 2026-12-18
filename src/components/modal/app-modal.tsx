@@ -128,7 +128,9 @@ const styles = StyleSheet.create({
   },
   modalWindow: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
+    // 自绘弹窗和设置卡片都是 Radius.card（20），这里原来用 12，
+    // 同一个 App 里两套弹层圆角不一样，一眼就看得出拼凑感
+    borderRadius: Radius.card,
     marginHorizontal: Spacing.base,
     maxHeight: '70%',
     paddingBottom: Spacing.large,
