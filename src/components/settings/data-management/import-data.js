@@ -18,6 +18,7 @@ import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
 import Button from '../../common/button'
 import { useTranslation } from 'react-i18next'
+import okButton from '../../common/ok-button'
 
 export default function ImportData({
   closePasswordConfirmation,
@@ -99,7 +100,7 @@ export default function ImportData({
               })
             : t('success.messageWithSettings', { count: restoredSettings })
           : t('success.message'),
-        [{ text: t('shared.ok') }]
+        okButton()
       )
     } catch (err) {
       showImportErrorAlert(err.message)

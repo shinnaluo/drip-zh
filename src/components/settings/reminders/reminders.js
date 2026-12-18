@@ -17,6 +17,7 @@ import {
 import { Alert, Pressable } from 'react-native'
 import { usePermissionDialog } from './use-permission-dialog'
 import { Colors, Sizes, Spacing } from '../../../styles'
+import okButton from '../../common/ok-button'
 
 const Reminders = () => {
   const { t } = useTranslation(null, {
@@ -33,7 +34,7 @@ const Reminders = () => {
       Alert.alert(
         t('periodReminder.alert.title'),
         t('periodReminder.alert.text'),
-        [{ text: t('shared.ok') }]
+        okButton()
       )
     }
   }
@@ -43,7 +44,7 @@ const Reminders = () => {
       Alert.alert(
         t('temperatureReminder.alert.title'),
         t('temperatureReminder.alert.text'),
-        [{ text: t('shared.ok') }]
+        okButton()
       )
     }
   }

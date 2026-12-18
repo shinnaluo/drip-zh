@@ -17,6 +17,7 @@ import AppSwitch from '../../common/app-switch'
 import Button from '../../common/button'
 import { Segment } from '../../common/segment'
 import Share from 'react-native-share'
+import okButton from '../../common/ok-button'
 
 export default function ExportData({
   setIsLoading,
@@ -65,7 +66,7 @@ export default function ExportData({
       if (saved?.error) throw new Error(saved.error)
 
       Alert.alert(t('save.successTitle'), t('save.successMessage'), [
-        { text: t('shared.ok') },
+        ...okButton(),
       ])
     } catch (error) {
       if (error?.code === 'OPERATION_CANCELED') return

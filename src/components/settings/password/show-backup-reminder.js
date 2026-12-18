@@ -1,5 +1,6 @@
 import { Alert, Platform } from 'react-native'
 import i18n from '../../../i18n/i18n'
+import okButton from '../../common/ok-button'
 
 export default function showBackUpReminder(okHandler, cancelHandler) {
   const { t } = i18n
@@ -19,7 +20,7 @@ export default function showBackUpReminder(okHandler, cancelHandler) {
         style: 'cancel',
       },
       {
-        text: t('shared.ok'),
+        ...okButton()[0],
         onPress: okHandler,
       },
     ],

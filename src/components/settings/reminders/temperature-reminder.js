@@ -15,6 +15,7 @@ import padWithZeros from '../../helpers/pad-time-with-zeros'
 
 import { useTranslation } from 'react-i18next'
 import { Colors, Sizes, Spacing } from '../../../styles'
+import i18n from '../../../i18n/i18n'
 
 const TemperatureReminder = ({ requestPermission }) => {
   const { t } = useTranslation(null, {
@@ -86,8 +87,8 @@ const TemperatureReminder = ({ requestPermission }) => {
         mode="time"
         onConfirm={onPickDate}
         onCancel={onPickDateCancel}
-        confirmText={t('shared.ok')}
-        cancelText={t('shared.cancel')}
+        confirmText={i18n.t('shared.ok')}
+        cancelText={i18n.t('shared.cancel')}
         is24Hour
         display={Platform.OS === 'ios' ? 'spinner' : 'default'}
       />

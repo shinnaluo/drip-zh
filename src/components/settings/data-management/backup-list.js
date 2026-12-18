@@ -33,6 +33,7 @@ import { applyThemeMode, loadThemeMode } from '../../../theme'
 import { refreshReminders } from '../../../notifications/setup-reminders'
 
 import { Colors, Sizes, Spacing } from '../../../styles'
+import okButton from '../../common/ok-button'
 
 // drip-data-backup-20261208T0930.csv → 2026-12-08 09:30
 function formatStamp(name) {
@@ -156,7 +157,7 @@ const BackupList = ({ setIsLoading }) => {
     setIsLoading(true)
     try {
       await autoBackup()
-      Alert.alert(t('title'), t('manualDone'), [{ text: t('shared.ok') }])
+      Alert.alert(t('title'), t('manualDone'), okButton())
     } catch (err) {
       alertError(t('error', { message: err.message }))
     } finally {
@@ -179,7 +180,7 @@ const BackupList = ({ setIsLoading }) => {
         fileName: file.name,
       })
       if (saved?.error) throw new Error(saved.error)
-      Alert.alert(t('title'), t('exportDone'), [{ text: t('shared.ok') }])
+      Alert.alert(t('title'), t('exportDone'), okButton())
     } catch (err) {
       if (err?.code === 'OPERATION_CANCELED') return
       alertError(err.message)

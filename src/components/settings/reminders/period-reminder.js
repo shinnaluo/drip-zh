@@ -20,6 +20,7 @@ import {
 } from '../../../local-storage'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
 import { Colors, Sizes, Spacing } from '../../../styles'
+import i18n from '../../../i18n/i18n'
 
 const PeriodReminder = ({ requestPermission }) => {
   const { t } = useTranslation(null, {
@@ -108,8 +109,8 @@ const PeriodReminder = ({ requestPermission }) => {
             date={pickerDate}
             onConfirm={onPickTime}
             onCancel={() => setIsTimePickerVisible(false)}
-            confirmText={t('shared.ok')}
-            cancelText={t('shared.cancel')}
+            confirmText={i18n.t('shared.ok')}
+            cancelText={i18n.t('shared.cancel')}
             is24Hour
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           />

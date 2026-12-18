@@ -56,3 +56,12 @@ describe('系统弹窗的按钮文案', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('弹窗按钮走统一入口', () => {
+  test('okButton() 给出中文「好的」', () => {
+    const i18n = require('../i18n/i18n').default
+    const okButton = require('../components/common/ok-button').default
+    i18n.changeLanguage('zh-CN')
+    expect(okButton()).toEqual([{ text: '好的' }])
+  })
+})

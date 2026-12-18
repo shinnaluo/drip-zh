@@ -1,6 +1,7 @@
 import { Alert } from 'react-native'
 import i18n from '../../../i18n/i18n'
+import okButton from '../../common/ok-button'
 
 export default function alertError(msg) {
-  Alert.alert(i18n.t('shared.error'), msg, [{ text: i18n.t('shared.ok') }])
+  Alert.alert(i18n.t('shared.error'), msg, okButton())
 }
