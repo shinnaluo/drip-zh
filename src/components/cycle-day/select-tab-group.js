@@ -1,11 +1,12 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
 
 import { AppText } from '../common/app-text'
 
 import { Colors, Containers } from '../../styles'
 import { useTranslation } from 'react-i18next'
+import { showDialog } from '../common/dialog'
 
 export default function SelectTabGroup({
   activeButton,
@@ -23,7 +24,7 @@ export default function SelectTabGroup({
   // Disable is only used for secondarySymptom in customization, if more come up maybe consider more tidy solution
   const showDisabledAlert = (label) => {
     if (label === t('symptoms.cervix') || label === t('symptoms.mucus')) {
-      Alert.alert(
+      showDialog(
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textFertilityTrackingDisabled'

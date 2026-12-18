@@ -6,8 +6,8 @@ import {
   tempReminderObservable,
 } from '../../../local-storage'
 import { useNotificationPermission } from '../../../notifications/use-notification-permission'
-import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { showDialog } from '../../common/dialog'
 import { openNotificationSettings } from '../../../notifications/notifications'
 
 export const usePermissionDialog = (): (() => Promise<boolean>) => {
@@ -40,7 +40,7 @@ const isAnyReminderEnabled = (): boolean =>
 function showPermissionDialog(t: TFunction): void {
   const translationKey = 'sideMenu.settings.reminders.permissionDialog'
 
-  Alert.alert(t(`${translationKey}.title`), t(`${translationKey}.text`), [
+  showDialog(t(`${translationKey}.title`), t(`${translationKey}.text`), [
     { text: t('shared.cancel'), style: 'cancel' },
     {
       text: t(`${translationKey}.openSettings`),

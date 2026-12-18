@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
 
 import AppPage from './common/app-page'
 import { AppText } from './common/app-text'
@@ -18,6 +18,7 @@ import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { useTranslation } from 'react-i18next'
 
 import { useToday } from '../common/use-today'
+import { showDialog } from './common/dialog'
 
 // 快速记录页：一键写进「今天 / 昨天」，不必逐项点开。
 // 昨天漏记是最常见的场景，以前只能进日历翻回昨天、再点开盒子。
@@ -63,7 +64,7 @@ const QuickRecord = ({ navigate, setDate }) => {
 
   // 记错了要能撤：确认框里直接给一个「撤销」，写错一次不用去翻日历
   const confirmWithUndo = (message, symptom, previous) => {
-    Alert.alert(t('labels.quickRecord.title'), message, [
+    showDialog(t('labels.quickRecord.title'), message, [
       {
         text: t('labels.quickRecord.undo'),
         style: 'destructive',

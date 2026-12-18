@@ -1,6 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Platform } from 'react-native'
+import { Platform } from 'react-native'
 import { pick, types } from '@react-native-documents/picker'
 import * as fs from '@dr.pogodin/react-native-fs'
 import importCsv, {
@@ -19,6 +19,7 @@ import { AppText } from '../../common/app-text'
 import Button from '../../common/button'
 import { useTranslation } from 'react-i18next'
 import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 export default function ImportData({
   closePasswordConfirmation,
@@ -91,7 +92,7 @@ export default function ImportData({
       // 导入后库里换了一整套数据，旧的经期提醒仍按导入前的周期排着，
       // 不重排就会出现「通知说 12 月 20 日来，首页按新数据说 1 月 3 日」
       refreshReminders()
-      Alert.alert(
+      showDialog(
         t('success.title'),
         restoredSettings > 0
           ? themeNeedsRestart
@@ -170,7 +171,7 @@ export default function ImportData({
       ? `${t('dialog.message')}\n\n${previewLine}`
       : t('dialog.message')
 
-    Alert.alert(t('dialog.title'), message, buttons)
+    showDialog(t('dialog.title'), message, buttons)
   }
 
   function showImportErrorAlert(message) {

@@ -9,7 +9,6 @@ import { collectSettings } from './backup'
 import { appendSettingsLine } from '../../../lib/import-export/settings-line'
 import * as fs from '@dr.pogodin/react-native-fs'
 import { useTranslation } from 'react-i18next'
-import { Alert } from 'react-native'
 import { saveDocuments } from '@react-native-documents/picker'
 
 import { AppText } from '../../common/app-text'
@@ -18,6 +17,7 @@ import Button from '../../common/button'
 import { Segment } from '../../common/segment'
 import Share from 'react-native-share'
 import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 export default function ExportData({
   setIsLoading,
@@ -65,7 +65,7 @@ export default function ExportData({
 
       if (saved?.error) throw new Error(saved.error)
 
-      Alert.alert(t('save.successTitle'), t('save.successMessage'), [
+      showDialog(t('save.successTitle'), t('save.successMessage'), [
         ...okButton(),
       ])
     } catch (error) {

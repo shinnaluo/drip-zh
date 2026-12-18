@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import * as fs from '@dr.pogodin/react-native-fs'
 import { saveDocuments } from '@react-native-documents/picker'
 import { useTranslation } from 'react-i18next'
@@ -34,6 +34,7 @@ import { refreshReminders } from '../../../notifications/setup-reminders'
 
 import { Colors, Sizes, Spacing } from '../../../styles'
 import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 // drip-data-backup-20261208T0930.csv → 2026-12-08 09:30
 function formatStamp(name) {
@@ -128,7 +129,7 @@ const BackupList = ({ setIsLoading }) => {
       const themeNeedsRestart =
         restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeRestore
 
-      Alert.alert(
+      showDialog(
         t('title'),
         restoredSettings
           ? themeNeedsRestart
@@ -157,7 +158,7 @@ const BackupList = ({ setIsLoading }) => {
     setIsLoading(true)
     try {
       await autoBackup()
-      Alert.alert(t('title'), t('manualDone'), okButton())
+      showDialog(t('title'), t('manualDone'), okButton())
     } catch (err) {
       alertError(t('error', { message: err.message }))
     } finally {
@@ -180,7 +181,7 @@ const BackupList = ({ setIsLoading }) => {
         fileName: file.name,
       })
       if (saved?.error) throw new Error(saved.error)
-      Alert.alert(t('title'), t('exportDone'), okButton())
+      showDialog(t('title'), t('exportDone'), okButton())
     } catch (err) {
       if (err?.code === 'OPERATION_CANCELED') return
       alertError(err.message)
@@ -190,7 +191,7 @@ const BackupList = ({ setIsLoading }) => {
   }
 
   const confirmDelete = (file) => {
-    Alert.alert(t('deleteTitle'), t('deleteMessage', { name: file.name }), [
+    showDialog(t('deleteTitle'), t('deleteMessage', { name: file.name }), [
       { text: t('cancel'), style: 'cancel' },
       {
         text: t('delete'),
@@ -208,7 +209,7 @@ const BackupList = ({ setIsLoading }) => {
   }
 
   const confirmRestore = (file) => {
-    Alert.alert(t('confirmTitle'), t('confirmMessage'), [
+    showDialog(t('confirmTitle'), t('confirmMessage'), [
       { text: t('cancel'), style: 'cancel' },
       {
         text: t('confirm'),

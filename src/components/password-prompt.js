@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, KeyboardAvoidingView, StyleSheet, View } from 'react-native'
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import { SHA512 } from 'jshashes'
 
 import AppPage from './common/app-page'
@@ -12,6 +12,7 @@ import { saveEncryptionFlag } from '../local-storage'
 import { deleteDbAndOpenNew, openDb } from '../db'
 import { Spacing } from '../styles'
 import { useTranslation } from 'react-i18next'
+import { showDialog } from './common/dialog'
 
 const PasswordPrompt = ({ enableShowApp }) => {
   const [password, setPassword] = useState(null)
@@ -30,7 +31,7 @@ const PasswordPrompt = ({ enableShowApp }) => {
     const connected = await openDb(hash)
 
     if (!connected) {
-      Alert.alert(
+      showDialog(
         t('incorrectPasswordDialog.title'),
         t('incorrectPasswordDialog.text'),
         [
@@ -52,7 +53,7 @@ const PasswordPrompt = ({ enableShowApp }) => {
   }
 
   const onDeleteData = () => {
-    Alert.alert(t('deleteDataDialog.title'), t('deleteDataDialog.text'), [
+    showDialog(t('deleteDataDialog.title'), t('deleteDataDialog.text'), [
       cancelButton,
       {
         text: t('deleteDataDialog.confirm'),
@@ -62,7 +63,7 @@ const PasswordPrompt = ({ enableShowApp }) => {
   }
 
   const onConfirmDeletion = async () => {
-    Alert.alert(
+    showDialog(
       t('forgotPasswordDialog.title'),
       t('forgotPasswordDialog.text'),
       [

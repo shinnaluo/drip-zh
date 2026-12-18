@@ -11,6 +11,7 @@ import { isTabTarget } from '../lib/nav-target'
 
 import { useNotifications } from '../notifications/use-notifications'
 import { useShortcuts } from '../common/use-shortcuts'
+import { DialogHost } from './common/dialog'
 
 const App = ({ restartApp }) => {
   const [date, setDate] = useState(LocalDate.now().toString())
@@ -114,6 +115,8 @@ const App = ({ restartApp }) => {
         <Page key={pageKey} {...pageProps} restartApp={restartApp} />
       </Animated.View>
       <Menu currentPage={currentPage} navigate={navigateTab} />
+      {/* 应用内自绘弹窗：原生 Alert 改不了样式，统一挂在这里 */}
+      <DialogHost />
     </View>
   )
 }

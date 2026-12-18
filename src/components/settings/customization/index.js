@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import {
-  Alert,
-  Platform,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native'
 import DateTimePicker from 'react-native-modal-datetime-picker'
 import { useTranslation } from 'react-i18next'
 import AppPage from '../../common/app-page'
@@ -45,6 +39,7 @@ import { InfertileDaysInfo } from './sections/infertile-days-info'
 import { PeriodPrediction } from './sections/period-prediction'
 import { CustomizationCalendar } from './sections/customization-calendar'
 import { Colors, Sizes, Spacing } from '../../../styles'
+import { showDialog } from '../../common/dialog'
 
 const Settings = () => {
   const { t } = useTranslation()
@@ -326,7 +321,7 @@ const Settings = () => {
 
   const secondarySymptomDisabledPrompt = () => {
     if (!isFertilityTrackingEnabled) {
-      Alert.alert(
+      showDialog(
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textFertilityTrackingDisabled'
@@ -340,7 +335,7 @@ const Settings = () => {
       !isMucusTrackingCategoryEnabled ||
       !isCervixTrackingCategoryEnabled
     ) {
-      Alert.alert(
+      showDialog(
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textMissingSecondarySymptoms'
@@ -356,7 +351,7 @@ const Settings = () => {
 
   const fertilityDisabledPrompt = () => {
     if (!manageFertilityFeature) {
-      Alert.alert(
+      showDialog(
         t(
           'sideMenu.settings.customization.fertilityPhases.disabledModal.title'
         ),

@@ -14,10 +14,11 @@ import {
   temperatureTrackingCategoryObservable,
 } from '../../../local-storage'
 
-import { Alert, Pressable } from 'react-native'
+import { Pressable } from 'react-native'
 import { usePermissionDialog } from './use-permission-dialog'
 import { Colors, Sizes, Spacing } from '../../../styles'
 import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 const Reminders = () => {
   const { t } = useTranslation(null, {
@@ -31,7 +32,7 @@ const Reminders = () => {
 
   const periodReminderDisabledPrompt = () => {
     if (!periodPredictionObservable.value) {
-      Alert.alert(
+      showDialog(
         t('periodReminder.alert.title'),
         t('periodReminder.alert.text'),
         okButton()
@@ -41,7 +42,7 @@ const Reminders = () => {
 
   const tempReminderDisabledPrompt = () => {
     if (!temperatureTrackingCategoryObservable.value) {
-      Alert.alert(
+      showDialog(
         t('temperatureReminder.alert.title'),
         t('temperatureReminder.alert.text'),
         okButton()

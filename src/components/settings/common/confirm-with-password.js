@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, KeyboardAvoidingView, StyleSheet, View } from 'react-native'
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import { SHA512 } from 'jshashes'
 
 import AppTextInput from '../../common/app-text-input'
@@ -9,6 +9,7 @@ import Button from '../../common/button'
 import { openDb } from '../../../db'
 import { Containers } from '../../../styles'
 import { useTranslation } from 'react-i18next'
+import { showDialog } from '../../common/dialog'
 
 const ConfirmWithPassword = ({ onSuccess, onCancel }) => {
   const { t } = useTranslation()
@@ -25,7 +26,7 @@ const ConfirmWithPassword = ({ onSuccess, onCancel }) => {
   }
 
   const onIncorrectPassword = () => {
-    Alert.alert(
+    showDialog(
       t('password.incorrectPasswordDialog.title'),
       t('password.incorrectPasswordDialog.text'),
       [

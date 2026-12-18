@@ -1,6 +1,5 @@
 import React from 'react'
 import * as fs from '@dr.pogodin/react-native-fs'
-import { Alert } from 'react-native'
 import PropTypes from 'prop-types'
 
 import Button from '../../common/button'
@@ -17,6 +16,7 @@ import { refreshReminders } from '../../../notifications/setup-reminders'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
 import { useTranslation } from 'react-i18next'
+import { showDialog } from '../../common/dialog'
 
 const exportedFilePath = `${fs.DocumentDirectoryPath}/${EXPORT_FILE_NAME}`
 
@@ -42,7 +42,7 @@ const DeleteData = ({
       return alertError(t('error.noData'))
     }
 
-    Alert.alert(t('dialog.title'), t('dialog.message'), [
+    showDialog(t('dialog.title'), t('dialog.message'), [
       {
         text: t('dialog.confirm'),
         onPress: onAlertConfirmation,

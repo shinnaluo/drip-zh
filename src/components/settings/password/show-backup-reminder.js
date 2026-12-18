@@ -1,6 +1,7 @@
-import { Alert, Platform } from 'react-native'
+import { Platform } from 'react-native'
 import i18n from '../../../i18n/i18n'
 import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 export default function showBackUpReminder(okHandler, cancelHandler) {
   const { t } = i18n
@@ -10,7 +11,7 @@ export default function showBackUpReminder(okHandler, cancelHandler) {
     `password.backupReminder.${Platform.OS === 'ios' ? 'ios' : 'android'}`
   )
 
-  Alert.alert(
+  showDialog(
     t(`${translationKey}.title`),
     t(`${translationKey}.text`) + ' ' + appendix,
     [

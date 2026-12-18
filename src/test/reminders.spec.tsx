@@ -1,5 +1,5 @@
 import React from 'react'
-import { Alert, AlertButton, Linking } from 'react-native'
+import { Linking } from 'react-native'
 import notifee, {
   AuthorizationStatus,
   NotificationSettings,
@@ -13,6 +13,7 @@ import {
 } from '../local-storage'
 import i18n from '../i18n/i18n'
 import { act, fireEvent, render, screen } from './test-utils'
+import { getDialogs, resetDialogs } from '../components/common/dialog'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -44,15 +45,13 @@ const renderReminders = async (): Promise<void> => {
   await flushPromises()
 }
 
-const dialogCalls = (): unknown[][] =>
-  jest
-    .mocked(Alert.alert)
-    .mock.calls.filter(([title]) => title === DIALOG_TITLE)
+const dialogCalls = () =>
+  getDialogs().filter(({ title }) => title === DIALOG_TITLE)
 
 describe('Reminders', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+    resetDialogs()
     periodPredictionObservable.set(true)
     temperatureTrackingCategoryObservable.set(true)
     periodReminderObservable.set({ enabled: false })
@@ -121,7 +120,7 @@ describe('Reminders', () => {
       .mockResolvedValue(undefined)
     periodReminderObservable.set({ enabled: true })
     await renderReminders()
-    const [, , buttons] = dialogCalls()[0] as [string, string, AlertButton[]]
+    const buttons = dialogCalls()[0].buttons ?? []
     const openSettingsButton = buttons.find(
       ({ text }) =>
         text ===

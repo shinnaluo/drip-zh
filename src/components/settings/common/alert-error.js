@@ -1,7 +1,6 @@
-import { Alert } from 'react-native'
 import i18n from '../../../i18n/i18n'
-import okButton from '../../common/ok-button'
+import { showDialog } from '../../common/dialog'
 
 export default function alertError(msg) {
-  Alert.alert(i18n.t('shared.error'), msg, okButton())
+  showDialog(i18n.t('shared.error'), msg)
 }
