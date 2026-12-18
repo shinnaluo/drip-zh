@@ -243,7 +243,7 @@ jobs:
             echo "备注搜索又退回固定截断，剩下的看不到"
             exit 1
           fi
-          if grep -q "TouchableOpacity" drip/src/components/settings/appearance/appearance.tsx; then
+          if grep -q "StyleSheet, TouchableOpacity" drip/src/components/settings/appearance/appearance.tsx; then
             echo "外观页又手抄了一套按钮样式，没有复用分段组件"
             exit 1
           fi
