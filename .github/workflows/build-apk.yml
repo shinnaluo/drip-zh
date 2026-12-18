@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.58.zh"
+  APP_VERSION: "1.2611.59.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "ec92b35ec33edd947e0835f10047f4042eeb6b882099bb33a8111a3b6907ddc4  src.zip" | sha256sum -c -
+          echo "38c62dc49f8cf26d6066f5efaf6dd1e91f082409aeeb4ae8d8b8933c821884e1  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.58.zh' drip/package.json
-          grep -q '"versionCode": 90' drip/package.json
+          grep -q '1.2611.59.zh' drip/package.json
+          grep -q '"versionCode": 91' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -287,7 +287,21 @@ jobs:
             echo "统计页又把进行中的经期当上次经期"
             exit 1
           fi
-          echo "源码就绪（v36：避孕模式不再漏概率、快速记录跟随记录项目开关、统计页经期口径）"
+          # v37：定时提醒真正撤得掉、清空/导入后重排、备份说明跟随上限
+          grep -q "cancelTriggerNotification" drip/src/notifications/notifications.ts
+          if grep -q "^export const cancelReminder = (id: ReminderId): Promise<void> =>$" drip/src/notifications/notifications.ts; then
+            echo "取消提醒又退回只清通知栏，定时触发器撤不掉"
+            exit 1
+          fi
+          grep -q "cancelTriggerNotification).toHaveBeenCalledWith" drip/src/notifications/__tests__/notifications.spec.ts
+          grep -q "refreshReminders" drip/src/components/settings/data-management/delete-data.js
+          grep -q "refreshReminders" drip/src/components/settings/data-management/import-data.js
+          grep -q "t('explainer', { max: summary.max })" drip/src/components/settings/data-management/backup-list.js
+          if grep -q "最多保留 3 份" drip/src/i18n/zh.json; then
+            echo "备份说明又写死成 3 份，和可调上限打架"
+            exit 1
+          fi
+          echo "源码就绪（v37：定时提醒用触发器接口撤销、清空与导入后重排提醒、备份说明跟随上限）"
 
       - name: 安装 Android SDK
         run: |
@@ -397,12 +411,11 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复：怀孕模式下日历仍画着「可能范围」虚线圈和最可能日，图例还写着预测，与首页「孕期不显示月经」自相矛盾；孕期日历不再画预测、图例同步收起两项
-          - 修复：怀孕模式下图表仍给易孕窗口涂淡红底、画 3 over 6 覆盖线，暗示「这几天可能受孕」；孕期两者一并隐藏
-          - 修复：在「记录项目」里关掉体温后，每天仍会收到「该记录你的晨起体温了」；现在提醒跟随记录开关，关掉即撤、重新开启自动恢复
-          - 优化：提醒页在体温记录关闭时说明提醒为什么暂停
-          - 优化：日历格子改用稳定的 onPress 回调，翻月时不再为 42 个格子重造闭包
-          - 测试：新增 2 条体温提醒与记录开关的联动用例，34 套件 220 用例全绿
+          - 修复：所有「立刻撤掉提醒」的操作（孕期、关周期预测、关提醒开关、关体温记录）在真机上其实都没撤掉——之前只清通知栏，已排进系统闹钟的下一次仍会弹；现在定时提醒走触发器接口取消
+          - 修复：清空数据后旧经期提醒仍排着，第二天早上还会收到「预计 X 月 X 日来月经」，而库里一条记录都没有；清空后立即重排提醒
+          - 修复：导入 CSV 后提醒不重排，通知说的日期与首页按新数据算的对不上；导入后立即重排
+          - 修复：备份页说明固定写「最多保留 3 份」，上限调到 5/10 份后同屏两个数字打架；说明改为跟随上限
+          - 测试：取消提醒的用例改为同时校验触发器与通知栏两条路径，34 套件 220 用例全绿
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
