@@ -1,5 +1,11 @@
 import React from 'react'
-import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native'
+import {
+  Platform,
+  StyleSheet,
+  Switch,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 import PropTypes from 'prop-types'
 
 import { AppText } from './app-text'
@@ -11,16 +17,17 @@ const AppSwitch = ({ onToggle, text, value, disabled }) => {
   // 以前用青绿（图表数据序列的色），整个 App 只有这一处非粉的主色
   const trackColor = { true: Colors.accent }
   // 开关本体只有右侧一小块，说明文字占了大半行却点不动；
-  // 整行可点更符合手机上的习惯。读屏仍只读 Switch 那一个节点。
+  // 整行可点更符合手机上的习惯。和 App 里其它可点行一样用 TouchableOpacity，
+  // 按下有反馈，读屏仍然把文字和开关当作两个节点各自朗读。
   const toggleFromText = () => {
     if (disabled) return
     onToggle(!value)
   }
   return (
     <View style={styles.container}>
-      <Pressable onPress={toggleFromText} style={styles.textContainer}>
+      <TouchableOpacity onPress={toggleFromText} style={styles.textContainer}>
         <AppText>{text}</AppText>
-      </Pressable>
+      </TouchableOpacity>
       <Switch
         accessibilityLabel={text}
         accessibilityRole="switch"
