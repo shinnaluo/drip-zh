@@ -7,6 +7,7 @@ import importCsv from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { applyBackupSettings, autoBackup } from './backup'
 import { reloadSettings } from '../../../local-storage'
+import { loadThemeMode } from '../../../theme'
 import { refreshReminders } from '../../../notifications/setup-reminders'
 import alertError from '../common/alert-error'
 import { Segment } from '../../common/segment'
@@ -75,15 +76,25 @@ export default function ImportData({
     if (!fileContent) return
 
     try {
+      // 带设置的文件里可能是一套不同的外观，先记下当前值再比较：
+      // 「从备份恢复」会提示「重启后换肤」，走「导入数据」却不提，
+      // 同一个动作两种反馈，用户会以为导入没生效
+      const themeBeforeImport = await loadThemeMode()
       await importCsv(fileContent, shouldDeleteExistingData)
       const restoredSettings = await restoreSettings(fileContent)
+      const themeNeedsRestart =
+        restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeImport
       // 导入后库里换了一整套数据，旧的经期提醒仍按导入前的周期排着，
       // 不重排就会出现「通知说 12 月 20 日来，首页按新数据说 1 月 3 日」
       refreshReminders()
       Alert.alert(
         t('success.title'),
         restoredSettings > 0
-          ? t('success.messageWithSettings', { count: restoredSettings })
+          ? themeNeedsRestart
+            ? t('success.messageWithSettingsAndTheme', {
+                count: restoredSettings,
+              })
+            : t('success.messageWithSettings', { count: restoredSettings })
           : t('success.message')
       )
     } catch (err) {

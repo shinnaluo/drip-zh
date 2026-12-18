@@ -30,6 +30,7 @@ import {
   saveBackupLimit,
 } from '../../../local-storage'
 import { applyThemeMode, loadThemeMode } from '../../../theme'
+import { refreshReminders } from '../../../notifications/setup-reminders'
 
 import { Colors, Sizes, Spacing } from '../../../styles'
 
@@ -117,6 +118,10 @@ const BackupList = ({ setIsLoading }) => {
       } catch {
         // 设置回填失败不影响数据恢复
       }
+      // 恢复等于「清空 + 导入」，库里的周期整套换掉了，
+      // 已排进系统闹钟的经期提醒还按恢复前的数据算。
+      // 「导入数据」和「清空数据」两条路都重排了，恢复这条路漏了
+      refreshReminders()
       // 外观走的是 Android 资源重建，JS 里改了设置也不会立刻换肤，
       // 所以这里明确告诉用户「点一下重启生效」，而不是静默不一致
       const themeNeedsRestart =
