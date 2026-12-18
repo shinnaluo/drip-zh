@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.62.zh"
+  APP_VERSION: "1.2611.63.zh"
 
 jobs:
   build:
@@ -44,11 +44,17 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "c2aee4707f0d2035e1b98201300d551165f7450ddd64407ba6d1eef68eb795fb  src.zip" | sha256sum -c -
+          echo "45fb2f86e19d9670e27966154a330466e3e868ae20a8ec574ed67d21a4e3b09b  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.62.zh' drip/package.json
-          grep -q '"versionCode": 94' drip/package.json
+          grep -q '1.2611.63.zh' drip/package.json
+          grep -q '"versionCode": 95' drip/package.json
+          # 备注里带英文双引号时，导出必须先加引号再转义，否则整行 CSV 错位
+          grep -q '要不要加引号必须在转义之前判断' drip/src/lib/import-export/export-to-csv.js
+          grep -qF 'hasSpecialChars = /["' drip/src/lib/import-export/export-to-csv.js
+          grep -q 'round trip' drip/src/test/import-export.spec.js
+          # 「保留现有数据」是同一天整条替换，文件里空着的项会变空，对话框要说清
+          grep -q '文件里空着的项会跟着变空' drip/src/i18n/zh.json
           # 顶栏 Logo / 抽屉「首页」原来走压栈导航，回首页后按返回又被送回原页面
           grep -q 'navigateFromHeader' drip/src/components/app.js
           grep -q 'navigate: navigateFromHeader' drip/src/components/app.js
@@ -339,7 +345,7 @@ jobs:
             exit 1
           fi
           grep -q "links.source.url" drip/src/components/settings/about.js
-          echo "源码就绪（v40：顶栏回首页清栈、弹窗让出键盘空间）"
+          echo "源码就绪（v41：CSV 引号转义、导入文案讲清整条替换）"
 
       - name: 安装 Android SDK
         run: |
