@@ -18,7 +18,6 @@ import { getCycleLengthStats as getCycleInfo } from '../../lib/cycle-length'
 import { formatDecimal } from '../helpers/cycle-day'
 
 import { Containers, Sizes, Spacing, Typography } from '../../styles'
-import { scale } from '../../common/scale-utils'
 import { useToday } from '../../common/use-today'
 
 const image = require('../../assets/images/cycle-icon.png')
@@ -251,19 +250,19 @@ const column = {
 const styles = StyleSheet.create({
   accentOrange: {
     ...Typography.accentOrange,
-    fontSize: scale(Sizes.small),
+    fontSize: Sizes.small,
   },
   accentInkGiant: {
     ...Typography.accentInkGiant,
-    marginTop: scale(Spacing.base * -2),
+    marginTop: Spacing.base * -2,
   },
   accentInkHuge: {
     ...Typography.accentInkHuge,
-    marginTop: scale(Spacing.base * -1),
+    marginTop: Spacing.base * -1,
   },
   bodyOverview: {
-    marginTop: scale(Spacing.base),
-    paddingHorizontal: scale(Spacing.base),
+    marginTop: Spacing.base,
+    paddingHorizontal: Spacing.base,
   },
   container: {
     alignItems: 'center',
@@ -277,18 +276,18 @@ const styles = StyleSheet.create({
   columnRight: {
     ...column,
     flex: 5,
-    paddingTop: scale(Spacing.small),
+    paddingTop: Spacing.small,
   },
   image: {
     resizeMode: 'contain',
   },
   imageContainter: {
-    paddingTop: scale(Spacing.large * 2.5),
-    marginBottom: scale(Spacing.large),
+    paddingTop: Spacing.large * 2.5,
+    marginBottom: Spacing.large,
   },
   overviewContainer: {
-    paddingHorizontal: scale(Spacing.base),
-    paddingTop: scale(Spacing.base),
+    paddingHorizontal: Spacing.base,
+    paddingTop: Spacing.base,
   },
   pageContainer: {
     ...Containers.pageContainer,
