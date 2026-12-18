@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.56.zh"
+  APP_VERSION: "1.2611.57.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "210537606422ab4e99cb6a1f776b467e6fd32b86b7844547f6eaa95f99e15115  src.zip" | sha256sum -c -
+          echo "a959400f5a0262aa9bd9d2320163c2f3572337eec7aeb0009a3e1f89c3bd2ccc  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.56.zh' drip/package.json
-          grep -q '"versionCode": 88' drip/package.json
+          grep -q '1.2611.57.zh' drip/package.json
+          grep -q '"versionCode": 89' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -247,7 +247,18 @@ jobs:
             echo "外观页又手抄了一套按钮样式，没有复用分段组件"
             exit 1
           fi
-          echo "源码就绪（v34：孕期停发经期提醒、外观页复用分段组件、备注搜索可翻页）"
+          grep -q "if (isPregnant) return {}" drip/src/components/calendar.js
+          grep -q "showPrediction={!isPregnant}" drip/src/components/calendar.js
+          grep -q "if (isPregnant || !fertilityTrackingObservable.value) return null" drip/src/components/chart/chart.js
+          grep -q "if (!temperatureTrackingCategoryObservable.value) return" drip/src/notifications/temperature.ts
+          grep -q "temperatureTrackingCategoryObservable(onTemperatureTrackingChange" drip/src/notifications/setup-reminders.ts
+          grep -q "temperaturePaused" drip/src/components/settings/reminders/reminders.js
+          grep -q "onPress={handleDayPress}" drip/src/components/calendar.js
+          if grep -q "onPress={() => handleDayPress" drip/src/components/calendar.js; then
+            echo "日历格子又给 onPress 包了新闭包，记忆化失效"
+            exit 1
+          fi
+          echo "源码就绪（v35：孕期日历/图表不再画预测、体温提醒跟随记录开关、日历回调稳定）"
 
       - name: 安装 Android SDK
         run: |
@@ -357,14 +368,12 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复：怀孕模式下不再收到「下次月经预计…」提醒，切到怀孕时已排的提醒也会立刻撤掉（之前首页收起了月经信息，通知还在一路报）
-          - 修复：设置页的十个记录开关、使用模式按钮补上无障碍角色与「已选中」状态，读屏不再只念一个词
-          - 修复：图表每根柱子补无障碍标签，读屏能念出「几月几日、周期第几天」，不再是一排无名按钮
-          - 修复：分段卡片传了 last 却没有效果，每页末尾都多留一段空白
-          - 优化：外观设置改用和「使用模式」同一个分段组件，边框、内边距、选中态统一
-          - 新增：备注搜索结果超过 50 条时可以「显示更多」，不用再靠缩小关键词硬找
-          - 新增：提醒页在孕期会说明经期提醒为什么暂停
-          - 测试：新增 2 条孕期-提醒联动用例，单测 34 个套件 / 218 个用例全绿
+          - 修复：怀孕模式下日历仍画着「可能范围」虚线圈和最可能日，图例还写着预测，与首页「孕期不显示月经」自相矛盾；孕期日历不再画预测、图例同步收起两项
+          - 修复：怀孕模式下图表仍给易孕窗口涂淡红底、画 3 over 6 覆盖线，暗示「这几天可能受孕」；孕期两者一并隐藏
+          - 修复：在「记录项目」里关掉体温后，每天仍会收到「该记录你的晨起体温了」；现在提醒跟随记录开关，关掉即撤、重新开启自动恢复
+          - 优化：提醒页在体温记录关闭时说明提醒为什么暂停
+          - 优化：日历格子改用稳定的 onPress 回调，翻月时不再为 42 个格子重造闭包
+          - 测试：新增 2 条体温提醒与记录开关的联动用例，34 套件 220 用例全绿
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
