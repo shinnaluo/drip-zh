@@ -64,7 +64,9 @@ export default function ExportData({
 
       if (saved?.error) throw new Error(saved.error)
 
-      Alert.alert(t('save.successTitle'), t('save.successMessage'))
+      Alert.alert(t('save.successTitle'), t('save.successMessage'), [
+        { text: t('shared.ok') },
+      ])
     } catch (error) {
       if (error?.code === 'OPERATION_CANCELED') return
       alertError(error.message)

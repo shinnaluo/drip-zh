@@ -32,7 +32,8 @@ const Reminders = () => {
     if (!periodPredictionObservable.value) {
       Alert.alert(
         t('periodReminder.alert.title'),
-        t('periodReminder.alert.text')
+        t('periodReminder.alert.text'),
+        [{ text: t('shared.ok') }]
       )
     }
   }
@@ -41,7 +42,8 @@ const Reminders = () => {
     if (!temperatureTrackingCategoryObservable.value) {
       Alert.alert(
         t('temperatureReminder.alert.title'),
-        t('temperatureReminder.alert.text')
+        t('temperatureReminder.alert.text'),
+        [{ text: t('shared.ok') }]
       )
     }
   }

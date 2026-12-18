@@ -98,7 +98,8 @@ export default function ImportData({
                 count: restoredSettings,
               })
             : t('success.messageWithSettings', { count: restoredSettings })
-          : t('success.message')
+          : t('success.message'),
+        [{ text: t('shared.ok') }]
       )
     } catch (err) {
       showImportErrorAlert(err.message)

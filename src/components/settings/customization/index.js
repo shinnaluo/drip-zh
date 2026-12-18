@@ -330,7 +330,8 @@ const Settings = () => {
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textFertilityTrackingDisabled'
-        )
+        ),
+        [{ text: t('shared.ok') }]
       )
     } else if (
       // 只开了一个也要提示：以前这里要求「两个都没开」才算，
@@ -343,7 +344,8 @@ const Settings = () => {
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textMissingSecondarySymptoms'
-        )
+        ),
+        [{ text: t('shared.ok') }]
       )
     }
   }
@@ -360,7 +362,8 @@ const Settings = () => {
         ),
         t(
           'sideMenu.settings.customization.fertilityPhases.disabledModal.description'
-        )
+        ),
+        [{ text: t('shared.ok') }]
       )
     }
   }

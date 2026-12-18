@@ -156,7 +156,7 @@ const BackupList = ({ setIsLoading }) => {
     setIsLoading(true)
     try {
       await autoBackup()
-      Alert.alert(t('title'), t('manualDone'))
+      Alert.alert(t('title'), t('manualDone'), [{ text: t('shared.ok') }])
     } catch (err) {
       alertError(t('error', { message: err.message }))
     } finally {
@@ -179,7 +179,7 @@ const BackupList = ({ setIsLoading }) => {
         fileName: file.name,
       })
       if (saved?.error) throw new Error(saved.error)
-      Alert.alert(t('title'), t('exportDone'))
+      Alert.alert(t('title'), t('exportDone'), [{ text: t('shared.ok') }])
     } catch (err) {
       if (err?.code === 'OPERATION_CANCELED') return
       alertError(err.message)

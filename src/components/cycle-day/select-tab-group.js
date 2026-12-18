@@ -27,7 +27,8 @@ export default function SelectTabGroup({
         t('sideMenu.settings.customization.secondarySymptom.alert.title'),
         t(
           'sideMenu.settings.customization.secondarySymptom.alert.textFertilityTrackingDisabled'
-        )
+        ),
+        [{ text: t('shared.ok') }]
       )
     }
   }
