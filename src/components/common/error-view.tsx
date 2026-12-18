@@ -37,7 +37,9 @@ export const ErrorView = ({ error, onRetry }: Props) => {
     <AppPage title={t('errorBoundary.title')}>
       <Segment>
         <AppText>{t('errorBoundary.intro')}</AppText>
-        <Button onPress={onRetry}>{t('errorBoundary.retry')}</Button>
+        <Button block onPress={onRetry}>
+          {t('errorBoundary.retry')}
+        </Button>
       </Segment>
       <Segment title={t('errorBoundary.contact.title')}>
         <AppText>{t('errorBoundary.contact.text')}</AppText>

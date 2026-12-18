@@ -23,7 +23,7 @@ const CreatePassword = ({ changeEncryptionAndRestart }) => {
 
   if (!isSettingPassword) {
     return (
-      <Button onPress={startSettingPassword}>
+      <Button block onPress={startSettingPassword}>
         {t('password.buttons.create')}
       </Button>
     )

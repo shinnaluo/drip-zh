@@ -24,11 +24,16 @@ export default function AcceptLicense({ setLicense }) {
         <Button
           variant="secondary"
           onPress={BackHandler.exitApp}
+          style={styles.rowItem}
           testID="licenseCancelButton"
         >
           {t('shared.cancel')}
         </Button>
-        <Button onPress={onAcceptLicense} testID="licenseOkButton">
+        <Button
+          onPress={onAcceptLicense}
+          style={styles.rowItem}
+          testID="licenseOkButton"
+        >
           {t('shared.ok')}
         </Button>
       </View>
@@ -42,6 +47,9 @@ AcceptLicense.propTypes = {
 
 const styles = StyleSheet.create({
   container: {
-    ...Containers.rowContainer,
+    ...Containers.buttonRow,
+  },
+  rowItem: {
+    ...Containers.buttonRowItem,
   },
 })

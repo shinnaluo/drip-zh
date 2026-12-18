@@ -44,6 +44,16 @@ export default {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  // 并排两枚动作按钮（取消 / 确认这类）：宽度按文字撑开时
+  // 「取消」和「确认继续」一窄一宽，和弹窗里等分的按钮也不是一套
+  buttonRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  buttonRowItem: {
+    alignSelf: 'stretch',
+    flex: 1,
+  },
   selectGroupContainer: {
     alignItems: 'center',
     flexDirection: 'row',

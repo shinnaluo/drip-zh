@@ -53,10 +53,14 @@ const ConfirmWithPassword = ({ onSuccess, onCancel }) => {
         secureTextEntry
       />
       <View style={styles.container}>
-        <Button variant="secondary" onPress={onCancel}>
+        <Button variant="secondary" onPress={onCancel} style={styles.rowItem}>
           {t('shared.cancel')}
         </Button>
-        <Button disabled={!isPassword} onPress={checkPassword}>
+        <Button
+          disabled={!isPassword}
+          onPress={checkPassword}
+          style={styles.rowItem}
+        >
           {t('shared.confirmToProceed')}
         </Button>
       </View>
@@ -71,7 +75,10 @@ ConfirmWithPassword.propTypes = {
 
 const styles = StyleSheet.create({
   container: {
-    ...Containers.rowContainer,
+    ...Containers.buttonRow,
+  },
+  rowItem: {
+    ...Containers.buttonRowItem,
   },
 })
 

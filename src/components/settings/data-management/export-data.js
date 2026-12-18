@@ -51,6 +51,9 @@ export default function ExportData({
 
   // 直接存成文件：唤起系统「保存到」面板，选目录即写入，不走分享
   async function saveDataToDevice() {
+    // 和「导出数据」一样先收起「删除数据」那张卡片里残留的密码输入框：
+    // 之前只有分享那条路收，同卡片两枚按钮行为不一致
+    closePasswordConfirmation()
     setIsLoading(true)
     let tempPath = null
     try {

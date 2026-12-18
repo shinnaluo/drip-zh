@@ -148,13 +148,13 @@ const QuickRecord = ({ navigate, setDate }) => {
             )
           })}
         </View>
-        <Button onPress={savePeriodStart} size="large">
+        <Button block onPress={savePeriodStart} size="large">
           {t('labels.quickRecord.period')}
         </Button>
         {isSexEnabled && (
           <>
             <View style={styles.spacer} />
-            <Button onPress={saveSex} size="large" variant="secondary">
+            <Button block onPress={saveSex} size="large" variant="secondary">
               {t('labels.quickRecord.sex')}
             </Button>
           </>
@@ -162,7 +162,12 @@ const QuickRecord = ({ navigate, setDate }) => {
         {isTemperatureEnabled && (
           <>
             <View style={styles.spacer} />
-            <Button onPress={openTemperature} size="large" variant="secondary">
+            <Button
+              block
+              onPress={openTemperature}
+              size="large"
+              variant="secondary"
+            >
               {temperatureLabel}
             </Button>
           </>

@@ -33,7 +33,7 @@ const DeletePassword = ({
   }
 
   return (
-    <Button onPress={startConfirmWithPassword}>
+    <Button block onPress={startConfirmWithPassword}>
       {t('password.buttons.delete')}
     </Button>
   )

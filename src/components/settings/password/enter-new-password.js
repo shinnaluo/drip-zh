@@ -49,7 +49,7 @@ const EnterNewPassword = ({ changeEncryptionAndRestart }) => {
           {t('password.changePassword.passwordsDontMatch')}
         </AppText>
       )}
-      <Button disabled={!isButtonActive} onPress={savePassword}>
+      <Button block disabled={!isButtonActive} onPress={savePassword}>
         {t('password.buttons.save')}
       </Button>
     </KeyboardAvoidingView>

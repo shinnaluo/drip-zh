@@ -195,10 +195,12 @@ export const SymptomEditForm = ({
         </Segment>
       )}
       <View style={styles.buttonsContainer}>
-        <Button variant="secondary" onPress={onRemove}>
+        <Button variant="secondary" onPress={onRemove} style={styles.rowItem}>
           {t('cycleDay.symptomEditModal.remove')}
         </Button>
-        <Button onPress={onSave}>{t('cycleDay.symptomEditModal.save')}</Button>
+        <Button onPress={onSave} style={styles.rowItem}>
+          {t('cycleDay.symptomEditModal.save')}
+        </Button>
       </View>
     </ScrollView>
   )
@@ -228,10 +230,11 @@ const Temperature = TemperatureJs as ComponentType<{
 
 const styles = StyleSheet.create({
   buttonsContainer: {
-    ...Containers.rowContainer,
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    ...Containers.buttonRow,
     paddingHorizontal: Spacing.base,
+  },
+  rowItem: {
+    ...Containers.buttonRowItem,
   },
   input: {
     height: Sizes.base * 5,

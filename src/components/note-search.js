@@ -30,6 +30,10 @@ const NoteSearch = ({ navigate, setDate }) => {
     setLimit(MAX_RESULTS)
   }
 
+  // 清空输入走的是另一个入口，之前只清了关键字、没复位条数：
+  // 点过几次「显示更多」再清空，列表会比默认一次多出一大截
+  const clearQuery = () => onChangeQuery('')
+
   // 只在库版本变化时全表扫一遍，输入时只做内存过滤
   const allNotes = useMemo(() => {
     return getCycleDaysSortedByDate()
@@ -65,7 +69,7 @@ const NoteSearch = ({ navigate, setDate }) => {
             accessibilityLabel={t('clear')}
             accessibilityRole="button"
             hitSlop={HIT_SLOP}
-            onPress={() => setQuery('')}
+            onPress={clearQuery}
             style={styles.clearButton}
           >
             <AppText style={styles.clearText}>{t('clear')}</AppText>

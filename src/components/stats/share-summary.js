@@ -58,7 +58,9 @@ const ShareSummary = ({ summary }) => {
   const onPress = async () => {
     try {
       await Share.open({
-        title: t('share.title', { date: summary.date }),
+        // 系统分享面板上的标题也要是中文日期，否则同一个分享里
+        // 标题 2026-12-19、正文 2026年12月19日，像两份文件
+        title: t('share.title', { date: dateToFullDate(summary.date) }),
         message: buildSummaryText(summary, t),
         failOnCancel: false,
       })
@@ -75,6 +77,7 @@ const ShareSummary = ({ summary }) => {
           字重都和上面那个主按钮不是一套 */}
       <Button
         accessibilityLabel={t('share.button')}
+        block
         onPress={onPress}
         variant="secondary"
       >

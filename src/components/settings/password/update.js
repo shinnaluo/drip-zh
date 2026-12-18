@@ -64,7 +64,7 @@ const ChangePassword = ({
   }
 
   return (
-    <Button disabled={isPasswordSet} onPress={startChangingPassword}>
+    <Button block disabled={isPasswordSet} onPress={startChangingPassword}>
       {t('password.buttons.update')}
     </Button>
   )
