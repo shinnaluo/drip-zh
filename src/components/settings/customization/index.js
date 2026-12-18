@@ -40,6 +40,7 @@ import {
 import { SYMPTOMS } from '../../../config'
 import cycleModule from '../../../lib/cycle'
 import { LocalDate } from '@js-joda/core'
+import { guessLmpEpochDay, isGuessedLmp } from '../../helpers/home'
 import { InfertileDaysInfo } from './sections/infertile-days-info'
 import { PeriodPrediction } from './sections/period-prediction'
 import { CustomizationCalendar } from './sections/customization-calendar'
@@ -98,7 +99,16 @@ const Settings = () => {
   // 孕周会一直差一大截
   const [lmp, setLmp] = useState(pregnancyObservable.value?.lmp ?? null)
   const [isLmpPickerVisible, setIsLmpPickerVisible] = useState(false)
-  const [lmpIsGuessed, setLmpIsGuessed] = useState(false)
+  // 「界面上这个末次月经是推算出来的吗」现算，不存 state：
+  // 以前存布尔值，用户手选了真实日期后那行「这是推算的」还挂着；
+  // 离开页面再回来又自己消失，同一份数据两种说法
+  const lmpIsGuessed =
+    !!lmp &&
+    isGuessedLmp(
+      lmp,
+      LocalDate.now().toEpochDay(),
+      cycleModule().getCycleDayNumber(LocalDate.now().toString())
+    )
 
   const [isFertilityTrackingEnabled, setFertilityTrackingEnabled] = useState(
     fertilityTrackingObservable.value
@@ -237,14 +247,13 @@ const Settings = () => {
       savePregnancy({ enabled: false, lmp: lmp ?? null })
       return
     }
-    const dayNumber = cycleModule().getCycleDayNumber(
-      LocalDate.now().toString()
-    )
-    const guessed = LocalDate.now()
-      .minusDays(dayNumber ? dayNumber - 1 : 0)
-      .toString()
+    const guessed = LocalDate.ofEpochDay(
+      guessLmpEpochDay(
+        LocalDate.now().toEpochDay(),
+        cycleModule().getCycleDayNumber(LocalDate.now().toString())
+      )
+    ).toString()
     setLmp(guessed)
-    setLmpIsGuessed(true)
     savePregnancy({ enabled: true, lmp: guessed })
   }
 

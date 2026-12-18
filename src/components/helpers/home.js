@@ -75,6 +75,24 @@ export function getLatestCompletedBleedingLength(stats) {
 
 // 孕周 / 预产期。抽成纯函数是为了能单独测：
 // 以前这段内联在组件里，超过 400 天的兜底逻辑没人验证过。
+// 打开怀孕模式时，末次月经默认按「当前周期第 N 天」倒推：
+// 第 1 天就是今天，第 5 天就是 4 天前。没有周期数字（记录太少、
+// 或者距上次经期已超过 99 天）就以今天兜底。
+export function guessLmpEpochDay(todayEpochDay, cycleDayNumber) {
+  const offset = cycleDayNumber ? cycleDayNumber - 1 : 0
+  return todayEpochDay - offset
+}
+
+// 界面上的末次月经是不是「推算来的」：按同一套算法现算再比，
+// 不再存一个会过期的布尔值（详见 customization/index.js 里的注释）
+export function isGuessedLmp(lmp, todayEpochDay, cycleDayNumber) {
+  if (!lmp) return false
+  return (
+    LocalDate.parse(lmp).toEpochDay() ===
+    guessLmpEpochDay(todayEpochDay, cycleDayNumber)
+  )
+}
+
 export function getPregnancyInfo(pregnancy, todayEpochDay) {
   if (!pregnancy || !pregnancy.enabled || !pregnancy.lmp) return null
   const lmpEpochDay = LocalDate.parse(pregnancy.lmp).toEpochDay()
