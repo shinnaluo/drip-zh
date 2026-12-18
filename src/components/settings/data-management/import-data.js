@@ -179,7 +179,9 @@ export default function ImportData({
   return (
     <Segment title={t('button')}>
       <AppText>{t('segmentExplainer')}</AppText>
-      <Button onPress={openImportDialog}>{t('button')}</Button>
+      <Button block onPress={openImportDialog}>
+        {t('button')}
+      </Button>
     </Segment>
   )
 }

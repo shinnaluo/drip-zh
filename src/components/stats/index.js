@@ -215,13 +215,13 @@ const StatsContent = ({
         <StatsOverview data={bodyData} />
       </View>
       <CycleLengthChart lengths={cycleLengths} />
-      <Button onPress={() => setIsPeriodDetailsModalOpen(true)}>
+      <Button block onPress={() => setIsPeriodDetailsModalOpen(true)}>
         {t('showStats.button')}
       </Button>
       <ShareSummary summary={summary} />
       {/* 备注搜索原来藏在「设置 → 数据管理」第三层，而备注是记录时随手写的东西，
           想看往往是刚从图表/统计里发现异常。这里给一个直达入口。 */}
-      <Button onPress={onSearchNotes} variant="secondary">
+      <Button block onPress={onSearchNotes} variant="secondary">
         {t('noteSearch.button')}
       </Button>
       {isPeriodDetailsModalOpen && (

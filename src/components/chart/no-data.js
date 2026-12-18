@@ -21,6 +21,7 @@ const NoData = ({ navigate, variant = 'noData' }) => {
           : t('chart.noData.description')}
       </AppText>
       <Button
+        block
         onPress={() => {
           navigate('CycleDay')
         }}

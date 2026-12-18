@@ -146,8 +146,10 @@ export default function ExportData({
         text={t('withSettings')}
         value={withSettings}
       />
-      <Button onPress={saveDataToDevice}>{t('save.button')}</Button>
-      <Button variant="secondary" onPress={startExport}>
+      <Button block onPress={saveDataToDevice}>
+        {t('save.button')}
+      </Button>
+      <Button block variant="secondary" onPress={startExport}>
         {t('button')}
       </Button>
     </Segment>

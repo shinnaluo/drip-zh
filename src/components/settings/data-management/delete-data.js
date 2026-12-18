@@ -100,7 +100,9 @@ const DeleteData = ({
           onCancel={closePasswordConfirmation}
         />
       ) : (
-        <Button onPress={alertBeforeDeletion}>{t('title')}</Button>
+        <Button block onPress={alertBeforeDeletion}>
+          {t('title')}
+        </Button>
       )}
     </Segment>
   )

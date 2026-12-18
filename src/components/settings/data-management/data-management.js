@@ -44,7 +44,11 @@ const DataManagement = ({ navigate }) => {
       <BackupList setIsLoading={setIsLoading} />
       <Segment title={t('noteSearch.entryTitle')}>
         <AppText>{t('noteSearch.entryText')}</AppText>
-        <Button variant="secondary" onPress={() => navigate('NoteSearch')}>
+        <Button
+          block
+          variant="secondary"
+          onPress={() => navigate('NoteSearch')}
+        >
           {t('noteSearch.entryButton')}
         </Button>
       </Segment>

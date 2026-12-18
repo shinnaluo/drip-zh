@@ -19,6 +19,9 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   iconName?: ComponentProps<typeof AppIcon>['name']
   size?: 'medium' | 'large'
   variant?: 'primary' | 'secondary'
+  // 卡片里的动作按钮铺满一行：宽度由文字撑开时，
+  // 同一张卡片里并排/上下两枚按钮会一宽一窄，看着像没对齐
+  block?: boolean
   style?: StyleProp<ViewStyle>
 }
 
@@ -28,6 +31,7 @@ const Button = ({
   iconName,
   size = 'medium',
   variant = 'primary',
+  block,
   onPress,
   testID,
   style,
@@ -44,6 +48,7 @@ const Button = ({
       testID={testID}
       style={({ pressed }) => [
         baseStyles.button,
+        block && baseStyles.buttonBlock,
         stylesForVariant.button,
         stylesForSize.button,
         pressed && baseStyles.buttonPressed,
@@ -83,6 +88,9 @@ const baseStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     marginTop: scale(12),
+  },
+  buttonBlock: {
+    alignSelf: 'stretch',
   },
   buttonPressed: {
     opacity: 0.75,
@@ -131,7 +139,8 @@ const stylesBySize = {
     button: {
       borderRadius: Radius.lg,
       paddingHorizontal: scale(20),
-      paddingVertical: scale(9),
+      // 高度统一到 44dp 上下的可点区域，之前 35dp 偏小
+      paddingVertical: scale(11),
     },
     label: {
       fontSize: Sizes.small,
@@ -141,7 +150,7 @@ const stylesBySize = {
     button: {
       borderRadius: Radius.lg,
       paddingHorizontal: scale(28),
-      paddingVertical: scale(13),
+      paddingVertical: scale(14),
     },
     label: {
       fontSize: Sizes.base,

@@ -23,7 +23,7 @@ const AboutSection = () => {
       <Segment>
         <AppText>{t('intro.text')}</AppText>
         <AppText style={styles.marginTop}>{t('intro.branch')}</AppText>
-        <Button onPress={() => Linking.openURL(links.source.url)}>
+        <Button block onPress={() => Linking.openURL(links.source.url)}>
           {t('intro.source')}
         </Button>
       </Segment>

@@ -245,7 +245,7 @@ const BackupList = ({ setIsLoading }) => {
           {t('limitValue', { max: summary.max })}
         </AppText>
       </TouchableOpacity>
-      <Button variant="secondary" onPress={runManualBackup}>
+      <Button block variant="secondary" onPress={runManualBackup}>
         {t('backupNow')}
       </Button>
 
