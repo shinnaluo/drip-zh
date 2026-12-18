@@ -7,6 +7,7 @@ import Header from './header'
 import Menu from './menu'
 import { viewsList } from './views'
 import { pages } from './pages'
+import { isTabTarget } from '../lib/nav-target'
 
 import { useNotifications } from '../notifications/use-notifications'
 
@@ -40,6 +41,19 @@ const App = ({ restartApp }) => {
     setHistory([])
     setCurrentPage(next)
   }, [])
+
+  // 顶栏 Logo / 抽屉菜单：点到 tab 就按「切 tab」处理（清空返回栈），
+  // 点到子页才压栈。以前统一压栈，从设置页点 Logo 回首页后按返回又回设置页
+  const navigateFromHeader = useCallback(
+    (next) => {
+      if (isTabTarget(pages, next)) {
+        navigateTab(next)
+      } else {
+        navigate(next)
+      }
+    },
+    [navigate, navigateTab]
+  )
 
   const goBack = useCallback(() => {
     if (history.length > 0) {
@@ -78,7 +92,7 @@ const App = ({ restartApp }) => {
     currentPage === 'CycleDay' || currentPage === 'TemperatureEditView'
   const pageKey = isCycleDayAlias ? currentPage : 'page'
   const isTemperatureEditView = currentPage === 'TemperatureEditView'
-  const headerProps = { navigate }
+  const headerProps = { navigate: navigateFromHeader }
   const pageProps = {
     date,
     setDate,

@@ -1,6 +1,8 @@
 import React, { ComponentType, ReactNode } from 'react'
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -44,36 +46,44 @@ export const AppModal = ({
   return (
     <Modal onRequestClose={onHardwareBackPress} transparent visible>
       <View style={[styles.backdrop, { paddingTop: top + Spacing.base }]}>
-        <View style={styles.modalWindow}>
-          <View style={styles.headerContainer}>
-            {onBack && (
-              <View style={styles.backButton}>
-                <IconButton
-                  accessibilityLabel={t('modalWithInfo.back')}
-                  name="chevron-left"
-                  onPress={onBack}
-                />
-              </View>
-            )}
-            <View style={styles.titleRow}>
-              {title && <AppText style={styles.title}>{title}</AppText>}
-              {onInfo && (
-                <View style={styles.infoButton}>
+        {/* 体温、备注这些输入框在弹窗下半部分：Android 的 Modal 是独立窗口，
+            不会跟着 activity 的 adjustResize 缩，键盘一弹就把输入框和「保存」盖住。
+            这里给弹窗外层套一层按键盘高度收缩的容器，窗口上限 70% 会跟着变小 */}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardArea}
+        >
+          <View style={styles.modalWindow}>
+            <View style={styles.headerContainer}>
+              {onBack && (
+                <View style={styles.backButton}>
                   <IconButton
-                    accessibilityLabel={t('modalWithInfo.showInfo')}
-                    hitSlop={{ ...HIT_SLOP, right: 0 }}
-                    name="info"
-                    onPress={onInfo}
-                    variant="outlined"
+                    accessibilityLabel={t('modalWithInfo.back')}
+                    name="chevron-left"
+                    onPress={onBack}
                   />
                 </View>
               )}
+              <View style={styles.titleRow}>
+                {title && <AppText style={styles.title}>{title}</AppText>}
+                {onInfo && (
+                  <View style={styles.infoButton}>
+                    <IconButton
+                      accessibilityLabel={t('modalWithInfo.showInfo')}
+                      hitSlop={{ ...HIT_SLOP, right: 0 }}
+                      name="info"
+                      onPress={onInfo}
+                      variant="outlined"
+                    />
+                  </View>
+                )}
+              </View>
+              <CloseIcon onClose={onClose} style={styles.closeIcon} />
             </View>
-            <CloseIcon onClose={onClose} style={styles.closeIcon} />
+            {children}
           </View>
-          {children}
-        </View>
-        <Pressable onPress={onClose} style={styles.outsideArea} />
+          <Pressable onPress={onClose} style={styles.outsideArea} />
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   )
@@ -93,6 +103,9 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    flex: 1,
+  },
+  keyboardArea: {
     flex: 1,
   },
   closeIcon: {
