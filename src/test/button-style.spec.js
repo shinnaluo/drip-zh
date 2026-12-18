@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render } from '@testing-library/react-native'
@@ -26,5 +28,25 @@ describe('按钮尺寸', () => {
     const long = flatStyle(render(<Button>保存到本机并分享给别的应用</Button>))
     expect(medium.paddingVertical).toBe(long.paddingVertical)
     expect(medium.borderRadius).toBe(long.borderRadius)
+  })
+})
+
+describe('按钮变体', () => {
+  test('危险操作用 danger（深一档的实底），不和普通确认混在一起', () => {
+    const source = fs.readFileSync(
+      path.join(__dirname, '..', 'components/common/button.tsx'),
+      { encoding: 'utf8' }
+    )
+    expect(source).toContain("variant?: 'primary' | 'secondary' | 'danger'")
+    expect(source).toContain('backgroundColor: Colors.accentDark')
+  })
+
+  test('弹窗把 destructive 映射到 danger', () => {
+    const source = fs.readFileSync(
+      path.join(__dirname, '..', 'components/common/dialog.tsx'),
+      { encoding: 'utf8' }
+    )
+    expect(source).toContain("button.style === 'destructive'")
+    expect(source).toContain("'danger'")
   })
 })

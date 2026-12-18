@@ -8,6 +8,7 @@ import {
 import getColumnNamesForCsv from './get-csv-column-names'
 import replaceWithNullIfAllPropertiesAreNull from './replace-with-null'
 import { splitSettingsLine } from './settings-line'
+import { assertHasRows } from './assert-has-rows'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
@@ -64,6 +65,11 @@ export async function parseCsvForImport(rawCsv) {
 
   //remove symptoms where all fields are null
   putNullForEmptySymptoms(cycleDays)
+  try {
+    assertHasRows(cycleDays)
+  } catch {
+    throw new Error(i18next.t('sideMenu.settings.data.import.error.emptyFile'))
+  }
   assertDatesAreValid(cycleDays)
   throwIfFutureData(cycleDays)
 

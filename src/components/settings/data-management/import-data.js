@@ -147,25 +147,25 @@ export default function ImportData({
       return
     }
 
-    let buttons = [
-      {
-        text: t('dialog.cancel'),
-        style: 'cancel',
-        onPress: () => {},
-      },
+    // 顺序由弹窗自己归一化（取消永远排最后），这里只按影响面从小到大排：
+    // 合并导入 → 删除并导入（深一档的危险按钮），以前 Android 上还额外把
+    // 「删除并导入」挪到第一个，最危险的动作占着最好点的位置
+    const buttons = [
       {
         text: t('dialog.replace'),
         onPress: () => startImport(false, fileContent),
       },
       {
         text: t('dialog.delete'),
+        style: 'destructive',
         onPress: () => startImport(true, fileContent),
       },
+      {
+        text: t('dialog.cancel'),
+        style: 'cancel',
+        onPress: () => {},
+      },
     ]
-
-    if (Platform.OS === 'android') {
-      buttons = [buttons[0], buttons[2], buttons[1]]
-    }
 
     const message = previewLine
       ? `${t('dialog.message')}\n\n${previewLine}`

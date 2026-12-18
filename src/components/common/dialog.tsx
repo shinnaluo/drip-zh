@@ -138,7 +138,11 @@ export function DialogHost() {
                     size="large"
                     style={styles.button}
                     variant={
-                      button.style === 'cancel' ? 'secondary' : 'primary'
+                      button.style === 'cancel'
+                        ? 'secondary'
+                        : button.style === 'destructive'
+                        ? 'danger'
+                        : 'primary'
                     }
                   >
                     {button.text}

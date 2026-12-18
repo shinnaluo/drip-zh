@@ -18,7 +18,9 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   disabled?: boolean
   iconName?: ComponentProps<typeof AppIcon>['name']
   size?: 'medium' | 'large'
-  variant?: 'primary' | 'secondary'
+  // danger 给「删除并导入」这类不可撤销的动作：比确认键深一档，
+  // 之前危险动作和普通确认长得一模一样，点错一次就清库
+  variant?: 'primary' | 'secondary' | 'danger'
   // 卡片里的动作按钮铺满一行：宽度由文字撑开时，
   // 同一张卡片里并排/上下两枚按钮会一宽一窄，看着像没对齐
   block?: boolean
@@ -104,6 +106,21 @@ const stylesByVariant = {
   primary: StyleSheet.create({
     button: {
       backgroundColor: Colors.accent,
+    },
+    buttonDisabled: {
+      backgroundColor: Colors.inkFaint,
+    },
+    label: {
+      color: Colors.onAccent,
+      ...Fonts.bold,
+    },
+    labelDisabled: {
+      color: Colors.ink,
+    },
+  }),
+  danger: StyleSheet.create({
+    button: {
+      backgroundColor: Colors.accentDark,
     },
     buttonDisabled: {
       backgroundColor: Colors.inkFaint,

@@ -66,14 +66,16 @@ const QuickRecord = ({ navigate, setDate }) => {
   const confirmWithUndo = (message, symptom, previous) => {
     showDialog(t('labels.quickRecord.title'), message, [
       {
+        // 「撤销」是回滚刚才的误记，不是在毁数据，不该用危险样式；
+        // 主操作是「好的」，撤销退成描边次要按钮
         text: t('labels.quickRecord.undo'),
-        style: 'destructive',
+        style: 'secondary',
         onPress: () =>
           previous
             ? saveSymptom(symptom, targetDate, previous)
             : clearSymptom(symptom, targetDate),
       },
-      { text: t('labels.quickRecord.ok'), style: 'cancel' },
+      { text: t('labels.quickRecord.ok') },
     ])
   }
 

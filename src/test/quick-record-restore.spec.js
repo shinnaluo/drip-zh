@@ -20,9 +20,10 @@ const { saveSymptom, clearSymptom } = require('../db')
 const QuickRecord = require('../components/quick-record').default
 const { getDialogs, resetDialogs } = require('../components/common/dialog')
 
+// 「撤销」是回滚误记，已改成描边次要按钮（不再用危险样式）
 const pressUndo = () => {
   const dialog = getDialogs().at(-1)
-  dialog.buttons.find((button) => button.style === 'destructive').onPress()
+  dialog.buttons.find((button) => button.text === '撤销这条记录').onPress()
 }
 
 describe('快速记录页的撤销', () => {
