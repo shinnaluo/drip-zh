@@ -18,14 +18,17 @@ import {
 import CalendarDay from './calendar-day'
 import { AppText } from './common/app-text'
 import { calendarTheme } from './helpers/calendar'
+import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { humanizeDate } from './helpers/format-date'
 import { LocalDate } from '@js-joda/core'
 import { Colors, Fonts, Radius, Sizes, Spacing } from '../styles'
 
 const { shades } = Colors.iconColors.bleeding
 
-// 孕期不显示预测：图上不画虚线圈，图例里也不该留着这两项
-const CalendarLegend = ({ t, showPrediction = true }) => {
+// 孕期不显示预测：图上不画虚线圈，图例里也不该留着这两项。
+// 性行为、排卵试纸同理：记录项目里关掉的症状不会出现在日历上，
+// 图例却常年挂着两项，用户会去找「为什么日历上没有这个标记」
+const CalendarLegend = ({ showLh, showPrediction = true, showSex, t }) => {
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
@@ -50,20 +53,28 @@ const CalendarLegend = ({ t, showPrediction = true }) => {
           </AppText>
         </View>
       )}
-      <View style={styles.legendItem}>
-        <View style={[styles.legendSwatch, styles.legendLh]} />
-        <AppText style={styles.legendText}>{t('calendar.legend.lh')}</AppText>
-      </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.legendSwatch, styles.legendSex]} />
-        <AppText style={styles.legendText}>{t('calendar.legend.sex')}</AppText>
-      </View>
+      {showLh && (
+        <View style={styles.legendItem}>
+          <View style={[styles.legendSwatch, styles.legendLh]} />
+          <AppText style={styles.legendText}>{t('calendar.legend.lh')}</AppText>
+        </View>
+      )}
+      {showSex && (
+        <View style={styles.legendItem}>
+          <View style={[styles.legendSwatch, styles.legendSex]} />
+          <AppText style={styles.legendText}>
+            {t('calendar.legend.sex')}
+          </AppText>
+        </View>
+      )}
     </View>
   )
 }
 
 CalendarLegend.propTypes = {
+  showLh: PropTypes.bool,
   showPrediction: PropTypes.bool,
+  showSex: PropTypes.bool,
   t: PropTypes.func.isRequired,
 }
 
@@ -77,6 +88,9 @@ const CalendarView = ({ setDate, navigate }) => {
   const dbVersion = getDbVersion()
   // 怀孕期间不会有「下次月经」：首页已经把它藏了，日历不能再画一圈可能范围
   const isPregnant = !!pregnancyObservable.value?.enabled
+  // 记录项目里关掉的症状，日历上不该再出现标记（图例与格子用同一份判断）
+  const showSex = isSymptomToggleOn('sex')
+  const showLh = isSymptomToggleOn('lh')
   const bleedingByDate = useMemo(() => {
     const map = {}
     bleedingDays.forEach((day) => {
@@ -138,8 +152,8 @@ const CalendarView = ({ setDate, navigate }) => {
         day={date.day}
         bleeding={bleedingByDate[date.dateString]}
         prediction={predictionByDate[date.dateString]}
-        hasSex={!!sexByDate[date.dateString]}
-        hasLhPositive={!!lhPositiveByDate[date.dateString]}
+        hasSex={showSex && !!sexByDate[date.dateString]}
+        hasLhPositive={showLh && !!lhPositiveByDate[date.dateString]}
         accessibilityLabel={[
           humanizeDate(date.dateString),
           bleedingByDate[date.dateString]
@@ -148,8 +162,12 @@ const CalendarView = ({ setDate, navigate }) => {
           predictionByDate[date.dateString]
             ? t('calendar.legend.predicted')
             : null,
-          sexByDate[date.dateString] ? t('calendar.legend.sex') : null,
-          lhPositiveByDate[date.dateString] ? t('calendar.legend.lh') : null,
+          showSex && sexByDate[date.dateString]
+            ? t('calendar.legend.sex')
+            : null,
+          showLh && lhPositiveByDate[date.dateString]
+            ? t('calendar.legend.lh')
+            : null,
         ]
           .filter(Boolean)
           .join('，')}
@@ -162,13 +180,20 @@ const CalendarView = ({ setDate, navigate }) => {
       sexByDate,
       lhPositiveByDate,
       handleDayPress,
+      showLh,
+      showSex,
       t,
     ]
   )
 
   return (
     <View style={styles.container}>
-      <CalendarLegend showPrediction={!isPregnant} t={t} />
+      <CalendarLegend
+        showLh={showLh}
+        showPrediction={!isPregnant}
+        showSex={showSex}
+        t={t}
+      />
       <CalendarList
         ref={calendarRef}
         key={i18n.language}

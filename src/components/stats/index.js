@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
 import { AppText } from '../common/app-text'
+import { describeStandardDeviation } from '../helpers/standard-deviation'
 import Button from '../common/button'
 import Footnote from '../common/footnote'
 import StatsOverview from './stats-overview'
@@ -120,15 +121,16 @@ const Stats = ({ navigate }) => {
     summary,
   } = data
 
-  const standardDeviation = cycleData.stdDeviation
-    ? formatDecimal(cycleData.stdDeviation, 1)
-    : '—'
+  const standardDeviation = describeStandardDeviation(
+    cycleData.stdDeviation,
+    formatDecimal
+  )
   const statsData = [
     { value: cycleData.minimum, label: t('overview.min') },
     { value: cycleData.maximum, label: t('overview.max') },
     {
-      value: standardDeviation,
-      valuePrefix: cycleData.stdDeviation ? '±' : undefined,
+      value: standardDeviation.value,
+      valuePrefix: standardDeviation.valuePrefix,
       label: t('overview.standardDeviation'),
       hasAsterisk: true,
     },
