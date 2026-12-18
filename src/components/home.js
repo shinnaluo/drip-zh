@@ -204,14 +204,23 @@ const Home = ({ navigate, setDate }) => {
     const reasons = []
     const personalMedian = cycleStats.median
     const latestCycleLength = recentCycleLengths[0]
+    // 文案里必须给出「和谁比」：只写「>35 天 / <21 天」会和判定规则打架——
+    // 判定是「偏离你自己的中位数 14 天」，中位数 18 天的人 33 天就会触发，
+    // 屏幕上却写着「>35 天」
     if (personalMedian && latestCycleLength <= personalMedian - 14) {
       reasons.push(
-        t('labels.home.cycleAbnormalReasonShort', { days: latestCycleLength })
+        t('labels.home.cycleAbnormalReasonShort', {
+          days: latestCycleLength,
+          median: personalMedian,
+        })
       )
     }
     if (personalMedian && latestCycleLength >= personalMedian + 14) {
       reasons.push(
-        t('labels.home.cycleAbnormalReasonLong', { days: latestCycleLength })
+        t('labels.home.cycleAbnormalReasonLong', {
+          days: latestCycleLength,
+          median: personalMedian,
+        })
       )
     }
     if (cycleStats.stdDeviation !== null && cycleStats.stdDeviation > 7) {
