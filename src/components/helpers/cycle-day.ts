@@ -59,6 +59,10 @@ const minutes = ChronoUnit.MINUTES
 const isNumber = (value: unknown): value is number => typeof value === 'number'
 export const shouldShow = (value: unknown) => value !== null
 
+import { parseTemperatureInput } from '../../lib/parse-temperature'
+
+export { parseTemperatureInput }
+
 export const formatTemperature = (temperature: number | null | undefined) =>
   !temperature
     ? temperature
@@ -386,17 +390,20 @@ export const save: Record<Symptom, SaveSymptomData> = {
   },
   temperature: (data, date, shouldDeleteData) => {
     const { exclude, note, time, value } = data
+    const parsedValue = parseTemperatureInput(value)
     const valuesToSave = {
       exclude,
       note,
       time,
-      value: Number(value),
+      value: parsedValue,
     }
 
+    // 没填体温（或填了识别不了的东西）就当这条记录不存在，
+    // 不要留下 value: 0 这种假读数
     saveSymptom(
       'temperature',
       date,
-      shouldDeleteData || value === null ? null : valuesToSave
+      shouldDeleteData || parsedValue === null ? null : valuesToSave
     )
   },
 }

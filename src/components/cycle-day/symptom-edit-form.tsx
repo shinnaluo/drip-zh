@@ -18,6 +18,7 @@ import TemperatureJs from './temperature'
 
 import {
   getSymptomPage,
+  parseTemperatureInput,
   shouldShow,
   SymptomData,
   TabGroup,
@@ -73,8 +74,11 @@ export const SymptomEditForm = ({
 
   const onSaveTemperature = (value: string, field: string) => {
     const parsedData = getParsedData()
+    // 空输入要解析成 null（等于删除），不能 Number('') → 0
     const dataToSave =
-      field === 'value' ? { [field]: Number(value) } : { [field]: value }
+      field === 'value'
+        ? { [field]: parseTemperatureInput(value) }
+        : { [field]: value }
 
     Object.assign(parsedData, { ...dataToSave })
 
