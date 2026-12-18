@@ -113,6 +113,9 @@ const CalendarView = ({ setDate, navigate }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbVersion, isPregnant])
 
+  // 图例跟着实际画出来的圈走，而不是「预测开关开着就显示」
+  const hasPredictionMark = Object.keys(predictionByDate).length > 0
+
   const { sexByDate, lhPositiveByDate } = useMemo(() => {
     const sex = {}
     const lh = {}
@@ -181,9 +184,11 @@ const CalendarView = ({ setDate, navigate }) => {
 
   return (
     <View style={styles.container}>
+      {/* 一个预测圈都没有时（例如一百多天没记新周期，窗口全在过去），
+          图例不该再挂着「预计经期」——用户会去找图上根本没有的圈 */}
       <CalendarLegend
         showLh={showLh}
-        showPrediction={!isPregnant}
+        showPrediction={!isPregnant && hasPredictionMark}
         showSex={showSex}
         t={t}
       />
