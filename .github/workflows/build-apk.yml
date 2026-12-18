@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.57.zh"
+  APP_VERSION: "1.2611.58.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "a959400f5a0262aa9bd9d2320163c2f3572337eec7aeb0009a3e1f89c3bd2ccc  src.zip" | sha256sum -c -
+          echo "ec92b35ec33edd947e0835f10047f4042eeb6b882099bb33a8111a3b6907ddc4  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.57.zh' drip/package.json
-          grep -q '"versionCode": 89' drip/package.json
+          grep -q '1.2611.58.zh' drip/package.json
+          grep -q '"versionCode": 90' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -191,7 +191,7 @@ jobs:
           grep -q "getBottomMenuHeight" drip/src/config.ts
           ! grep -q "BOTTOM_MENU_HEIGHT" drip/src/components/chart/chart.js
           grep -q "getLatestCompletedBleedingLength" drip/src/components/home.js
-          grep -q "mode === 'avoid' ? null" drip/src/components/home.js
+          grep -q "if (mode === 'avoid' || isPregnancyMode) return null" drip/src/components/home.js
           grep -q "trackingOff" drip/src/components/chart/no-temperature.js
           grep -q "export default React.memo(CalendarDay" drip/src/components/calendar-day.js
           grep -q "getSeconds()" drip/src/components/settings/data-management/backup.js
@@ -258,7 +258,36 @@ jobs:
             echo "日历格子又给 onPress 包了新闭包，记忆化失效"
             exit 1
           fi
-          echo "源码就绪（v35：孕期日历/图表不再画预测、体温提醒跟随记录开关、日历回调稳定）"
+          # v36：避孕模式不再漏概率、快速记录跟随记录项目、统计页经期口径
+          grep -q "if (mode === 'avoid' || isPregnancyMode) return null" drip/src/components/home.js
+          grep -q "labels.home.startProbability" drip/src/components/home.js
+          if grep -q "probabilityWithin" drip/src/components/home.js; then
+            echo "首页又出现第二行同义的来潮概率，数字会打架"
+            exit 1
+          fi
+          if grep -q "probabilityWithin" drip/src/i18n/zh.json; then
+            echo "已删除的概率文案又回到词条表里"
+            exit 1
+          fi
+          grep -q "isSymptomToggleOn('sex')" drip/src/components/quick-record.js
+          grep -q "isSymptomToggleOn('temperature')" drip/src/components/quick-record.js
+          if grep -q "onPress={saveSex}" drip/src/components/quick-record.js; then
+            if ! grep -q "isSexEnabled &&" drip/src/components/quick-record.js; then
+              echo "快速记录又无视「房事」记录开关"
+              exit 1
+            fi
+          fi
+          grep -q "color: Colors.onAccent," drip/src/components/quick-record.js
+          if grep -q "color: Colors.background," drip/src/components/quick-record.js; then
+            echo "快速记录选中态又借背景色当反白色"
+            exit 1
+          fi
+          grep -q "const completedCycles = cycleStarts.slice(1)" drip/src/components/stats/index.js
+          if grep -q "cycleStarts.length > 1 ? cycleStarts.slice(1) : cycleStarts" drip/src/components/stats/index.js; then
+            echo "统计页又把进行中的经期当上次经期"
+            exit 1
+          fi
+          echo "源码就绪（v36：避孕模式不再漏概率、快速记录跟随记录项目开关、统计页经期口径）"
 
       - name: 安装 Android SDK
         run: |
