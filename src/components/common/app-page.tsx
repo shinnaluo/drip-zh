@@ -38,7 +38,7 @@ const AppPage = ({
 const styles = StyleSheet.create({
   container: { ...Containers.pageContainer },
   scrollView: {
-    backgroundColor: Colors.turquoiseLight,
+    backgroundColor: Colors.background,
     flexGrow: 1,
   },
   title: {

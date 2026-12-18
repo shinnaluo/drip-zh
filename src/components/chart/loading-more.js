@@ -19,7 +19,7 @@ LoadingMoreView.propTypes = {
 const styles = StyleSheet.create({
   loadingContainer: {
     height: '100%',
-    backgroundColor: Colors.turquoiseLight,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
   },
 })

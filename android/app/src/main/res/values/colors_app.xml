@@ -13,8 +13,6 @@
     <color name="app_accent_wash">#1AE4567E</color>
     <color name="app_grey_very_light">#F1EFF6</color>
     <color name="app_fertile_window">#FDF0F3</color>
-    <color name="app_purple_light">#B0A9BF</color>
-    <color name="app_turquoise">#8FC7BE</color>
     <color name="app_turquoise_dark">#3FA394</color>
     <color name="app_orange">#F0873F</color>
     <!-- 强调色底上的文字：浅色用白，深色用深色（亮粉底上白字看不清） -->

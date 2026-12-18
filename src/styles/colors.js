@@ -42,8 +42,6 @@ export default {
   // 图表走 SVG，必须用静态色值（SVG 不认平台动态颜色）
   turquoiseDark: '#3FA394',
   turquoise: '#8FC7BE',
-  chartGrid: 'rgba(140, 132, 155, 0.35)',
-  turquoiseLight: c('app_background'),
   white: '#FFFFFF',
   iconColors: {
     bleeding: {

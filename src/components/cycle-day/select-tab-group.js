@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
   },
   disabledBox: {
     borderColor: Colors.inkSoft,
-    backgroundColor: Colors.turquoiseLight,
+    backgroundColor: Colors.background,
   },
 })

@@ -220,7 +220,7 @@ const CalendarView = ({ setDate, navigate }) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   legend: {
-    backgroundColor: Colors.turquoiseLight,
+    backgroundColor: Colors.background,
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: Spacing.small,
