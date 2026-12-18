@@ -43,7 +43,7 @@
 **数据管理**
 
 - CSV 导入导出（导出可选是否内嵌设置）、导入缺列会明确报错而不是静默丢数据
-- 本地备份：可选手动创建、保留 3/5/10 份、列表标注「含设置」、恢复前提示、恢复后提示重启换肤
+- 本地备份：可手动创建、保留份数可在 3 / 5 / 10 之间调、列表标注「含设置」、恢复前提示、恢复后提示重启换肤
 - 清空数据前自动留一份安全备份
 
 **提醒与隐私**
@@ -81,7 +81,7 @@ main
 src/
 ├── components/        界面：首页、日历、图表、统计、设置、记录
 ├── lib/               业务：周期计算、预测、受孕概率、导入导出、NFP 规则
-├── db/                WatermelonDB 模型与 schema 迁移
+├── db/                Realm 模型与 schema 迁移
 ├── notifications/     本地通知与提醒调度
 ├── styles/            颜色、间距、圆角、字号令牌
 ├── i18n/zh.json       中文词条
@@ -96,7 +96,7 @@ tools/check-relative-imports.js   模块路径可解析性校验
 pnpm install
 npx tsc --noEmit                       # 类型
 npx eslint src --ext .js,.ts,.tsx       # 静态检查
-TZ=Europe/Berlin npx jest --ci          # 216 条用例
+TZ=Europe/Berlin npx jest --ci          # 306 条用例（50 个套件）
 node tools/check-relative-imports.js    # 相对路径导入
 ```
 
