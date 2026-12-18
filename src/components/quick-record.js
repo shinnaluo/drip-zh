@@ -6,7 +6,12 @@ import AppPage from './common/app-page'
 import { AppText } from './common/app-text'
 import Button from './common/button'
 
-import { clearSymptom, saveSymptom } from '../db'
+import {
+  clearSymptom,
+  getCycleDay,
+  mapRealmObjToJsObj,
+  saveSymptom,
+} from '../db'
 import { LocalDate } from '@js-joda/core'
 import { Colors, Radius, Sizes, Spacing } from '../styles'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
@@ -33,13 +38,25 @@ const QuickRecord = ({ navigate, setDate }) => {
     },
   ]
 
+  // 撤销要回到「写之前」，而不是一律清空：这一天以前可能已经记过
+  // （比如已经标了经血量 3），一键记录覆盖后点撤销，原来那条不能一起消失
+  const readPrevious = (symptom, date) => {
+    const cycleDay = getCycleDay(date)
+    return cycleDay && cycleDay[symptom]
+      ? mapRealmObjToJsObj(cycleDay[symptom])
+      : null
+  }
+
   // 记错了要能撤：确认框里直接给一个「撤销」，写错一次不用去翻日历
-  const confirmWithUndo = (message, symptom) => {
+  const confirmWithUndo = (message, symptom, previous) => {
     Alert.alert(t('labels.quickRecord.title'), message, [
       {
         text: t('labels.quickRecord.undo'),
         style: 'destructive',
-        onPress: () => clearSymptom(symptom, targetDate),
+        onPress: () =>
+          previous
+            ? saveSymptom(symptom, targetDate, previous)
+            : clearSymptom(symptom, targetDate),
       },
       { text: t('labels.quickRecord.ok'), style: 'cancel' },
     ])
@@ -52,20 +69,25 @@ const QuickRecord = ({ navigate, setDate }) => {
       : t('labels.quickRecord.dateYesterday')
 
   const savePeriodStart = () => {
+    // 必须先取旧值再写：写入后同一个 Realm 对象已经被改写
+    const previous = readPrevious('bleeding', targetDate)
     saveSymptom('bleeding', targetDate, { exclude: false, value: 2 })
     confirmWithUndo(
       t('labels.quickRecord.periodDoneOn', { date: targetLabel }),
-      'bleeding'
+      'bleeding',
+      previous
     )
   }
 
   const saveSex = () => {
     // 只记「有房事」这一事实：不替用户勾「无避孕措施」，
     // 那是个会被后续分析当真的选择
+    const previous = readPrevious('sex', targetDate)
     saveSymptom('sex', targetDate, { partner: true })
     confirmWithUndo(
       t('labels.quickRecord.sexDoneOn', { date: targetLabel }),
-      'sex'
+      'sex',
+      previous
     )
   }
 
@@ -74,6 +96,12 @@ const QuickRecord = ({ navigate, setDate }) => {
     setDate(todayDateString)
     navigate('CycleDay')
   }
+  // 选中「昨天」时按钮不能还写「记录体温」：点下去却打开今天，
+  // 用户会以为记到了昨天
+  const temperatureLabel =
+    targetDate === todayDateString
+      ? t('labels.quickRecord.temp')
+      : t('labels.quickRecord.tempToday')
 
   return (
     <AppPage title={t('labels.quickRecord.title')}>
@@ -118,7 +146,7 @@ const QuickRecord = ({ navigate, setDate }) => {
           <>
             <View style={styles.spacer} />
             <Button onPress={openTemperature} size="large" variant="secondary">
-              {t('labels.quickRecord.temp')}
+              {temperatureLabel}
             </Button>
           </>
         )}
