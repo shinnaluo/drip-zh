@@ -36,7 +36,6 @@ const CycleLengthChart = ({ lengths }) => {
 
   const barHeight = (value) =>
     Math.max(6, ((value - min) / range) * (CHART_HEIGHT - 16) + 16)
-  const medianTop = CHART_HEIGHT - barHeight(median) - 2
 
   return (
     <View
@@ -57,28 +56,39 @@ const CycleLengthChart = ({ lengths }) => {
         })}
       </AppText>
       <View style={styles.chart}>
-        <View
-          style={[styles.medianLine, { bottom: CHART_HEIGHT - medianTop }]}
-        />
-        {values.map((value, index) => (
-          // 一个周期一个位置，key 用序号：没有稳定 id，
-          // 用长度当 key 会在两个周期一样长时重复
-          <View key={index} style={styles.barSlot}>
-            <View
-              style={[
-                styles.bar,
-                {
-                  backgroundColor:
-                    value > median
-                      ? Colors.iconColors.bleeding.shades[2]
-                      : Colors.iconColors.bleeding.shades[1],
-                  height: barHeight(value),
-                },
-              ]}
-            />
-            <AppText style={styles.barLabel}>{value}</AppText>
-          </View>
-        ))}
+        {/* 柱子和数字分成两层：以前数字和柱子挤在同一个 slot 里，
+            柱子的底边被数字顶高了 18px，中位线按「柱底贴容器底」算，
+            结果比中位柱的顶边低了整整一个数字行高 */}
+        <View style={styles.barsArea}>
+          <View
+            style={[styles.medianLine, { bottom: barHeight(median) + 2 }]}
+          />
+          {values.map((value, index) => (
+            // 一个周期一个位置，key 用序号：没有稳定 id，
+            // 用长度当 key 会在两个周期一样长时重复
+            <View key={index} style={styles.barSlot}>
+              <View
+                style={[
+                  styles.bar,
+                  {
+                    backgroundColor:
+                      value > median
+                        ? Colors.iconColors.bleeding.shades[2]
+                        : Colors.iconColors.bleeding.shades[1],
+                    height: barHeight(value),
+                  },
+                ]}
+              />
+            </View>
+          ))}
+        </View>
+        <View style={styles.labelsRow}>
+          {values.map((value, index) => (
+            <AppText key={index} style={styles.barLabel}>
+              {value}
+            </AppText>
+          ))}
+        </View>
       </View>
     </View>
   )
@@ -95,20 +105,26 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     color: Colors.inkFaint,
+    flex: 1,
     fontSize: Sizes.footnote,
+    marginHorizontal: Spacing.xxs,
     marginTop: Spacing.tiny,
     textAlign: 'center',
   },
   barSlot: {
-    alignItems: 'center',
     flex: 1,
     justifyContent: 'flex-end',
     marginHorizontal: Spacing.xxs,
   },
-  chart: {
+  barsArea: {
     flexDirection: 'row',
-    height: CHART_HEIGHT + 18,
+    height: CHART_HEIGHT,
+  },
+  chart: {
     marginTop: Spacing.small,
+  },
+  labelsRow: {
+    flexDirection: 'row',
   },
   container: {
     marginTop: Spacing.base,
