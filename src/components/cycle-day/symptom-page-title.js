@@ -1,7 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
-import { LocalDate } from '@js-joda/core'
 
 import AppIcon from '../common/app-icon'
 import { AppText } from '../common/app-text'
@@ -13,6 +12,8 @@ import { Colors, Containers, Sizes, Spacing, Typography } from '../../styles'
 import { HIT_SLOP } from '../../config'
 import { useTranslation } from 'react-i18next'
 
+import { useToday } from '../../common/use-today'
+
 const SymptomPageTitle = ({
   date,
   onNextCycleDay,
@@ -20,8 +21,9 @@ const SymptomPageTitle = ({
   onToday,
 }) => {
   const { t } = useTranslation()
+  const todayString = useToday()
   const title = dateToTitle(date)
-  const isToday = date === LocalDate.now().toString()
+  const isToday = date === todayString
 
   const { getCycleDayNumber } = cycleModule()
   const cycleDayNumber = getCycleDayNumber(date)

@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
-import { LocalDate } from '@js-joda/core'
 
 import AppPage from '../common/app-page'
 import SymptomBox from './symptom-box'
@@ -12,6 +11,8 @@ import { getCycleDay } from '../../db'
 import { getData, nextDate, prevDate } from '../helpers/cycle-day'
 import { useTranslation } from 'react-i18next'
 
+import { useToday } from '../../common/use-today'
+
 import { isSymptomToggleOn } from '../helpers/symptom-toggles'
 import { Colors, Radius, Spacing, Typography } from '../../styles'
 import { SYMPTOMS } from '../../config'
@@ -19,7 +20,7 @@ import { SYMPTOMS } from '../../config'
 const CycleDayOverView = ({ date, setDate, isTemperatureEditView }) => {
   const { t } = useTranslation()
   const cycleDay = getCycleDay(date)
-  const today = LocalDate.now().toString()
+  const today = useToday()
   const isFuture = date > today
 
   const [editedSymptom, setEditedSymptom] = useState(
