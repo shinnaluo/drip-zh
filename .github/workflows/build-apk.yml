@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.61.zh"
+  APP_VERSION: "1.2611.62.zh"
 
 jobs:
   build:
@@ -44,11 +44,22 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "2e6446378204d77a4767da0388a3cba02ea9131d356147fab3961589bf8a33ea  src.zip" | sha256sum -c -
+          echo "c2aee4707f0d2035e1b98201300d551165f7450ddd64407ba6d1eef68eb795fb  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.61.zh' drip/package.json
-          grep -q '"versionCode": 93' drip/package.json
+          grep -q '1.2611.62.zh' drip/package.json
+          grep -q '"versionCode": 94' drip/package.json
+          # 顶栏 Logo / 抽屉「首页」原来走压栈导航，回首页后按返回又被送回原页面
+          grep -q 'navigateFromHeader' drip/src/components/app.js
+          grep -q 'navigate: navigateFromHeader' drip/src/components/app.js
+          grep -q 'export function isTabTarget' drip/src/lib/nav-target.ts
+          test -f drip/src/test/nav-target.spec.js
+          if grep -q 'const headerProps = { navigate }' drip/src/components/app.js; then
+            echo "顶栏又用回了压栈导航"; exit 1
+          fi
+          # 弹窗在 Android 是独立窗口，不跟着 adjustResize 缩，键盘会盖住输入框和保存
+          grep -q 'KeyboardAvoidingView' drip/src/components/modal/app-modal.tsx
+          grep -q 'keyboardArea' drip/src/components/modal/app-modal.tsx
           # 备份恢复走的是 importCsv + 设置回填，和「导入数据」是两条路：
           # 提醒必须在这条路上也重排，否则系统闹钟还按恢复前的数据响
           grep -q 'refreshReminders()' drip/src/components/settings/data-management/backup-list.js
@@ -328,7 +339,7 @@ jobs:
             exit 1
           fi
           grep -q "links.source.url" drip/src/components/settings/about.js
-          echo "源码就绪（v39：恢复备份重排提醒、关于页补词条、导入设置反馈统一）"
+          echo "源码就绪（v40：顶栏回首页清栈、弹窗让出键盘空间）"
 
       - name: 安装 Android SDK
         run: |
