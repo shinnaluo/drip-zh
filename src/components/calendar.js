@@ -4,6 +4,8 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import { CalendarList } from 'react-native-calendars'
 import { useTranslation } from 'react-i18next'
 
+import { useToday } from '../common/use-today'
+
 import {
   getBleedingDaysSortedByDate,
   getCycleDaysSortedByDate,
@@ -88,6 +90,8 @@ const CalendarView = ({ setDate, navigate }) => {
   const dbVersion = getDbVersion()
   // 怀孕期间不会有「下次月经」：首页已经把它藏了，日历不能再画一圈可能范围
   const isPregnant = !!pregnancyObservable.value?.enabled
+  // 跨过零点要重算一次，否则「今天」的圈会停在昨天
+  const todayString = useToday()
   // 记录项目里关掉的症状，日历上不该再出现标记（图例与格子用同一份判断）
   const showSex = isSymptomToggleOn('sex')
   const showLh = isSymptomToggleOn('lh')
@@ -108,10 +112,10 @@ const CalendarView = ({ setDate, navigate }) => {
       ? cycleModule().getPredictionWindows()
       : []
     // 实心只看中心日（不是数组正中间）；已经过去的日期不画
-    return buildPredictionByDate(predictionWindows, LocalDate.now().toString())
+    return buildPredictionByDate(predictionWindows, todayString)
     // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion, isPregnant])
+  }, [dbVersion, isPregnant, todayString])
 
   // 图例跟着实际画出来的圈走，而不是「预测开关开着就显示」
   const hasPredictionMark = Object.keys(predictionByDate).length > 0

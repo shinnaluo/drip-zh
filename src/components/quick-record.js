@@ -17,12 +17,16 @@ import { Colors, Radius, Sizes, Spacing } from '../styles'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { useTranslation } from 'react-i18next'
 
+import { useToday } from '../common/use-today'
+
 // 快速记录页：一键写进「今天 / 昨天」，不必逐项点开。
 // 昨天漏记是最常见的场景，以前只能进日历翻回昨天、再点开盒子。
 const QuickRecord = ({ navigate, setDate }) => {
   const { t } = useTranslation()
-  const todayDateString = LocalDate.now().toString()
-  const yesterdayDateString = LocalDate.now().minusDays(1).toString()
+  const todayDateString = useToday()
+  const yesterdayDateString = LocalDate.parse(todayDateString)
+    .minusDays(1)
+    .toString()
   const [targetDate, setTargetDate] = useState(todayDateString)
   // 「记录项目」里关掉的项，这一页就不该再给入口：
   // 从前关掉「房事」后这里仍能一键写进库，关掉「体温」后点进来

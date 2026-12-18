@@ -37,6 +37,8 @@ import { Colors, Containers, Fonts, Radius, Sizes, Spacing } from '../styles'
 import { ChronoUnit, LocalDate } from '@js-joda/core'
 import { useTranslation } from 'react-i18next'
 
+import { useToday } from '../common/use-today'
+
 // 易孕窗口在「离排卵日几天」这条轴上的位置：排卵前 5 天 → 排卵后 1 天
 const AVOID_WINDOW_START = 5
 const AVOID_WINDOW_END = -1
@@ -98,7 +100,7 @@ const Home = ({ navigate, setDate }) => {
   }
 
   const isFertilityTrackingEnabled = fertilityTrackingObservable.value
-  const todayDateString = LocalDate.now().toString()
+  const todayDateString = useToday()
   // 整个页面只建一次 cycleModule，避免每条计算各建一套闭包
   const cycle = cycleModule()
   const cycleDayNumber = cycle.getCycleDayNumber(todayDateString)
