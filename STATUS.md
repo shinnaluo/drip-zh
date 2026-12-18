@@ -1,32 +1,62 @@
 # CI 构建状态
 
-- 结果: success
-- 时间: 2026-12-18 08:28:40 UTC
-- 提交: 8542f1dd1eb66f179ba6eb37631e06349ced0b21
+- 结果: failure
+- 时间: 2026-12-18 10:54:28 UTC
+- 提交: e763b1f73517251661e3adb08e45c1f93e7181af
 
 ## 日志尾部
 ```
-> Task :react-native-vector-icons_entypo:assembleRelease
-> Task :react-native-vector-icons_fontello:bundleReleaseAar
-> Task :react-native-vector-icons_fontello:mapReleaseSourceSetPaths
-> Task :react-native-vector-icons_fontello:mergeReleaseResources
-> Task :react-native-vector-icons_fontello:verifyReleaseResources
-> Task :react-native-vector-icons_fontello:assembleRelease
-> Task :react-native-vector-icons_icomoon:bundleReleaseAar
-> Task :react-native-vector-icons_icomoon:mapReleaseSourceSetPaths
-> Task :react-native-vector-icons_icomoon:mergeReleaseResources
-> Task :react-native-vector-icons_icomoon:verifyReleaseResources
-> Task :react-native-vector-icons_icomoon:assembleRelease
-> Task :realm:bundleReleaseAar
-> Task :realm:mapReleaseSourceSetPaths
-> Task :realm:mergeReleaseResources
-> Task :realm:verifyReleaseResources
-> Task :realm:assembleRelease
+Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+Recommendation: remove package="cl.json" from the source AndroidManifest.xml: /home/runner/work/drip-zh/drip-zh/drip/node_modules/react-native-share/android/src/main/AndroidManifest.xml.
+
+> Task :react-native-svg:extractDeepLinksRelease
+> Task :react-native-svg:processReleaseManifest
+> Task :react-native-vector-icons_entypo:extractDeepLinksRelease
+> Task :react-native-vector-icons_entypo:processReleaseManifest
+> Task :react-native-vector-icons_fontello:extractDeepLinksRelease
+> Task :react-native-vector-icons_fontello:processReleaseManifest
+> Task :react-native-vector-icons_icomoon:extractDeepLinksRelease
+> Task :react-native-vector-icons_icomoon:processReleaseManifest
+> Task :realm:extractDeepLinksRelease
+> Task :realm:processReleaseManifest
+
+> Task :app:processReleaseMainManifest
+/home/runner/work/drip-zh/drip-zh/drip/android/app/src/release/AndroidManifest.xml:13:5-100 Warning:
+	uses-permission#android.permission.READ_EXTERNAL_STORAGE was tagged at AndroidManifest.xml:13 to remove other declarations but no other declaration present
+
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources FAILED
 WARNING: The following problems were found when resolving the SDK location:
 Where: sdk.dir property in local.properties file. Problem: Directory does not exist
 
 
 [Incubating] Problems report is available at: file:///home/runner/work/drip-zh/drip-zh/drip/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:processReleaseResources'.
+> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+   > Android resource linking failed
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:10: AAPT: error: '记录今天的体温' is incompatible with attribute shortcutLongLabel (attr) reference.
+         
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:10: AAPT: error: '记体温' is incompatible with attribute shortcutShortLabel (attr) reference.
+         
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:23: AAPT: error: '记录月经开始' is incompatible with attribute shortcutLongLabel (attr) reference.
+         
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:23: AAPT: error: '来月经了' is incompatible with attribute shortcutShortLabel (attr) reference.
+         
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:36: AAPT: error: '查看今日概览' is incompatible with attribute shortcutLongLabel (attr) reference.
+         
+     ERROR: /home/runner/work/drip-zh/drip-zh/drip/android/app/src/main/res/xml/shortcuts.xml:36: AAPT: error: '今日概览' is incompatible with attribute shortcutShortLabel (attr) reference.
+         
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -34,36 +64,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 14m 17s
-609 actionable tasks: 609 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
-total 14M
--rw-r--r-- 1 runner runner  14M Dec 18 08:28 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec 18 08:28 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec 18 08:28 output-metadata.json
-Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
-Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
-Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
-Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
-package: name='com.drip.zh' versionCode='97' versionName='1.2611.65.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
-application-label:'例假管家'
-launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
-native-code: 'arm64-v8a'
-14M	drip/android/app/build/outputs/apk/release/app-release.apk
-https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.65.zh
-title:	例假管家 1.2611.65.zh
-tag:	v1.2611.65.zh
-draft:	false
-prerelease:	false
-immutable:	false
-author:	github-actions[bot]
-created:	2026-12-18T08:12:26Z
-published:	2026-12-18T08:28:40Z
-url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.65.zh
-asset:	drip-zh-1.2611.65.zh.apk
---
-- 修复：体温输入框清空后保存，会把 0 ℃ 写进库（Number('') === 0），图表被拉到 0、3 over 6 判定被污染；现在空值等于删除，非数字一律不写
-- 修复：「关于」页正文让用户去看「常见问题页面」，而那个入口早已删掉；改为指向「设置 → 数据 → 导出 / 备份」
-- 修复：「查看本分支源码」打开的是仓库根目录，而默认分支 main 只有 CI 与文档，看不到代码；改为直达 zh-cn 分支
-- 测试：新增体温输入解析用例 5 条，35 套件 225 用例全绿
+BUILD FAILED in 11m 10s
+271 actionable tasks: 271 executed
 ```
