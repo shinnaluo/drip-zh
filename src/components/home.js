@@ -27,10 +27,13 @@ import {
   temperatureTrackingCategoryObservable,
   trackingModeObservable,
 } from '../local-storage'
-import { getTemperatureDaysSortedByDate } from '../db'
+import {
+  getCycleStartsSortedByDate,
+  getTemperatureDaysSortedByDate,
+} from '../db'
 
 import { Colors, Containers, Fonts, Radius, Sizes, Spacing } from '../styles'
-import { LocalDate } from '@js-joda/core'
+import { ChronoUnit, LocalDate } from '@js-joda/core'
 import { useTranslation } from 'react-i18next'
 
 // 易孕窗口在「离排卵日几天」这条轴上的位置：排卵前 5 天 → 排卵后 1 天
@@ -98,6 +101,18 @@ const Home = ({ navigate, setDate }) => {
   // 整个页面只建一次 cycleModule，避免每条计算各建一套闭包
   const cycle = cycleModule()
   const cycleDayNumber = cycle.getCycleDayNumber(todayDateString)
+  // getCycleDayNumber 超过 99 天（maxCycleLength）会返回 null，以前和「一条记录都没有」
+  // 共用同一个空态，于是「上次经期是 120 天前」的用户会看到「还没有记录 /
+  // 先记下这次月经开始的那天」，以为数据丢了
+  const lastCycleStartDate = (getCycleStartsSortedByDate()[0] || {}).date
+  const daysSinceLastCycleStart = lastCycleStartDate
+    ? LocalDate.parse(lastCycleStartDate).until(
+        LocalDate.parse(todayDateString),
+        ChronoUnit.DAYS
+      )
+    : null
+  const isLongGapWithoutCycleDay =
+    !cycleDayNumber && daysSinceLastCycleStart !== null
   const pregnancy = pregnancyObservable.value
   // 怀孕期间没有月经周期：周期数字、经期预测、受孕概率都不该再出现，
   // 以前这页在孕期会同时显示「周期第 42 天」和「下次月经 5 天后」。
@@ -358,6 +373,17 @@ const Home = ({ navigate, setDate }) => {
                 {t('labels.home.dayUnit')}
               </AppText>
             </View>
+          ) : isLongGapWithoutCycleDay ? (
+            <>
+              <AppText style={styles.heroEmptyTitle}>
+                {t('labels.home.longGapTitle', {
+                  days: daysSinceLastCycleStart,
+                })}
+              </AppText>
+              <AppText style={styles.heroEmptyText}>
+                {t('labels.home.longGapText')}
+              </AppText>
+            </>
           ) : (
             <>
               <AppText style={styles.heroEmptyTitle}>

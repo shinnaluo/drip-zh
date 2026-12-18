@@ -3,6 +3,7 @@ import { render } from '@testing-library/react-native'
 
 import Home from '../components/home'
 import i18n from '../i18n/i18n'
+import { LocalDate } from '@js-joda/core'
 import {
   fertilityTrackingObservable,
   periodPredictionObservable,
@@ -20,9 +21,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   getAllKeys: jest.fn(),
 }))
 
+// 用例里要切换「上次经期开始日」，所以让它读一个可变数组（jest 只允许 mock 前缀的变量）
+let mockCycleStarts = []
+
 jest.mock('../db', () => ({
   getBleedingDaysSortedByDate: () => [],
-  getCycleStartsSortedByDate: () => [],
+  getCycleStartsSortedByDate: () => mockCycleStarts,
   getCycleDaysSortedByDate: () => [],
   getTemperatureDaysSortedByDate: () => [],
   hasFertilitySymptoms: () => false,
@@ -63,6 +67,19 @@ describe('Home', () => {
     const { getByText } = render(<Home {...props} />)
 
     getByText(i18n.t('labels.home.pregnancyNeedsLmpTitle'))
+  })
+
+  // 上次经期超过 99 天时 getCycleDayNumber 返回 null，以前会落到「还没有记录」空态，
+  // 有数据的用户看到这句会以为数据丢了
+  it('shows the long gap state instead of an empty state', () => {
+    const past = LocalDate.now().minusDays(120).toString()
+    mockCycleStarts = [{ date: past }]
+    const { getByText, queryByText } = render(<Home {...props} />)
+
+    getByText(i18n.t('labels.home.longGapTitle', { days: 120 }))
+    expect(queryByText(i18n.t('labels.home.emptyTitle'))).toBeNull()
+
+    mockCycleStarts = []
   })
 
   it('renders with database keys mapping', () => {
