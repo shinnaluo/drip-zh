@@ -3,8 +3,10 @@ import { buildImportPreview } from '../lib/import-export/import-preview'
 
 describe('桌面快捷方式', () => {
   test('三条快捷方式各自落到对应页面', () => {
+    // 体温也带 useToday：上次停在别的日期时，从「记体温」进来不能写到那一天去
     expect(resolveShortcut('dripzh://shortcut/temperature')).toEqual({
       page: 'TemperatureEditView',
+      useToday: true,
     })
     expect(resolveShortcut('dripzh://shortcut/period')).toEqual({
       page: 'CycleDay',
@@ -23,7 +25,7 @@ describe('桌面快捷方式', () => {
   test('带查询串也能认出来', () => {
     expect(
       resolveShortcut('dripzh://shortcut/temperature?from=shortcut')
-    ).toEqual({ page: 'TemperatureEditView' })
+    ).toEqual({ page: 'TemperatureEditView', useToday: true })
   })
 })
 

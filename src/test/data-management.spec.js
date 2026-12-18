@@ -71,6 +71,50 @@ describe('组件文件必须导出', () => {
     return acc
   }
 
+  test('默认导入的模块里确实有 export default', () => {
+    const root = path.join(__dirname, '..')
+    const files = walk(root)
+    function resolve(from, spec) {
+      const base = path.resolve(path.dirname(from), spec)
+      const candidates = [
+        base,
+        `${base}.js`,
+        `${base}.ts`,
+        `${base}.tsx`,
+        path.join(base, 'index.js'),
+        path.join(base, 'index.ts'),
+        path.join(base, 'index.tsx'),
+      ]
+      return candidates.find(
+        (file) => fs.existsSync(file) && fs.statSync(file).isFile()
+      )
+    }
+
+    const mismatches = []
+    files.forEach((file) => {
+      const source = fs.readFileSync(file, 'utf8')
+      const pattern =
+        /import\s+([A-Za-z_$][\w$]*)\s*(?:,[^\n]*)?\s*from\s*'([^']+)'/g
+      let match = pattern.exec(source)
+      while (match) {
+        const target = match[2].startsWith('.') ? resolve(file, match[2]) : null
+        if (target && !target.endsWith('.json')) {
+          const targetSource = fs.readFileSync(target, 'utf8')
+          if (!/export\s+default/.test(targetSource)) {
+            mismatches.push(
+              `${path.relative(root, file)} 默认导入 ${
+                match[2]
+              }，但它没有 export default`
+            )
+          }
+        }
+        match = pattern.exec(source)
+      }
+    })
+
+    expect(mismatches).toEqual([])
+  })
+
   test('src/components 下没有「写了组件却没导出」的文件', () => {
     const root = path.join(__dirname, '..', 'components')
     const missing = walk(root).filter(

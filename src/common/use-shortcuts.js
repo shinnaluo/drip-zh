@@ -11,7 +11,8 @@ export const SHORTCUT_PREFIX = 'dripzh://shortcut/'
 export const resolveShortcut = (url) => {
   if (typeof url !== 'string' || !url.startsWith(SHORTCUT_PREFIX)) return null
   const key = url.slice(SHORTCUT_PREFIX.length).split(/[?#]/)[0]
-  if (key === 'temperature') return { page: 'TemperatureEditView' }
+  if (key === 'temperature')
+    return { page: 'TemperatureEditView', useToday: true }
   if (key === 'period') return { page: 'CycleDay', useToday: true }
   if (key === 'home') return { page: 'Home' }
   return null
@@ -22,8 +23,8 @@ export const useShortcuts = ({ navigate, setDate }) => {
     const handle = (url) => {
       const target = resolveShortcut(url)
       if (!target) return
-      // 体温与经期都是「今天」的记录，日期先对齐到今天，
-      // 免得从快捷方式进来却停在昨天那一页
+      // 体温与经期都是「今天」的记录，日期先对齐到今天：
+      // 否则上次停在别的日期时，从「记体温」进来会写到那一天去
       if (target.useToday) setDate(LocalDate.now().toString())
       navigate(target.page)
     }
