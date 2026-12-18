@@ -198,7 +198,6 @@
   "labels.home.modeConceive": "当前模式：备孕（显示最可能受孕的日子）",
   "labels.home.modeTrack": "当前模式：只记录（不显示受孕概率）",
   "labels.home.nfpRiseConfirmed": "按 3 over 6 规则：本周期升温已在第 {{day}} 天确认（参考线 {{coverline}} ℃）",
-  "labels.home.probabilityWithin": "未来 {{days}} 天内来潮概率约 {{percent}}%。",
   "labels.home.peakDays": "本周期最可能受孕：{{days}}",
   "labels.home.phaseHelp": "阶段说明：症状体温法把每个周期分为 3 段 —— 1 段：月经结束到临近排卵；2 段：易孕期（可能受孕）；3 段：排卵后到下次月经（非易孕期）。",
   "labels.home.pregnancyDue": "预产期 {{date}}（按末次月经 {{lmp}} + 280 天）",

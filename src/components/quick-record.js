@@ -9,6 +9,7 @@ import Button from './common/button'
 import { clearSymptom, saveSymptom } from '../db'
 import { LocalDate } from '@js-joda/core'
 import { Colors, Radius, Sizes, Spacing } from '../styles'
+import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { useTranslation } from 'react-i18next'
 
 // 快速记录页：一键写进「今天 / 昨天」，不必逐项点开。
@@ -18,6 +19,11 @@ const QuickRecord = ({ navigate, setDate }) => {
   const todayDateString = LocalDate.now().toString()
   const yesterdayDateString = LocalDate.now().minusDays(1).toString()
   const [targetDate, setTargetDate] = useState(todayDateString)
+  // 「记录项目」里关掉的项，这一页就不该再给入口：
+  // 从前关掉「房事」后这里仍能一键写进库，关掉「体温」后点进来
+  // 落到一个没有体温输入框的页面，两条路都是死路
+  const isSexEnabled = isSymptomToggleOn('sex')
+  const isTemperatureEnabled = isSymptomToggleOn('temperature')
 
   const dateOptions = [
     { value: todayDateString, label: t('labels.quickRecord.dateToday') },
@@ -100,14 +106,22 @@ const QuickRecord = ({ navigate, setDate }) => {
         <Button onPress={savePeriodStart} size="large">
           {t('labels.quickRecord.period')}
         </Button>
-        <View style={styles.spacer} />
-        <Button onPress={saveSex} size="large" variant="secondary">
-          {t('labels.quickRecord.sex')}
-        </Button>
-        <View style={styles.spacer} />
-        <Button onPress={openTemperature} size="large" variant="secondary">
-          {t('labels.quickRecord.temp')}
-        </Button>
+        {isSexEnabled && (
+          <>
+            <View style={styles.spacer} />
+            <Button onPress={saveSex} size="large" variant="secondary">
+              {t('labels.quickRecord.sex')}
+            </Button>
+          </>
+        )}
+        {isTemperatureEnabled && (
+          <>
+            <View style={styles.spacer} />
+            <Button onPress={openTemperature} size="large" variant="secondary">
+              {t('labels.quickRecord.temp')}
+            </Button>
+          </>
+        )}
         <TouchableOpacity
           style={styles.link}
           onPress={() => {
@@ -148,8 +162,9 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   dateChipTextActive: {
-    // 用背景色而不是写死白色：深色主题下 accent 偏亮，白字会糊成一片
-    color: Colors.background,
+    // 之前借 Colors.background 当反白色，深色下它又变成深底色的同一个值，
+    // 语义反了；统一用 accent 上的前景色令牌
+    color: Colors.onAccent,
     fontWeight: '700',
   },
   dates: {

@@ -48,8 +48,10 @@ const Stats = ({ navigate }) => {
     // 第一项是「正在进行的这个周期」，它的经期天数还没走完，
     // 拿去当「上次经期」会显示成 2 天这种明显不对的数，所以只用已结束的周期。
     const cycleStarts = hasData ? cycle.getStats() : []
-    const completedCycles =
-      cycleStarts.length > 1 ? cycleStarts.slice(1) : cycleStarts
+    // 只保留「已结束的周期」：cycleStarts[0] 是正在进行中的这一轮，
+    // 从前在只记过 1 个周期时把整个数组留着，于是「上次经期」显示的是
+    // 正在进行中的、还没走完的天数（第 2 天就写 2 天）
+    const completedCycles = cycleStarts.slice(1)
     const bleedingLengths = completedCycles
       .map((item) => item.bleedingLength)
       .filter((length) => typeof length === 'number' && length > 0)

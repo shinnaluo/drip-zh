@@ -231,20 +231,6 @@ const Home = ({ navigate, setDate }) => {
   const summaryRows = []
   if (isPeriodPredictionEnabled && !isPregnancyMode) {
     summaryRows.push({ key: 'prediction', text: prediction })
-    // 光看「几号到几号」判断不了该不该紧张，把未来 7 天来潮概率一起给出来。
-    // 但避孕参考模式承诺「只给保守提示，不给概率」，
-    // 这里给一个百分比等于把「安全期」的判断还给用户，必须跳过
-    const probabilityWithin7 =
-      mode === 'avoid' ? null : cycle.getProbabilityOfStartWithin(7)
-    if (probabilityWithin7 !== null && probabilityWithin7 > 0) {
-      summaryRows.push({
-        key: 'probability',
-        text: t('labels.home.probabilityWithin', {
-          days: 7,
-          percent: Math.round(probabilityWithin7 * 100),
-        }),
-      })
-    }
   }
   if (mode === 'conceive' && peakDays) {
     summaryRows.push({
@@ -277,8 +263,15 @@ const Home = ({ navigate, setDate }) => {
       text: t('labels.home.disturbanceExcluded', { count: disturbanceCount }),
     })
   }
+  // 未来 7 天（以及 3 天）来潮概率：这里只留一行。
+  // 以前「预测」块里还有一行同义的「未来 N 天来潮概率」，
+  // 两行数字一样却各自算一遍，看着像两个不同的结论
   const startProbabilityRow = (() => {
     if (!isPeriodPredictionEnabled || !cycleDayNumber) return null
+    // 避孕参考模式承诺「只给保守提示，不给概率」：
+    // 从前只拦了预测块那一行，这一行照旧显示百分比，
+    // 等于把「几天内不会来」的安全期判断又还给了用户
+    if (mode === 'avoid' || isPregnancyMode) return null
     const within3 = cycle.getProbabilityOfStartWithin(3)
     const within7 = cycle.getProbabilityOfStartWithin(7)
     if (within3 === null || within7 === null) return null
