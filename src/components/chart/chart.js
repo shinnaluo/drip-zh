@@ -25,6 +25,8 @@ import {
 import { makeColumnInfo, normalizeToScale } from '../helpers/chart'
 import { hasDrawableChartRows } from '../helpers/chart-rows'
 import { isSymptomToggleOn } from '../helpers/symptom-toggles'
+
+import { useToday } from '../../common/use-today'
 import { getCycleStatusForDay } from '../../lib/sympto-adapter'
 import cycleModule from '../../lib/cycle'
 import { getFertilityEstimate } from '../../lib/conception-probability'
@@ -38,7 +40,6 @@ import {
   getBottomMenuHeight,
 } from '../../config'
 import { Colors, Spacing } from '../../styles'
-import { LocalDate } from '@js-joda/core'
 
 const CycleChart = ({ navigate, setDate }) => {
   const [shouldShowHint, setShouldShowHint] = useState(false)
@@ -67,6 +68,8 @@ const CycleChart = ({ navigate, setDate }) => {
 
   // 依赖库版本：以前写死 []，页面停留期间数据变了图表也不刷新
   const dbVersion = getDbVersion()
+  // 覆盖线按「今天」所在周期的状态算，跨日要重算
+  const todayString = useToday()
   // 孕期不画易孕窗口与覆盖线：首页已经把受孕/月经信息收起来了，
   // 图表还涂着一片淡红在暗示「这几天可能受孕」
   const isPregnant = !!pregnancyObservable.value?.enabled
@@ -130,13 +133,13 @@ const CycleChart = ({ navigate, setDate }) => {
   // 覆盖线：3 over 6 规则算出的阈值温度，画成整幅的橙色虚线
   const coverline = useMemo(() => {
     if (isPregnant || !fertilityTrackingObservable.value) return null
-    const status = getCycleStatusForDay(LocalDate.now().toString())
+    const status = getCycleStatusForDay(todayString)
     const temperatureShift = status && status.temperatureShift
     return temperatureShift && typeof temperatureShift.coverline === 'number'
       ? temperatureShift.coverline
       : null
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion, isPregnant])
+  }, [dbVersion, isPregnant, todayString])
   const coverlineY =
     coverline !== null && shouldShowTemperatureColumn
       ? normalizeToScale(coverline, columnHeight)
