@@ -165,16 +165,18 @@ const CycleChart = ({ navigate, setDate }) => {
     [dbVersion]
   )
 
-  // 一次算完所有列的周期天数，避免每列各查一次库
+  // 一次算完所有列的周期天数，避免每列各查一次库。
+  // 这里曾经抄了 fertileCycleDays 当守卫：可它只在「周期够 3 个、能算易孕窗」时
+  // 才有值，于是刚开始记录（1–2 个周期）或孕期时，横轴上的「第 N 天」整排消失，
+  // 而首页明明还显示着本周期第几天。周期天数跟易孕窗没关系，各算各的。
   const cycleDayNumbers = useMemo(() => {
     const map = {}
-    if (!fertileCycleDays) return map
     const { getCycleDayNumber } = cycleModule()
     columns.forEach((dateString) => {
       map[dateString] = getCycleDayNumber(dateString)
     })
     return map
-  }, [columns, fertileCycleDays])
+  }, [columns])
 
   const renderColumn = useCallback(
     ({ item }) => {
