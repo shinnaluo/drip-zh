@@ -42,8 +42,6 @@ export default {
   greyVeryLight: c('app_grey_very_light'),
   fertileWindow: c('app_fertile_window'),
   orange: c('app_orange'),
-  purple: c('app_ink'),
-  purpleLight: c('app_purple_light'),
   // 图表走 SVG，必须用静态色值（SVG 不认平台动态颜色）
   turquoiseDark: '#3FA394',
   turquoise: '#8FC7BE',

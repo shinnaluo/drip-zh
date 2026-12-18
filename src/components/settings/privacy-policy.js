@@ -37,7 +37,7 @@ const PrivacyPolicy = () => {
 
 const styles = StyleSheet.create({
   title: {
-    color: Colors.purple,
+    color: Colors.ink,
     fontSize: Sizes.subtitle,
   },
 })

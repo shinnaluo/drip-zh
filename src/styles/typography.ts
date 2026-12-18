@@ -67,17 +67,19 @@ export default {
     ...accentTextSmall,
     color: Colors.orange,
   },
+  // 名字里的 Purple 是历史包袱：这几个「大数字」一直是墨色，
+  // 统计页的概览数字和房事天数是同一套排版
   accentPurpleBig: {
     ...accentTextBig,
-    color: Colors.purple,
+    color: Colors.ink,
   },
   accentPurpleGiant: {
     ...accentTextGiant,
-    color: Colors.purple,
+    color: Colors.ink,
   },
   accentPurpleHuge: {
     ...accentTextHuge,
-    color: Colors.purple,
+    color: Colors.ink,
   },
   mainText: {
     ...fonts.main,

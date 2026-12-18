@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...Typography.subtitle,
-    color: Colors.purple,
+    color: Colors.ink,
     marginBottom: Spacing.tiny,
   },
   body: {

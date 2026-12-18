@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   headerDivider: {
-    borderBottomColor: Colors.purple,
+    borderBottomColor: Colors.ink,
     borderBottomWidth: 2,
   },
   row: {

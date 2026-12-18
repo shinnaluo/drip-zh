@@ -14,7 +14,7 @@ export const InfertileDaysInfo = () => {
     <Segment last>
       <View style={styles.line}>
         <AppIcon
-          color={Colors.purple}
+          color={Colors.ink}
           name="info-with-circle"
           style={styles.icon}
         />
