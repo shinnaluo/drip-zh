@@ -4,8 +4,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LocalDate } from '@js-joda/core'
 
 import { Colors, Fonts, Radius, Sizes, Spacing } from '../styles'
+import { pickReadableTextColor } from './helpers/contrast'
 
 const { shades } = Colors.iconColors.bleeding
+// 色阶是固定值，格子里的数字也用固定前景色（不跟深浅色主题走）
+const BLEEDING_TEXT_DARK = '#211C2B'
+const BLEEDING_TEXT_LIGHT = '#FFFFFF'
 
 /**
  * Custom calendar day cell.
@@ -25,6 +29,15 @@ const CalendarDay = ({
 }) => {
   const isToday = dateString === LocalDate.now().toString()
   const hasBleeding = typeof bleeding === 'number'
+  const bleedingShade = hasBleeding ? shades[bleeding] : null
+  // 浅色阶上用深字、深色阶上用白字：以前一律白字，最浅两档几乎看不清
+  const bleedingTextColor = bleedingShade
+    ? pickReadableTextColor(
+        bleedingShade,
+        BLEEDING_TEXT_LIGHT,
+        BLEEDING_TEXT_DARK
+      )
+    : null
 
   return (
     <TouchableOpacity
@@ -37,7 +50,7 @@ const CalendarDay = ({
       <View
         style={[
           styles.circle,
-          hasBleeding ? { backgroundColor: shades[bleeding] } : null,
+          bleedingShade ? { backgroundColor: bleedingShade } : null,
           prediction
             ? [
                 styles.prediction,
@@ -51,7 +64,9 @@ const CalendarDay = ({
           maxFontSizeMultiplier={1.2}
           style={[
             styles.text,
-            hasBleeding ? styles.textOnBleeding : null,
+            hasBleeding
+              ? [styles.bleedingText, { color: bleedingTextColor }]
+              : null,
             isToday && !hasBleeding ? styles.today : null,
           ]}
         >
@@ -95,14 +110,13 @@ const styles = StyleSheet.create({
     borderColor: Colors.accent,
     borderWidth: 1.5,
   },
+  bleedingText: {
+    fontWeight: '600',
+  },
   text: {
     color: Colors.inkSoft,
     fontFamily: Fonts.main.fontFamily,
     fontSize: Sizes.small + 1,
-  },
-  textOnBleeding: {
-    color: Colors.white,
-    fontWeight: '600',
   },
   today: {
     color: Colors.accentDark,
