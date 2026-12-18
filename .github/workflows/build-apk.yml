@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.55.zh"
+  APP_VERSION: "1.2611.56.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "3f09ab3c129ab1531515c6459868ea6a1f7639687a71e371a3035d2d3a67a703  src.zip" | sha256sum -c -
+          echo "210537606422ab4e99cb6a1f776b467e6fd32b86b7844547f6eaa95f99e15115  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.55.zh' drip/package.json
-          grep -q '"versionCode": 87' drip/package.json
+          grep -q '1.2611.56.zh' drip/package.json
+          grep -q '"versionCode": 88' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -231,7 +231,23 @@ jobs:
             exit 1
           fi
           grep -q "可能范围" drip/src/i18n/zh.json
-          echo "源码就绪（v31：预测区间放宽到 ±18）"
+          grep -q "!pregnancyObservable.value?.enabled" drip/src/notifications/period.ts
+          grep -q "pregnancyObservable(onPeriodInputChange" drip/src/notifications/setup-reminders.ts
+          grep -q "pregnancyPaused" drip/src/components/settings/reminders/reminders.js
+          grep -q "chart.day.accessibility" drip/src/components/chart/day-column.js
+          grep -q "SelectTabGroup" drip/src/components/settings/appearance/appearance.tsx
+          grep -q "moreRow" drip/src/components/note-search.js
+          grep -q "accessibilityState={{ disabled: !!disabled, selected: isActive }}" drip/src/components/cycle-day/select-tab-group.js
+          grep -q "marginBottom: 0" drip/src/components/common/segment.tsx
+          if grep -q "results.slice(0, MAX_RESULTS).map" drip/src/components/note-search.js; then
+            echo "备注搜索又退回固定截断，剩下的看不到"
+            exit 1
+          fi
+          if grep -q "TouchableOpacity" drip/src/components/settings/appearance/appearance.tsx; then
+            echo "外观页又手抄了一套按钮样式，没有复用分段组件"
+            exit 1
+          fi
+          echo "源码就绪（v34：孕期停发经期提醒、外观页复用分段组件、备注搜索可翻页）"
 
       - name: 安装 Android SDK
         run: |
@@ -341,28 +357,14 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复（重要）：开启生育力追踪但还没有体温/黏液数据时，首页会因解构 undefined 直接崩溃
-          - 修复：周期计算用 UTC 日期当「今天」，与界面用的本地日期不一致，早上 8 点前看预测会差一天
-          - 修复：首页「易孕/峰值」与图表淡红底各算一套，标出的日子对不上，现统一为一套算法
-          - 修复：恢复备份会直接覆盖当前数据，现在覆盖前先自动存一份
-          - 修复：备份文件名用 UTC 时间，列表里显示的时间比实际早 8 小时
-          - 修复：快速记录「房事」会顺手写入「无避孕措施」，不再替用户做这个选择
-          - 修复：导出/导入的加载转圈是假的（没 await），异常时还会一直转
-          - 修复：日历上画了排卵试纸强阳的标记，图例里却没有
-          - 修复：「关于」页版本号仍显示 1.2611.27.a，现与安装包一致
-          - 新增：怀孕模式可以手动选末次月经日期（之前只能自动推，孕周会一直错）
-          - 新增：日历加「回到今天」按钮
-          - 新增：备份列表可以单条删除
-          - 新增：开了生育力追踪却没有症状数据时，首页会提示先去记体温
-          - 优化：首页去掉单独占一张卡的模式说明，模式移到日期行
-          - 优化：设置页十个记录开关默认折叠，并显示已开启几项
-          - 优化：统计页「上次经期」不再把正在进行的那次算进去
-          - 优化：图表高度按「窗口 - 头部 - 底栏」计算，不再用 height*0.7 硬算
-          - 优化：cycleModule 与体温/症状查询加缓存，减少重复全表扫描
-          - 优化：修复 getCycleLengthStats 原地排序污染入参（会让「最近一次」取错）
-          - 清理：删除 2 个无人引用的设置组件、去掉未使用的 react-native-permissions 依赖
-          - 清理：通知底色、图表线、阴影色统一走常量，不再散落硬编码色值
-          - 测试：修好全部 8 个历史失败用例，单测 31 个套件 / 194 个用例全绿，CI 改为跑全量
+          - 修复：怀孕模式下不再收到「下次月经预计…」提醒，切到怀孕时已排的提醒也会立刻撤掉（之前首页收起了月经信息，通知还在一路报）
+          - 修复：设置页的十个记录开关、使用模式按钮补上无障碍角色与「已选中」状态，读屏不再只念一个词
+          - 修复：图表每根柱子补无障碍标签，读屏能念出「几月几日、周期第几天」，不再是一排无名按钮
+          - 修复：分段卡片传了 last 却没有效果，每页末尾都多留一段空白
+          - 优化：外观设置改用和「使用模式」同一个分段组件，边框、内边距、选中态统一
+          - 新增：备注搜索结果超过 50 条时可以「显示更多」，不用再靠缩小关键词硬找
+          - 新增：提醒页在孕期会说明经期提醒为什么暂停
+          - 测试：新增 2 条孕期-提醒联动用例，单测 34 个套件 / 218 个用例全绿
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
