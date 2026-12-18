@@ -6,8 +6,8 @@
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
         android:shortcutId="temperature"
-        android:shortcutLongLabel="记录今天的体温"
-        android:shortcutShortLabel="记体温">
+        android:shortcutLongLabel="@string/shortcut_temperature_long"
+        android:shortcutShortLabel="@string/shortcut_temperature_short">
         <intent
             android:action="android.intent.action.VIEW"
             android:data="dripzh://shortcut/temperature"
@@ -19,8 +19,8 @@
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
         android:shortcutId="period"
-        android:shortcutLongLabel="记录月经开始"
-        android:shortcutShortLabel="来月经了">
+        android:shortcutLongLabel="@string/shortcut_period_long"
+        android:shortcutShortLabel="@string/shortcut_period_short">
         <intent
             android:action="android.intent.action.VIEW"
             android:data="dripzh://shortcut/period"
@@ -32,8 +32,8 @@
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
         android:shortcutId="home"
-        android:shortcutLongLabel="查看今日概览"
-        android:shortcutShortLabel="今日概览">
+        android:shortcutLongLabel="@string/shortcut_home_long"
+        android:shortcutShortLabel="@string/shortcut_home_short">
         <intent
             android:action="android.intent.action.VIEW"
             android:data="dripzh://shortcut/home"

@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">例假管家</string>
+
+    <!-- 桌面长按图标的快捷方式：labels 必须是资源引用，AAPT 不接受字面量 -->
+    <string name="shortcut_temperature_short">记体温</string>
+    <string name="shortcut_temperature_long">记录今天的体温</string>
+    <string name="shortcut_period_short">来月经了</string>
+    <string name="shortcut_period_long">记录月经开始</string>
+    <string name="shortcut_home_short">今日概览</string>
+    <string name="shortcut_home_long">查看今日概览</string>
 </resources>
