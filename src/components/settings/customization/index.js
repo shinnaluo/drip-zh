@@ -333,7 +333,10 @@ const Settings = () => {
         )
       )
     } else if (
-      !isMucusTrackingCategoryEnabled &&
+      // 只开了一个也要提示：以前这里要求「两个都没开」才算，
+      // 于是开着宫颈黏液、关着宫颈时，点「宫颈」按钮既不改也不提示，
+      // 界面看着像点坏了
+      !isMucusTrackingCategoryEnabled ||
       !isCervixTrackingCategoryEnabled
     ) {
       Alert.alert(
