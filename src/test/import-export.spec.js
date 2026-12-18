@@ -88,6 +88,19 @@ describe('exportToCsv', () => {
     expect(csv).toContain('Headache, took Ibuprofen')
   })
 
+  it('quotes a note that contains double quotes, so a round trip is无损', async () => {
+    const note = '他说"好"然后就走了, 第二天又来了\r\n第二行'
+    const csv = transformToCsv([
+      buildRow({ date: '2026-12-03', note: { value: note } }),
+    ])
+    const db = require('../db')
+    await importCsv(csv, true)
+
+    const imported = db.tryToImportWithDelete.mock.calls[0][0]
+    // csv 解析会把 \r\n 归一成 \n，其余必须逐字一致（引号、逗号、换行都不能丢）
+    expect(imported[0].note.value).toBe(note.replace(/\r\n/g, '\n'))
+  })
+
   it('lowercases enum values but not the note', () => {
     const csv = transformToCsv([
       buildRow({

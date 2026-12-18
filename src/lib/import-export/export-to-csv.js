@@ -38,17 +38,13 @@ export default function transformToCsv(cycleDays) {
 function csvify(val, column) {
   if (isEnumColumn(column)) val = val.toLowerCase()
 
-  // we wrap fields with special characters in quotes,
-  // thus have to escape actual quotes
-  val = val.replace(/"/g, '""')
+  // 要不要加引号必须在转义之前判断：原来先.replace(/"/g, '""') 再检查特殊字符，
+  // 而检查列表里没有双引号，于是备注里带英文引号（他说"好"）会导出成
+  // 不加引号的 a""b，重新导入后引号内容直接错位。
+  // \r 同理没被覆盖，Windows 换行会把一行拆成两行。
+  const hasSpecialChars = /[",;\t\n\r.']/.test(val)
 
-  const hasSpecialChars =
-    val.includes('\n') ||
-    val.includes('\t') ||
-    val.includes(',') ||
-    val.includes(';') ||
-    val.includes('.') ||
-    val.includes("'")
+  if (!hasSpecialChars) return val
 
-  return hasSpecialChars ? `"${val}"` : val
+  return `"${val.replace(/"/g, '""')}"`
 }
