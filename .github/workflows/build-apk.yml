@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.5.zh"
+  APP_VERSION: "2.0.6.zh"
 
 jobs:
   build:
@@ -44,11 +44,21 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "6f4dc47682a363749a040c16f9d8664deace25f57f7cffba223e3b8c1552da78  src.zip" | sha256sum -c -
+          echo "5580a7dbc76a1a12fc1954042110aba841b9d632a8c73f6eabdbf0178f3ffe0e  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.5.zh"' drip/package.json
-          grep -q '"versionCode": 104' drip/package.json
+          grep -q '"version": "2.0.6.zh"' drip/package.json
+          grep -q '"versionCode": 105' drip/package.json
+          # 跨零点后 App 里选中的日期要跟着走，否则第二天点记录写进昨天
+          test -f drip/src/common/advance-today.js
+          grep -q "import { advanceSelectedDate }" drip/src/components/app.js
+          grep -q "advanceSelectedDate(current, previousToday, todayString)" drip/src/components/app.js
+          test -f drip/src/test/advance-today.spec.js
+          # 文案点名的分段名要和界面上一致
+          if grep -q '数据 → 备份' drip/src/i18n/zh.json; then
+            echo "关于页仍写着「数据 → 备份」，实际分段叫「自动备份」"; exit 1
+          fi
+          grep -q '数据 → 自动备份' drip/src/i18n/zh.json
           # 首屏大数字写死行高会在系统字体放大时切字，且要限 1.3 倍避免撑破卡片
           grep -q 'maxFontSizeMultiplier={1.3}' drip/src/components/home.js
           if grep -q 'lineHeight: Sizes.display + 8' drip/src/components/home.js; then
@@ -466,7 +476,7 @@ jobs:
             echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
           fi
 
-          echo "源码就绪（v50：桌面快捷方式、导入前预览、跨零点与文案一致性守卫）"
+          echo "源码就绪（v51：跨零点选中日期跟随、文案分段名守卫）"
 
       - name: 安装 Android SDK
         run: |
