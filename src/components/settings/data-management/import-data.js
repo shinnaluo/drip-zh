@@ -7,6 +7,7 @@ import importCsv, {
   parseCsvForImport,
 } from '../../../lib/import-export/import-from-csv'
 import { buildImportPreview } from '../../../lib/import-export/import-preview'
+import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { getCycleDaysSortedByDate } from '../../../db'
 import { applyBackupSettings, autoBackup } from './backup'
@@ -32,10 +33,14 @@ export default function ImportData({
   async function startImport(shouldDeleteExistingData, fileContent) {
     setIsLoading(true)
     try {
-      await autoBackup().catch(() => {
-        // 备份失败不阻断导入
-      })
-      await importData(shouldDeleteExistingData, fileContent)
+      // 备份失败不阻断导入，但必须把「这次没有备份可退回」带进结果提示
+      let backupFailed = false
+      try {
+        await autoBackup()
+      } catch {
+        backupFailed = true
+      }
+      await importData(shouldDeleteExistingData, fileContent, backupFailed)
     } finally {
       // 没有 finally 时，一旦导入抛异常转圈会一直转下去
       setIsLoading(false)
@@ -77,7 +82,11 @@ export default function ImportData({
     }
   }
 
-  async function importData(shouldDeleteExistingData, fileContent) {
+  async function importData(
+    shouldDeleteExistingData,
+    fileContent,
+    backupFailed = false
+  ) {
     if (!fileContent) return
 
     try {
@@ -92,15 +101,20 @@ export default function ImportData({
       // 导入后库里换了一整套数据，旧的经期提醒仍按导入前的周期排着，
       // 不重排就会出现「通知说 12 月 20 日来，首页按新数据说 1 月 3 日」
       refreshReminders()
-      showDialog(
-        t('success.title'),
+      const baseMessage =
         restoredSettings > 0
           ? themeNeedsRestart
             ? t('success.messageWithSettingsAndTheme', {
                 count: restoredSettings,
               })
             : t('success.messageWithSettings', { count: restoredSettings })
-          : t('success.message'),
+          : t('success.message')
+      showDialog(
+        t('success.title'),
+        appendBackupWarning(
+          baseMessage,
+          backupFailed ? t('success.backupFailedWarning') : ''
+        ),
         okButton()
       )
     } catch (err) {

@@ -17,6 +17,7 @@ import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
 import { useTranslation } from 'react-i18next'
 import { showDialog } from '../../common/dialog'
+import okButton from '../../common/ok-button'
 
 const exportedFilePath = `${fs.DocumentDirectoryPath}/${EXPORT_FILE_NAME}`
 
@@ -70,22 +71,33 @@ const DeleteData = ({
     try {
       // 清空是不可逆的，先自动留一份，避免误删后无路可退
       let safetyBackup = null
+      let backupFailed = false
       if (!isDbEmpty()) {
         try {
           safetyBackup = await autoBackup()
         } catch {
-          // 备份失败不阻断删除
+          backupFailed = true
         }
         clearDb()
       }
       // 只清数据库是不够的：历史备份里还完整存着记录。
       // 保留刚才那份安全备份，其余一律删掉（含配对的设置快照）。
-      await clearBackupsExcept(safetyBackup)
+      //
+      // 但安全备份没写成功时一份都不能删：确认框写的是「只保留一份刚自动
+      // 生成的、用于反悔的备份」，那一份并不存在，历史备份就是唯一的退路。
+      // 以前这里无条件删——磁盘满导致备份失败时，删完就真的什么都不剩了。
+      if (!backupFailed) await clearBackupsExcept(safetyBackup)
       await deleteExportedFile()
       // 提醒是按旧数据排进系统闹钟的：库清空后不做这一下，
       // 第二天早上还会收到「预计 X 月 X 日来月经」，而库里一条记录都没有
       refreshReminders()
-      showToast(t('success.message'))
+      if (backupFailed) {
+        showDialog(t('title'), t('success.messageWithoutBackup'), [
+          ...okButton(),
+        ])
+      } else {
+        showToast(t('success.message'))
+      }
     } catch {
       alertError(t('error.delete'))
     } finally {

@@ -13,6 +13,7 @@ import ConfirmWithPassword from '../common/confirm-with-password'
 
 import importCsv from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
 import {
   autoBackup,
   backupHasSettings,
@@ -106,10 +107,12 @@ const BackupList = ({ setIsLoading }) => {
       const themeBeforeRestore = await loadThemeMode()
       // 恢复是「清空 + 导入」，先把当前数据存一份，
       // 否则点错一份旧备份，现在的数据就再也回不来了
+      let backupFailed = false
       try {
         await autoBackup()
       } catch {
-        // 备份失败不阻断恢复，后面还有确认框兜着
+        // 备份失败不阻断恢复，但结果提示里要写清这次没有退路
+        backupFailed = true
       }
       const content = await readBackup(file.path)
       await importCsv(content, true)
@@ -139,11 +142,14 @@ const BackupList = ({ setIsLoading }) => {
 
       showDialog(
         t('title'),
-        restoredSettings
-          ? themeNeedsRestart
-            ? t('restoredWithSettingsAndTheme')
-            : t('restoredWithSettings')
-          : t('restored'),
+        appendBackupWarning(
+          restoredSettings
+            ? themeNeedsRestart
+              ? t('restoredWithSettingsAndTheme')
+              : t('restoredWithSettings')
+            : t('restored'),
+          backupFailed ? t('backupFailedWarning') : ''
+        ),
         themeNeedsRestart
           ? [
               {
