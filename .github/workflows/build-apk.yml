@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.9.zh"
+  APP_VERSION: "2.0.10.zh"
 
 jobs:
   build:
@@ -44,11 +44,19 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "b88d2fa7def954db672f47e64843eb0813e8e324c073dd44ca21af56d40b6cb4  src.zip" | sha256sum -c -
+          echo "1b35049b3169214b85abfb0dbd1c078c9382ca90e438c387a2024a90d3faf256  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.9.zh"' drip/package.json
-          grep -q '"versionCode": 108' drip/package.json
+          grep -q '"version": "2.0.10.zh"' drip/package.json
+          grep -q '"versionCode": 109' drip/package.json
+          # 卡片里的动作按钮必须通栏，并排两枚必须等分
+          grep -q 'buttonRowItem' drip/src/styles/containers.ts
+          grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
+          grep -q "Containers.buttonRowItem" drip/src/components/settings/common/confirm-with-password.js
+          grep -q "Containers.buttonRowItem" drip/src/components/cycle-day/symptom-edit-form.tsx
+          grep -q '<Button block onPress={startSettingPassword}>' drip/src/components/settings/password/create.js
+          grep -q '<Button block onPress={savePeriodStart} size="large">' drip/src/components/quick-record.js
+          test -f drip/src/test/action-button-width.spec.js
           # 不可逆的删除确认必须用 danger（destructive），别和「好的」同色
           grep -q "style: 'destructive'" drip/src/components/settings/data-management/delete-data.js
           grep -q "style: 'destructive'" drip/src/components/password-prompt.js
@@ -507,7 +515,7 @@ jobs:
             echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
           fi
 
-          echo "源码就绪（v54：不可逆确认补 danger、备份份数即时裁剪）"
+          echo "源码就绪（v55：卡片按钮通栏、并排按钮等分）"
 
       - name: 安装 Android SDK
         run: |
