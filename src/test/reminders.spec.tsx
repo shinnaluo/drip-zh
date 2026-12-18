@@ -25,6 +25,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 jest.mock('@ptomasroos/react-native-multi-slider', () => 'MultiSlider')
 
+// 设置页要算「下次提醒排到哪天」，预测来自 db（这里没有 realm 原生绑定）
+const mockGetPredictedMenses = jest.fn()
+jest.mock('@/lib/cycle', () => () => ({
+  getPredictedMenses: mockGetPredictedMenses,
+}))
+
 const DIALOG_TITLE = i18n.t(
   'sideMenu.settings.reminders.permissionDialog.title'
 )
@@ -57,6 +63,7 @@ describe('Reminders', () => {
     periodReminderObservable.set({ enabled: false })
     tempReminderObservable.set({ enabled: false })
     withAuthorization(AuthorizationStatus.DENIED)
+    mockGetPredictedMenses.mockReturnValue([])
   })
 
   afterEach(() => {
@@ -94,6 +101,33 @@ describe('Reminders', () => {
 
     // Assert
     expect(dialogCalls()).toHaveLength(0)
+  })
+
+  it('shows the date the reminder is actually scheduled for', async () => {
+    // Arrange
+    withAuthorization(AuthorizationStatus.AUTHORIZED)
+    periodReminderObservable.set({ enabled: true })
+    mockGetPredictedMenses.mockReturnValue([['2099-01-10']])
+
+    // Act
+    await renderReminders()
+
+    // Assert 开关开着就要能看到「排到了哪天」，不能只有一句「提前 N 天」
+    expect(screen.getByText(/下次提醒：/)).toBeTruthy()
+  })
+
+  it('says so when every window of this cycle has already passed', async () => {
+    // Arrange
+    withAuthorization(AuthorizationStatus.AUTHORIZED)
+    periodReminderObservable.set({ enabled: true })
+    // 预计经期在过去 → 排程会跳过，用户不能以为提醒还在
+    mockGetPredictedMenses.mockReturnValue([['2000-01-01']])
+
+    // Act
+    await renderReminders()
+
+    // Assert
+    expect(screen.getByText(/提醒时间已经过去/)).toBeTruthy()
   })
 
   it('shows the dialog and keeps the reminder off after the permission was declined', async () => {

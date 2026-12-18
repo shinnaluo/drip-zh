@@ -538,5 +538,9 @@
   "temperatureGuide.source": "判读规则参考德语 S2k 指南 AWMF 015-095（Sensiplan）；受孕概率参考 Wilcox 等，NEJM 1995。本页仅作方法说明，不构成医疗建议。",
   "temperatureGuide.title": "基础体温怎么测",
   "temperatureGuide.when.body": "· 每天清晨醒来，还没起床、没说话、没喝水时，第一件事就是测\n· 需要此前连续睡眠至少 3 小时（最好 3–5 小时）；起夜后继续睡满 3 小时也可以\n· 每天尽量固定时间，前后误差最好不超过 30 分钟\n· 从月经第 1 天开始测，一直测到确认升温后 3–4 天；想完整判读就整个周期都测",
-  "temperatureGuide.when.title": "一、什么时候测"
+  "temperatureGuide.when.title": "一、什么时候测",
+  "sideMenu.settings.reminders.periodReminder.nextReminder": "下次提醒：{{date}} {{time}}。",
+  "sideMenu.settings.reminders.periodReminder.reminderPassed": "这个周期的提醒时间已经过去，暂时不会再弹；下个周期开始前会自动重新排上。",
+  "sideMenu.settings.reminders.periodReminder.reminderNoPrediction": "记录还不够预测经期，暂时排不上提醒。",
+  "sideMenu.settings.reminders.permissionMissing": "系统通知权限没有开启，下面的提醒不会弹出来。点这里去系统设置里打开。"
 }

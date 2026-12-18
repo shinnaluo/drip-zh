@@ -15,9 +15,13 @@ import {
   saveAdvanceNoticeDays,
   advanceNoticeDaysObservable,
   periodReminderTimeObservable,
+  pregnancyObservable,
   savePeriodReminderTime,
   toReminderTime,
 } from '../../../local-storage'
+import cycleModule from '../../../lib/cycle'
+import { buildPeriodReminderPlan } from '../../../lib/notifications/period-reminder-plan'
+import { dateToFullDate } from '../../helpers/format-date'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
 import { Colors, Sizes, Spacing } from '../../../styles'
 import i18n from '../../../i18n/i18n'
@@ -78,6 +82,25 @@ const PeriodReminder = ({ requestPermission }) => {
     ? t('reminderText', { count: advanceNoticeDays })
     : t('reminderTextDisabled')
 
+  // 开关开着不等于真有提醒：排程会跳过时间已经过去的窗口，
+  // 孕期则一条都不排。把「实际排到哪天」或「为什么没排上」直接印在下面，
+  // 用户不用等到某个早上什么都没发生才发现。
+  const reminderPlan = (() => {
+    if (!isReminderEnabled) return null
+    if (pregnancyObservable.value?.enabled) return null
+
+    const predictions = cycleModule().getPredictedMenses()
+    return {
+      hasPrediction: predictions.length > 0,
+      plan: buildPeriodReminderPlan({
+        predictions,
+        advanceNoticeDays,
+        reminderTime,
+        maxReminders: 3,
+      }),
+    }
+  })()
+
   return (
     <>
       <AppSwitch
@@ -103,6 +126,18 @@ const PeriodReminder = ({ requestPermission }) => {
             <AppText style={styles.timeLabel}>{t('timeLabel')}</AppText>
             <AppText style={styles.timeValue}>{reminderTime}</AppText>
           </TouchableOpacity>
+          {reminderPlan && (
+            <AppText style={styles.planHint}>
+              {reminderPlan.plan.length
+                ? t('nextReminder', {
+                    date: dateToFullDate(reminderPlan.plan[0].dateString),
+                    time: reminderTime,
+                  })
+                : reminderPlan.hasPrediction
+                ? t('reminderPassed')
+                : t('reminderNoPrediction')}
+            </AppText>
+          )}
           <DateTimePicker
             isVisible={isTimePickerVisible}
             mode="time"
@@ -141,6 +176,12 @@ const styles = StyleSheet.create({
   timeValue: {
     color: Colors.accentDark,
     fontSize: Sizes.small + 1,
+  },
+  planHint: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small,
+    lineHeight: 20,
+    marginBottom: Spacing.small,
   },
 })
 

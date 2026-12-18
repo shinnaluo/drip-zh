@@ -1,6 +1,5 @@
 import { AndroidImportance } from 'react-native-notify-kit'
 import { LocalDate } from '@js-joda/core'
-import moment from 'moment'
 import i18n from '../i18n/i18n'
 import {
   advanceNoticeDaysObservable,
@@ -11,6 +10,7 @@ import {
   toReminderTime,
 } from '../local-storage'
 import cycleModule from '../lib/cycle'
+import { buildPeriodReminderPlan } from '../lib/notifications/period-reminder-plan'
 import {
   cancelReminder,
   ReminderContent,
@@ -55,27 +55,21 @@ export const updatePeriodReminder = async (): Promise<void> => {
   const reminderTime: string = toReminderTime(
     periodReminderTimeObservable.value
   )
-  const [reminderHour, reminderMinute] = reminderTime
-    .split(':')
-    .map((part) => Number(part))
 
-  // 一次把未来 3 个周期都排上：以前只排下一个窗口，
-  // 触发后如果一直没打开 App，就再也不会提醒了
-  for (let i = 0; i < predictions.length; i++) {
-    const prediction = predictions[i]
-    if (!prediction || !prediction.length) continue
+  // 排哪些窗口、排在几点，统一交给纯函数算；
+  // 设置页用的是同一个函数，界面上的「下次提醒」不会和这里排的对不上
+  const plan = buildPeriodReminderPlan({
+    predictions,
+    advanceNoticeDays,
+    reminderTime,
+    maxReminders: PERIOD_REMINDER_IDS.length,
+  })
 
-    const reminderDate = moment(prediction[0], 'YYYY-MM-DD')
-      .subtract(advanceNoticeDays, 'days')
-      .hours(reminderHour)
-      .minutes(reminderMinute)
-      .seconds(0)
-    if (!reminderDate.isAfter()) continue
-
+  for (const item of plan) {
     await scheduleReminder(
-      PERIOD_REMINDER_IDS[i],
-      getContent(prediction),
-      reminderDate.valueOf()
+      PERIOD_REMINDER_IDS[item.index],
+      getContent(predictions[item.index]),
+      item.timestamp
     )
   }
 }

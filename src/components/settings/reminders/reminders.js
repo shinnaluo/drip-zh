@@ -10,13 +10,17 @@ import PeriodReminder from './period-reminder'
 
 import {
   periodPredictionObservable,
+  periodReminderObservable,
   pregnancyObservable,
+  tempReminderObservable,
   temperatureTrackingCategoryObservable,
 } from '../../../local-storage'
 
 import { Pressable } from 'react-native'
+import { useNotificationPermission } from '../../../notifications/use-notification-permission'
+import { openNotificationSettings } from '../../../notifications/notifications'
 import { usePermissionDialog } from './use-permission-dialog'
-import { Colors, Sizes, Spacing } from '../../../styles'
+import { Colors, Radius, Sizes, Spacing } from '../../../styles'
 import okButton from '../../common/ok-button'
 import { showDialog } from '../../common/dialog'
 
@@ -29,6 +33,15 @@ const Reminders = () => {
   const isPregnant = !!pregnancyObservable.value?.enabled
   // 体温记录关掉后体温提醒也不排（temperature.ts 里同一条件）
   const isTemperatureTrackingOff = !temperatureTrackingCategoryObservable.value
+
+  // 权限被拒后提示框只会在进这个页面时弹一次，关掉就没了；
+  // 之后开关一直是开的、列表里也看不到任何异常，实际一条通知都不会来
+  const { isGranted } = useNotificationPermission()
+  const isAnyReminderOn = Boolean(
+    periodReminderObservable.value?.enabled ||
+      tempReminderObservable.value?.enabled
+  )
+  const isPermissionMissing = isGranted === false && isAnyReminderOn
 
   const periodReminderDisabledPrompt = () => {
     if (!periodPredictionObservable.value) {
@@ -52,6 +65,13 @@ const Reminders = () => {
 
   return (
     <AppPage>
+      {isPermissionMissing && (
+        <Pressable onPress={openNotificationSettings}>
+          <AppText style={styles.permissionHint}>
+            {t('permissionMissing')}
+          </AppText>
+        </Pressable>
+      )}
       <Pressable onPress={periodReminderDisabledPrompt}>
         <Segment title={t('periodReminder.title')}>
           {isPregnant && (
@@ -77,6 +97,16 @@ const Reminders = () => {
 export default Reminders
 
 const styles = StyleSheet.create({
+  permissionHint: {
+    backgroundColor: Colors.accentSoft,
+    borderRadius: Radius.md,
+    color: Colors.accentDark,
+    fontSize: Sizes.small,
+    lineHeight: 20,
+    marginBottom: Spacing.base,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.small,
+  },
   pausedHint: {
     color: Colors.inkFaint,
     fontSize: Sizes.small,
