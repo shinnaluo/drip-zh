@@ -24,15 +24,23 @@ const Temperature = ({ data, date, save }) => {
   const [temperature, setTemperature] = useState(
     formatTemperature(data.value) || getPreviousTemperature(date)
   )
-
-  // 注意：预填值只用于显示，不再在挂载时写库。
-  // 之前只要打开体温录入就会把「上次的体温」复制到当天，
-  // 会凭空生成数据并污染 3 over 6 判定。只有用户真正编辑过才保存。
+  // 用户是否真的动过这个输入框。注意：预填值只用于显示，不再写库。
+  // 挂载时不写库是第 15 轮修的；但「点一下输入框再点别处」同样会走
+  // onEndEditing，把预填的「上次体温」原样写进当天，等于凭空造出一条读数，
+  // 会把 3 over 6 的覆盖线拉偏。所以失焦保存必须先看有没有编辑过。
+  const [hasEdited, setHasEdited] = useState(false)
 
   function onChangeTemperature(value) {
     const formattedValue = value.replace(',', '.').trim()
     if (!Number(formattedValue) && value !== '') return false
     setTemperature(formattedValue)
+    // 清空也算编辑：空值等于删除当天体温
+    setHasEdited(true)
+  }
+
+  function onEndEditingTemperature() {
+    if (!hasEdited) return
+    save(temperature, 'value')
   }
 
   function onShowTimePicker() {
@@ -62,7 +70,7 @@ const Temperature = ({ data, date, save }) => {
           <AppTextInput
             value={temperature}
             onChangeText={onChangeTemperature}
-            onEndEditing={() => save(temperature, 'value')}
+            onEndEditing={onEndEditingTemperature}
             keyboardType="numeric"
             maxLength={5}
             style={inputStyle}
