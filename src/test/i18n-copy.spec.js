@@ -5,9 +5,14 @@ import zh from '../i18n/zh.json'
 const values = Object.values(zh).filter((value) => typeof value === 'string')
 
 describe('中文文案', () => {
-  test('导航路径统一叫「设置 - 自定义」', () => {
+  test('菜单名统一叫「自定义」，不再出现「个性化」', () => {
     const wrong = values.filter((text) => text.includes('个性化'))
     expect(wrong).toEqual([])
+  })
+
+  test('导航路径一律用箭头分隔', () => {
+    const hyphenPaths = values.filter((text) => /设置\s*-\s*/.test(text))
+    expect(hyphenPaths).toEqual([])
   })
 
   test('基础体温的睡眠时长口径只有一套（3 小时）', () => {
