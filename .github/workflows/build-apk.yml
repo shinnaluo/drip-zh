@@ -44,7 +44,7 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "f92e1c57fe1664bba27decb62db0a73b9cb2ba37b023f99b002e7bab11fc160c  src.zip" | sha256sum -c -
+          echo "a8d406320561263ad6b9e9d07a653932272ee8a327f81f783d717bec8de1975a  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
           grep -q '1.2611.66.zh' drip/package.json
@@ -379,6 +379,14 @@ jobs:
           grep -q 'android:scheme="dripzh"' drip/android/app/src/main/AndroidManifest.xml
           grep -q "dripzh://shortcut/temperature" drip/android/app/src/main/res/xml/shortcuts.xml
           grep -q "dripzh://shortcut/period" drip/android/app/src/main/res/xml/shortcuts.xml
+          # AAPT 只接受资源引用：标签写中文字面量会在这里先被拦下（曾导致 release 资源编译失败）
+          grep -q "@string/shortcut_temperature_short" drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q "@string/shortcut_period_long" drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q "@string/shortcut_home_long" drip/android/app/src/main/res/xml/shortcuts.xml
+          grep -q 'name="shortcut_home_short"' drip/android/app/src/main/res/values/strings.xml
+          if grep -qE 'android:shortcut(Short|Long)Label="[^@]' drip/android/app/src/main/res/xml/shortcuts.xml; then
+            echo "shortcuts.xml 的标签必须用 @string 引用"; exit 1
+          fi
           grep -q "export const resolveShortcut" drip/src/common/use-shortcuts.js
           grep -q "useShortcuts({ navigate, setDate })" drip/src/components/app.js
           if grep -q "category.BROWSABLE" drip/android/app/src/main/AndroidManifest.xml; then
@@ -425,7 +433,7 @@ jobs:
             echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
           fi
 
-          echo "源码就绪（v43：桌面快捷方式、导入前预览、跨零点与文案一致性守卫）"
+          echo "源码就绪（v44：桌面快捷方式、导入前预览、跨零点与文案一致性守卫）"
 
       - name: 安装 Android SDK
         run: |
