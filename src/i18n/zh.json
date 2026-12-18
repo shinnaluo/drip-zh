@@ -357,7 +357,7 @@
   "sideMenu.settings.data.backup.deleteTitle": "删除这份备份？",
   "sideMenu.settings.data.backup.empty": "还没有自动备份。导入或清空数据前会自动留一份。",
   "sideMenu.settings.data.backup.error": "恢复失败：{{message}}",
-  "sideMenu.settings.data.backup.explainer": "导入、清空、恢复前都会自动留一份（数据和设置一起），最多保留 3 份。点一条即可恢复，也可以单独导出。",
+  "sideMenu.settings.data.backup.explainer": "导入、清空、恢复前都会自动留一份（数据和设置一起），最多保留 {{max}} 份。点一条即可恢复，也可以单独导出。",
   "sideMenu.settings.data.backup.export": "导出",
   "sideMenu.settings.data.backup.exportAccessibility": "导出 {{time}} 的备份到本地",
   "sideMenu.settings.data.backup.exportDone": "已导出到你所选的位置",

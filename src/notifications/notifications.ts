@@ -64,8 +64,16 @@ export const scheduleReminder = async (
   )
 }
 
-export const cancelReminder = (id: ReminderId): Promise<void> =>
-  notifee.cancelNotification(id)
+// 提醒是用 createTriggerNotification 排进系统闹钟的：
+// 只调 cancelNotification 仅仅把「已经弹出来」的那条从通知栏抹掉，
+// 排在 AlarmManager 里的下一次仍会照常弹。之前孕期、关预测、关记录项
+// 这几处「立刻撤掉提醒」在真机上因此等于没撤，必须用触发器接口取消
+export const cancelReminder = async (id: ReminderId): Promise<void> => {
+  await Promise.all([
+    notifee.cancelTriggerNotification(id).catch(() => {}),
+    notifee.cancelNotification(id),
+  ])
+}
 
 export const openNotificationSettings = (): Promise<void> =>
   Platform.OS === 'android'

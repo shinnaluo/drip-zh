@@ -7,6 +7,7 @@ import importCsv from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { applyBackupSettings, autoBackup } from './backup'
 import { reloadSettings } from '../../../local-storage'
+import { refreshReminders } from '../../../notifications/setup-reminders'
 import alertError from '../common/alert-error'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
@@ -76,6 +77,9 @@ export default function ImportData({
     try {
       await importCsv(fileContent, shouldDeleteExistingData)
       const restoredSettings = await restoreSettings(fileContent)
+      // 导入后库里换了一整套数据，旧的经期提醒仍按导入前的周期排着，
+      // 不重排就会出现「通知说 12 月 20 日来，首页按新数据说 1 月 3 日」
+      refreshReminders()
       Alert.alert(
         t('success.title'),
         restoredSettings > 0

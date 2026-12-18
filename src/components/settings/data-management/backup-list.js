@@ -215,7 +215,12 @@ const BackupList = ({ setIsLoading }) => {
 
   return (
     <Segment title={t('title')}>
-      <AppText style={styles.explainer}>{t('explainer')}</AppText>
+      {/* 说明里的份数跟着设置里的上限走：从前固定写「最多保留 3 份」，
+          用户把上限调到 10 份后，同一屏上方写着「3 份」、
+          右边显示「10 份 ›」，自相矛盾 */}
+      <AppText style={styles.explainer}>
+        {t('explainer', { max: summary.max })}
+      </AppText>
       <AppText style={styles.summary}>{t('plaintextNote')}</AppText>
       <AppText style={styles.summary}>
         {t('summary', {

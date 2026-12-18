@@ -13,6 +13,7 @@ import { showToast } from '../../helpers/general'
 import { hasEncryptionObservable } from '../../../local-storage'
 import { EXPORT_FILE_NAME } from './constants'
 import { autoBackup, clearBackupsExcept } from './backup'
+import { refreshReminders } from '../../../notifications/setup-reminders'
 import { Segment } from '../../common/segment'
 import { AppText } from '../../common/app-text'
 import { useTranslation } from 'react-i18next'
@@ -78,6 +79,9 @@ const DeleteData = ({
       // 保留刚才那份安全备份，其余一律删掉（含配对的设置快照）。
       await clearBackupsExcept(safetyBackup)
       await deleteExportedFile()
+      // 提醒是按旧数据排进系统闹钟的：库清空后不做这一下，
+      // 第二天早上还会收到「预计 X 月 X 日来月经」，而库里一条记录都没有
+      refreshReminders()
       showToast(t('success.message'))
     } catch {
       alertError(t('error.delete'))

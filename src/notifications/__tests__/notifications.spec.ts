@@ -124,11 +124,15 @@ describe('notifications', () => {
   })
 
   describe('cancelReminder', () => {
-    it('cancels the notification with the reminder id', async () => {
+    it('cancels both the pending trigger and the shown notification', async () => {
       // Act
       await cancelReminder('temperature')
 
       // Assert
+      // 定时提醒必须走触发器接口，只清通知栏等于没撤
+      expect(notifee.cancelTriggerNotification).toHaveBeenCalledWith(
+        'temperature'
+      )
       expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
     })
   })
