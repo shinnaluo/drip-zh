@@ -415,6 +415,8 @@ const Settings = () => {
           maximumDate={new Date()}
           onConfirm={onPickLmp}
           onCancel={() => setIsLmpPickerVisible(false)}
+          confirmText={t('shared.ok')}
+          cancelText={t('shared.cancel')}
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
         />
       </Segment>

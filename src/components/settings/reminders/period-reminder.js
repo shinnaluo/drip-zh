@@ -104,6 +104,9 @@ const PeriodReminder = ({ requestPermission }) => {
             date={pickerDate}
             onConfirm={onPickTime}
             onCancel={() => setIsTimePickerVisible(false)}
+            confirmText={t('shared.ok')}
+            cancelText={t('shared.cancel')}
+            is24Hour
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           />
         </>

@@ -86,6 +86,9 @@ const TemperatureReminder = ({ requestPermission }) => {
         mode="time"
         onConfirm={onPickDate}
         onCancel={onPickDateCancel}
+        confirmText={t('shared.ok')}
+        cancelText={t('shared.cancel')}
+        is24Hour
         display={Platform.OS === 'ios' ? 'spinner' : 'default'}
       />
     </>
