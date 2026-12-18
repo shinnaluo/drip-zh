@@ -26,4 +26,9 @@ describe('中文文案', () => {
       zh['sideMenu.settings.reminders.temperatureReminder.notification']
     ).toBe('是该记录你的晨起体温了')
   })
+
+  test('经期提醒的天数不走 $t(shared.day) 嵌套（会多出一个空格）', () => {
+    const nested = values.filter((text) => text.includes('$t(shared.day)'))
+    expect(nested).toEqual([])
+  })
 })

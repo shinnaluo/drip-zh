@@ -457,7 +457,7 @@
   "sideMenu.settings.reminders.periodReminder.alert.title": "经期预测已关闭",
   "sideMenu.settings.reminders.periodReminder.channel": "月经提醒",
   "sideMenu.settings.reminders.periodReminder.notification": "下次月经预计在 {{start}} 至 {{end}} 之间开始。",
-  "sideMenu.settings.reminders.periodReminder.reminderText": "已设置在你下次月经可能开始前 $t(shared.day) 提醒。",
+  "sideMenu.settings.reminders.periodReminder.reminderText": "已设置：在你下次月经可能开始前 {{count}} 天提醒你。",
   "sideMenu.settings.reminders.periodReminder.reminderTextDisabled": "设置一个提醒，在你下次月经可能开始前通知你。",
   "sideMenu.settings.reminders.periodReminder.timeAccessibility": "提醒时间 {{time}}，点按修改",
   "sideMenu.settings.reminders.periodReminder.timeLabel": "提醒时间",
