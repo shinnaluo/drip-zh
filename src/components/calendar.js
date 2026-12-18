@@ -17,7 +17,7 @@ import {
 } from '../local-storage'
 import CalendarDay from './calendar-day'
 import { AppText } from './common/app-text'
-import { calendarTheme } from './helpers/calendar'
+import { buildPredictionByDate, calendarTheme } from './helpers/calendar'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { humanizeDate } from './helpers/format-date'
 import { LocalDate } from '@js-joda/core'
@@ -107,15 +107,8 @@ const CalendarView = ({ setDate, navigate }) => {
     const predictionWindows = periodPredictionObservable.value
       ? cycleModule().getPredictionWindows()
       : []
-    const map = {}
-    predictionWindows.forEach(({ dates, center }) => {
-      // 实心只看中心日：以前取数组正中间，窗口是 20 天时
-      // 下标算成 9.5，整个日历一天实心都没有
-      dates.forEach((day) => {
-        map[day] = day === center ? 'solid' : 'dashed'
-      })
-    })
-    return map
+    // 实心只看中心日（不是数组正中间）；已经过去的日期不画
+    return buildPredictionByDate(predictionWindows, LocalDate.now().toString())
     // 索引表只随库版本变化重建，不跟 bleedingDays 这个每次新拿的 Results 走
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbVersion, isPregnant])

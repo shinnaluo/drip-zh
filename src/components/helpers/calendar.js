@@ -37,3 +37,21 @@ export const calendarTheme = {
   textSectionTitleColor: Colors.inkFaint,
   textDisabledColor: Colors.greyLight,
 }
+
+// 预测窗口里可能混着已经过去的日期（例如一百多天没记新周期，三个窗口全在过去），
+// 日历不该在过去的日子上画「预计经期」的圈：那几天已经过去了，画上去只会让人
+// 以为预测失灵。这里只保留今天及以后的日期。
+// 中心日（实心）如果也被过滤掉，就把窗口里最早剩下的那天当实心，
+// 否则整段窗口会全是虚线、看不出「最可能哪天」。
+export const buildPredictionByDate = (windows, todayString) => {
+  const predictionByDate = {}
+  ;(windows || []).forEach(({ dates, center }) => {
+    const kept = (dates || []).filter((day) => day >= todayString)
+    if (!kept.length) return
+    const solidDay = kept.includes(center) ? center : kept[0]
+    kept.forEach((day) => {
+      predictionByDate[day] = day === solidDay ? 'solid' : 'dashed'
+    })
+  })
+  return predictionByDate
+}
