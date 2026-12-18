@@ -130,6 +130,8 @@
   "cycleDay.sex.contraceptives.symptoms.pill": "口服避孕药",
   "cycleDay.sex.contraceptives.symptoms.ring": "阴道环",
   "cycleDay.backToToday": "点这里回到今天",
+  "cycleDay.nextDay": "后一天",
+  "cycleDay.previousDay": "前一天",
   "cycleDay.future.text": "未来日期不能记录。等当天到来了再填，否则会把周期起点算到未来，预测整段会乱。",
   "cycleDay.future.title": "这是未来的一天",
   "cycleDay.subTitle": "周期第 {{cycleDay}} 天",

@@ -45,7 +45,13 @@ const HamburgerMenu = ({ navigate }) => {
 
   return (
     <Modal animationType="fade" onRequestClose={closeMenu} transparent>
-      <TouchableOpacity onPress={closeMenu} style={styles.blackBackground} />
+      {/* 背景遮罩只是「点外面关掉」，读屏不该把它念成一个没有名字的按钮 */}
+      <TouchableOpacity
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        onPress={closeMenu}
+        style={styles.blackBackground}
+      />
       <View style={[styles.menu, { paddingTop: top }]}>
         <View style={styles.iconContainer}>
           {/* 以前写死黑色：深色主题下面板是深色，× 直接看不见 */}
@@ -53,6 +59,7 @@ const HamburgerMenu = ({ navigate }) => {
         </View>
         {settingsMenuItems.map(({ labelKey, componentName }) => (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => onPress(componentName)}
             key={labelKey}
           >

@@ -33,7 +33,12 @@ const SymptomPageTitle = ({
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={onPrevCycleDay} hitSlop={HIT_SLOP}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('cycleDay.previousDay')}
+        hitSlop={HIT_SLOP}
+        onPress={onPrevCycleDay}
+      >
         <AppIcon name="chevron-left" color={Colors.accent} />
       </TouchableOpacity>
       {/* 以前标题是死的：从日历翻到一个月前，想回今天得连点三十下箭头 */}
@@ -45,15 +50,26 @@ const SymptomPageTitle = ({
         onPress={onToday}
         style={styles.textContainer}
       >
-        <AppText style={styles.title}>{formattedTitle}</AppText>
-        {subtitle && <AppText style={styles.subtitle}>{subtitle}</AppText>}
+        <AppText maxFontSizeMultiplier={1.3} style={styles.title}>
+          {formattedTitle}
+        </AppText>
+        {subtitle && (
+          <AppText maxFontSizeMultiplier={1.2} style={styles.subtitle}>
+            {subtitle}
+          </AppText>
+        )}
         {!isToday && (
-          <AppText style={styles.todayHint}>
+          <AppText maxFontSizeMultiplier={1.2} style={styles.todayHint}>
             {t('cycleDay.backToToday')}
           </AppText>
         )}
       </TouchableOpacity>
-      <TouchableOpacity onPress={onNextCycleDay} hitSlop={HIT_SLOP}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('cycleDay.nextDay')}
+        hitSlop={HIT_SLOP}
+        onPress={onNextCycleDay}
+      >
         <AppIcon name="chevron-right" color={Colors.accent} />
       </TouchableOpacity>
     </View>
@@ -69,7 +85,9 @@ SymptomPageTitle.propTypes = {
 
 const styles = StyleSheet.create({
   container: {
-    height: Spacing.base * 4,
+    // 以前写死 64 高：标题 24 + 周期天数 + 「点这里回到今天」三行叠起来，
+    // 系统字体放大到 1.3 倍以上就顶出容器、压到下面的记录盒子
+    minHeight: Spacing.base * 4,
     marginHorizontal: Spacing.base,
     marginTop: Spacing.base,
     ...Containers.rowContainer,
