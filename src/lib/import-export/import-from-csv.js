@@ -11,7 +11,9 @@ import { splitSettingsLine } from './settings-line'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
-export default async function importCsv(rawCsv, deleteFirst) {
+// 解析 + 校验，但不落库：导入前的「预览」要先用它算一遍影响面，
+// 免得用户点完「替换」才发现选错文件
+export async function parseCsvForImport(rawCsv) {
   // 导出文件尾部带一行 #settings {...}：不摘掉会被当成数据行，
   // 解析时报「日期格式不对」，整个导入失败
   const { csv } = splitSettingsLine(rawCsv)
@@ -64,6 +66,12 @@ export default async function importCsv(rawCsv, deleteFirst) {
   putNullForEmptySymptoms(cycleDays)
   assertDatesAreValid(cycleDays)
   throwIfFutureData(cycleDays)
+
+  return cycleDays
+}
+
+export default async function importCsv(rawCsv, deleteFirst) {
+  const cycleDays = await parseCsvForImport(rawCsv)
 
   if (deleteFirst) {
     tryToImportWithDelete(cycleDays)

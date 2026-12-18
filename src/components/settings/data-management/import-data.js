@@ -3,8 +3,12 @@ import PropTypes from 'prop-types'
 import { Alert, Platform } from 'react-native'
 import { pick, types } from '@react-native-documents/picker'
 import * as fs from '@dr.pogodin/react-native-fs'
-import importCsv from '../../../lib/import-export/import-from-csv'
+import importCsv, {
+  parseCsvForImport,
+} from '../../../lib/import-export/import-from-csv'
+import { buildImportPreview } from '../../../lib/import-export/import-preview'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import { getCycleDaysSortedByDate } from '../../../db'
 import { applyBackupSettings, autoBackup } from './backup'
 import { reloadSettings } from '../../../local-storage'
 import { loadThemeMode } from '../../../theme'
@@ -23,13 +27,13 @@ export default function ImportData({
     keyPrefix: 'sideMenu.settings.data.import',
   })
 
-  async function startImport(shouldDeleteExistingData) {
+  async function startImport(shouldDeleteExistingData, fileContent) {
     setIsLoading(true)
     try {
       await autoBackup().catch(() => {
         // 备份失败不阻断导入
       })
-      await importData(shouldDeleteExistingData)
+      await importData(shouldDeleteExistingData, fileContent)
     } finally {
       // 没有 finally 时，一旦导入抛异常转圈会一直转下去
       setIsLoading(false)
@@ -71,8 +75,7 @@ export default function ImportData({
     }
   }
 
-  async function importData(shouldDeleteExistingData) {
-    const fileContent = await getFileContent()
+  async function importData(shouldDeleteExistingData, fileContent) {
     if (!fileContent) return
 
     try {
@@ -116,8 +119,30 @@ export default function ImportData({
     }
   }
 
-  function openImportDialog() {
+  // 先选文件、算出影响面，再问「保留还是删除」。
+  // 以前是先问再选文件，用户凭记忆决定「替换」还是「清空」，
+  // 选错文件的时候只有覆盖完之后才知道。
+  async function openImportDialog() {
     closePasswordConfirmation()
+
+    const fileContent = await getFileContent()
+    if (!fileContent) return
+
+    let previewLine = ''
+    try {
+      const incoming = await parseCsvForImport(fileContent)
+      const preview = buildImportPreview(
+        incoming.map((cycleDay) => cycleDay.date),
+        getCycleDaysSortedByDate().map((cycleDay) => cycleDay.date)
+      )
+      if (preview.total > 0) {
+        previewLine = t('dialog.preview', preview)
+      }
+    } catch (err) {
+      // 文件本身有问题就当场说清楚，不要让用户点完「替换」再看到报错
+      showImportErrorAlert(err.message)
+      return
+    }
 
     let buttons = [
       {
@@ -127,11 +152,11 @@ export default function ImportData({
       },
       {
         text: t('dialog.replace'),
-        onPress: () => startImport(false),
+        onPress: () => startImport(false, fileContent),
       },
       {
         text: t('dialog.delete'),
-        onPress: () => startImport(true),
+        onPress: () => startImport(true, fileContent),
       },
     ]
 
@@ -139,7 +164,11 @@ export default function ImportData({
       buttons = [buttons[0], buttons[2], buttons[1]]
     }
 
-    Alert.alert(t('dialog.title'), t('dialog.message'), buttons)
+    const message = previewLine
+      ? `${t('dialog.message')}\n\n${previewLine}`
+      : t('dialog.message')
+
+    Alert.alert(t('dialog.title'), message, buttons)
   }
 
   function showImportErrorAlert(message) {

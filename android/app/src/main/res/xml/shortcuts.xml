@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 长按桌面图标出来的三项：都是「一天要用一次」的动作，
+     省掉「打开 App → 找今天 → 找那一项」的三步 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="temperature"
+        android:shortcutLongLabel="记录今天的体温"
+        android:shortcutShortLabel="记体温">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dripzh://shortcut/temperature"
+            android:targetClass="com.drip.MainActivity"
+            android:targetPackage="com.drip.zh" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="period"
+        android:shortcutLongLabel="记录月经开始"
+        android:shortcutShortLabel="来月经了">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dripzh://shortcut/period"
+            android:targetClass="com.drip.MainActivity"
+            android:targetPackage="com.drip.zh" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="home"
+        android:shortcutLongLabel="查看今日概览"
+        android:shortcutShortLabel="今日概览">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dripzh://shortcut/home"
+            android:targetClass="com.drip.MainActivity"
+            android:targetPackage="com.drip.zh" />
+    </shortcut>
+</shortcuts>

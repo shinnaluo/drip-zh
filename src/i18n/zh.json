@@ -409,6 +409,7 @@
   "sideMenu.settings.data.import.dialog.delete": "导入并删除现有数据",
   "sideMenu.settings.data.import.dialog.message": "导入有两种方式：\n\n1. 保留现有周期记录：文件里出现的日期，会用它那一行的内容整条替换原记录，文件里空着的项会跟着变空；文件里没有的日期不受影响。\n\n2. 删除现有全部周期记录，只保留文件中的内容。",
   "sideMenu.settings.data.import.dialog.replace": "导入并替换",
+  "sideMenu.settings.data.import.dialog.preview": "这份文件共 {{total}} 天记录（{{first}} 至 {{last}}）：其中 {{added}} 天会新增，{{replaced}} 天会覆盖现有记录。",
   "sideMenu.settings.data.import.dialog.title": "保留现有数据吗？",
   "sideMenu.settings.data.import.error.badDate": "有一行的日期格式不对（{{date}}），应为 YYYY-MM-DD。",
   "sideMenu.settings.data.import.error.couldNotOpenFile": "无法打开文件",

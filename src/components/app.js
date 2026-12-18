@@ -10,6 +10,7 @@ import { pages } from './pages'
 import { isTabTarget } from '../lib/nav-target'
 
 import { useNotifications } from '../notifications/use-notifications'
+import { useShortcuts } from '../common/use-shortcuts'
 
 const App = ({ restartApp }) => {
   const [date, setDate] = useState(LocalDate.now().toString())
@@ -86,6 +87,8 @@ const App = ({ restartApp }) => {
   }, [goBack])
 
   useNotifications({ navigate, setDate })
+  // 桌面长按图标的快捷方式（记体温 / 来月经了 / 今日概览）
+  useShortcuts({ navigate, setDate })
 
   const Page = viewsList[currentPage]
   const isCycleDayAlias =
