@@ -459,6 +459,7 @@
   "sideMenu.settings.reminders.periodReminder.notification": "下次月经预计在 {{start}} 至 {{end}} 之间开始。",
   "sideMenu.settings.reminders.periodReminder.reminderText": "已设置：在你下次月经可能开始前 {{count}} 天提醒你。",
   "sideMenu.settings.reminders.periodReminder.reminderTextDisabled": "设置一个提醒，在你下次月经可能开始前通知你。",
+  "sideMenu.settings.reminders.periodReminder.reminderNeedsPrediction": "周期预测已关闭：打开「设置 → 自定义 → 周期预测」后才能用经期提醒。",
   "sideMenu.settings.reminders.periodReminder.timeAccessibility": "提醒时间 {{time}}，点按修改",
   "sideMenu.settings.reminders.periodReminder.timeLabel": "提醒时间",
   "sideMenu.settings.reminders.periodReminder.title": "下次月经提醒",

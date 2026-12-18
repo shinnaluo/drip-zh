@@ -69,7 +69,11 @@ const PeriodReminder = ({ requestPermission }) => {
 
   const isReminderEnabled = isPeriodPredictionEnabled && isPeriodReminderEnabled
 
-  const reminderText = isReminderEnabled
+  // 关掉周期预测后这个开关会变灰，但文案还在说「设置一个提醒」，
+  // 点了没反应也没有原因，用户会以为是开关坏了
+  const reminderText = !isPeriodPredictionEnabled
+    ? t('reminderNeedsPrediction')
+    : isReminderEnabled
     ? t('reminderText', { count: advanceNoticeDays })
     : t('reminderTextDisabled')
 
