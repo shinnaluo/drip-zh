@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.59.zh"
+  APP_VERSION: "1.2611.60.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "38c62dc49f8cf26d6066f5efaf6dd1e91f082409aeeb4ae8d8b8933c821884e1  src.zip" | sha256sum -c -
+          echo "ec539d36843a5a91ad0e36da7d785f16ee0194173271f29713b1177bca3b4a25  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.59.zh' drip/package.json
-          grep -q '"versionCode": 91' drip/package.json
+          grep -q '1.2611.60.zh' drip/package.json
+          grep -q '"versionCode": 92' drip/package.json
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -301,7 +301,22 @@ jobs:
             echo "备份说明又写死成 3 份，和可调上限打架"
             exit 1
           fi
-          echo "源码就绪（v37：定时提醒用触发器接口撤销、清空与导入后重排提醒、备份说明跟随上限）"
+          # v38：体温空值不再写成 0、关于页文案与源码链接
+          test -f drip/src/lib/parse-temperature.ts
+          grep -q "export const parseTemperatureInput" drip/src/lib/parse-temperature.ts
+          grep -q "parseTemperatureInput(value)" drip/src/components/helpers/cycle-day.ts
+          grep -q "parseTemperatureInput(value)" drip/src/components/cycle-day/symptom-edit-form.tsx
+          if grep -q "value: Number(value)," drip/src/components/helpers/cycle-day.ts; then
+            echo "体温保存又直接 Number(value)，清空输入会存成 0 ℃"
+            exit 1
+          fi
+          grep -q "tree/zh-cn" drip/src/common/links.js
+          if grep -q "常见问题页面" drip/src/i18n/zh.json; then
+            echo "关于页又让人去找已经删掉的常见问题入口"
+            exit 1
+          fi
+          grep -q "links.source.url" drip/src/components/settings/about.js
+          echo "源码就绪（v38：体温空值等于删除、关于页文案与源码链接修正）"
 
       - name: 安装 Android SDK
         run: |
@@ -411,11 +426,10 @@ jobs:
           cp "$APK" "$NAME"
           TAG="v${APP_VERSION}"
           NOTES=$(cat <<'EOF'
-          - 修复：所有「立刻撤掉提醒」的操作（孕期、关周期预测、关提醒开关、关体温记录）在真机上其实都没撤掉——之前只清通知栏，已排进系统闹钟的下一次仍会弹；现在定时提醒走触发器接口取消
-          - 修复：清空数据后旧经期提醒仍排着，第二天早上还会收到「预计 X 月 X 日来月经」，而库里一条记录都没有；清空后立即重排提醒
-          - 修复：导入 CSV 后提醒不重排，通知说的日期与首页按新数据算的对不上；导入后立即重排
-          - 修复：备份页说明固定写「最多保留 3 份」，上限调到 5/10 份后同屏两个数字打架；说明改为跟随上限
-          - 测试：取消提醒的用例改为同时校验触发器与通知栏两条路径，34 套件 220 用例全绿
+          - 修复：体温输入框清空后保存，会把 0 ℃ 写进库（Number('') === 0），图表被拉到 0、3 over 6 判定被污染；现在空值等于删除，非数字一律不写
+          - 修复：「关于」页正文让用户去看「常见问题页面」，而那个入口早已删掉；改为指向「设置 → 数据 → 导出 / 备份」
+          - 修复：「查看本分支源码」打开的是仓库根目录，而默认分支 main 只有 CI 与文档，看不到代码；改为直达 zh-cn 分支
+          - 测试：新增体温输入解析用例 5 条，35 套件 225 用例全绿
           EOF
           )
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
