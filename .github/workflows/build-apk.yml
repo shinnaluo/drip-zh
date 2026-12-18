@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "1.2611.60.zh"
+  APP_VERSION: "1.2611.61.zh"
 
 jobs:
   build:
@@ -44,11 +44,23 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "ec539d36843a5a91ad0e36da7d785f16ee0194173271f29713b1177bca3b4a25  src.zip" | sha256sum -c -
+          echo "2e6446378204d77a4767da0388a3cba02ea9131d356147fab3961589bf8a33ea  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '1.2611.60.zh' drip/package.json
-          grep -q '"versionCode": 92' drip/package.json
+          grep -q '1.2611.61.zh' drip/package.json
+          grep -q '"versionCode": 93' drip/package.json
+          # 备份恢复走的是 importCsv + 设置回填，和「导入数据」是两条路：
+          # 提醒必须在这条路上也重排，否则系统闹钟还按恢复前的数据响
+          grep -q 'refreshReminders()' drip/src/components/settings/data-management/backup-list.js
+          grep -q "from '../../../notifications/setup-reminders'" drip/src/components/settings/data-management/backup-list.js
+          # 「关于」页曾直接渲染未翻译的 intro.branch 字样
+          grep -q 'sideMenu.about.intro.branch' drip/src/i18n/zh.json
+          # 导入带设置的文件改了外观时，提示里要说清「重启生效」，和备份恢复保持一致
+          grep -q 'messageWithSettingsAndTheme' drip/src/components/settings/data-management/import-data.js
+          grep -q 'messageWithSettingsAndTheme' drip/src/i18n/zh.json
+          if grep -q 'reloadSettings()' drip/src/components/settings/data-management/import-data.js && ! grep -q 'themeBeforeImport' drip/src/components/settings/data-management/import-data.js; then
+            echo "import-data 恢复了设置却没比较外观，会和「备份恢复」的提示不一致"; exit 1
+          fi
           grep -q "getAppVersion" drip/android/app/build.gradle
           grep -q "getAppVersion()" drip/android/app/build.gradle
           grep -q "../../package.json" drip/android/app/build.gradle
@@ -316,7 +328,7 @@ jobs:
             exit 1
           fi
           grep -q "links.source.url" drip/src/components/settings/about.js
-          echo "源码就绪（v38：体温空值等于删除、关于页文案与源码链接修正）"
+          echo "源码就绪（v39：恢复备份重排提醒、关于页补词条、导入设置反馈统一）"
 
       - name: 安装 Android SDK
         run: |
