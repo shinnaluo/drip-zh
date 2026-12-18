@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   hint: {
     fontStyle: 'italic',
     fontSize: Sizes.small,
-    color: Colors.orange,
+    color: Colors.orangeText,
   },
   hintContainer: {
     marginVertical: Spacing.tiny,

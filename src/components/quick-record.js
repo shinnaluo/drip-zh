@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     // Colors.purple 实际映射到 app_ink（深色主题下会更暗），
     // 「打开这天的全部记录」在这里是操作入口，其它页面的可点文字
     // （提醒时间、末次月经日期）都用 accent，保持一套
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small + 1,
   },
 })

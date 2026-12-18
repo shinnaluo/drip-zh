@@ -39,8 +39,11 @@ export default {
   surfaceAlt: c('app_grey_very_light'),
   fertileWindow: c('app_fertile_window'),
   orange: c('app_orange'),
+  // 橙色正文：深色主题沿用亮橙，浅色主题换成能读的深橙
+  orangeText: c('app_orange_text'),
   // 图表走 SVG，必须用静态色值（SVG 不认平台动态颜色）
-  turquoiseDark: '#3FA394',
+  // 与 values/app_turquoise_dark 对齐（浅底上 2.8:1 的旧值在图表里太淡）
+  turquoiseDark: '#2F7A72',
   turquoise: '#8FC7BE',
   white: '#FFFFFF',
   iconColors: {

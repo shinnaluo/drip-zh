@@ -62,7 +62,7 @@ EnterNewPassword.propTypes = {
 
 const styles = StyleSheet.create({
   error: {
-    color: Colors.orange,
+    color: Colors.orangeText,
     marginTop: Spacing.base,
   },
 })

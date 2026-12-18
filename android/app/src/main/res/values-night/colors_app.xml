@@ -15,5 +15,6 @@
     <color name="app_fertile_window">#2E1D26</color>
     <color name="app_turquoise_dark">#57C6B6</color>
     <color name="app_orange">#FF9E5E</color>
+    <color name="app_orange_text">#FFB27A</color>
     <color name="app_on_accent">#2B0E16</color>
 </resources>

@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.tiny,
   },
   clearText: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small,
   },
   input: {
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   moreText: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small,
   },
   inputRow: {

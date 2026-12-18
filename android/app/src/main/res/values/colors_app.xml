@@ -5,16 +5,18 @@
     <color name="app_surface">#FFFFFF</color>
     <color name="app_ink">#211C2B</color>
     <color name="app_ink_soft">#6A6478</color>
-    <color name="app_ink_faint">#A29CB0</color>
+    <color name="app_ink_faint">#726C82</color>
     <color name="app_border">#ECE8F2</color>
     <color name="app_accent">#E4567E</color>
-    <color name="app_accent_dark">#C93C63</color>
+    <color name="app_accent_dark">#C23559</color>
     <color name="app_accent_soft">#FDECF1</color>
     <color name="app_accent_wash">#1AE4567E</color>
     <color name="app_grey_very_light">#F1EFF6</color>
     <color name="app_fertile_window">#FDF0F3</color>
-    <color name="app_turquoise_dark">#3FA394</color>
+    <color name="app_turquoise_dark">#2F7A72</color>
     <color name="app_orange">#F0873F</color>
+    <!-- 橙色文字：原来的 #F0873F 放在浅底上只有 2.3:1，做正文看不清 -->
+    <color name="app_orange_text">#A85712</color>
     <!-- 强调色底上的文字：浅色用白，深色用深色（亮粉底上白字看不清） -->
     <color name="app_on_accent">#FFFFFF</color>
 </resources>

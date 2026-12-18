@@ -314,12 +314,12 @@ BackupList.propTypes = {
 
 const styles = StyleSheet.create({
   action: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small,
     marginLeft: Spacing.base,
   },
   delete: {
-    color: Colors.orange,
+    color: Colors.orangeText,
     fontSize: Sizes.small,
   },
   textButton: {

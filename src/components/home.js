@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.small,
   },
   cardWarning: {
-    color: Colors.orange,
+    color: Colors.orangeText,
   },
   windowText: {
     color: Colors.inkSoft,
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xxs,
   },
   probSign: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     ...Fonts.bold,
     fontSize: Sizes.subtitle,
     marginBottom: Spacing.xs,
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     lineHeight: Sizes.small + 9,
   },
   rowTextWarning: {
-    color: Colors.orange,
+    color: Colors.orangeText,
   },
   windowRow: {
     flexDirection: 'row',

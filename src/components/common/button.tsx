@@ -117,7 +117,7 @@ const stylesByVariant = {
       borderColor: Colors.inkFaint,
     },
     label: {
-      color: Colors.accent,
+      color: Colors.accentDark,
       ...Fonts.main,
     },
     labelDisabled: {

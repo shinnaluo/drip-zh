@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   switchToggle: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small + 1,
   },
   lmpLabel: {
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   lmpValue: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small + 1,
   },
 })

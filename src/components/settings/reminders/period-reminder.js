@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   timeValue: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small + 1,
   },
 })

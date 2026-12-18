@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   todayText: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.small,
   },
   legendText: {

@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   todayHint: {
-    color: Colors.accent,
+    color: Colors.accentDark,
     fontSize: Sizes.footnote,
     marginTop: Spacing.tiny / 2,
   },
