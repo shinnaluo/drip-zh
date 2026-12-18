@@ -17,6 +17,7 @@
   "chart.day.accessibilityNoDay": "{{date}}",
   "chart.noData.buttonText": "现在开始记录",
   "chart.noData.description": "你还没有记录任何数据。",
+  "chart.noData.nothingToPlotDescription": "图表只画「记录项目」里开启、并且已经有数据的项。你现在记录的内容都落在不画成行的项目上（比如体温列已关闭、干扰因素、排卵试纸强阳），所以图上是空的。去「记录项目」里把要看的项打开，或者直接记一条。",
   "chart.noTemperature.trackingOff": "体温记录已关闭，图表里不会显示体温。可在「设置 → 自定义 → 记录项目」里重新开启。",
   "chart.noTemperature.description": "你还没有记录任何体温数据。",
   "chart.tutorial": "可以左右滑动图表查看更多日期。",

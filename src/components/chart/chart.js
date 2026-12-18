@@ -23,6 +23,7 @@ import {
   pregnancyObservable,
 } from '../../local-storage'
 import { makeColumnInfo, normalizeToScale } from '../helpers/chart'
+import { hasDrawableChartRows } from '../helpers/chart-rows'
 import { isSymptomToggleOn } from '../helpers/symptom-toggles'
 import { getCycleStatusForDay } from '../../lib/sympto-adapter'
 import cycleModule from '../../lib/cycle'
@@ -208,10 +209,21 @@ const CycleChart = ({ navigate, setDate }) => {
     ]
   )
 
-  const hasDataToDisplay = chartSymptoms.length > 0
+  // 能画到图上的东西才算有数据：症状行（受记录项目开关影响）+ 体温列。
+  // 以前只看 chartSymptoms 非空，于是「只记了干扰因素 / 排卵试纸」或
+  // 「关了体温列但存过体温」的用户会看到一张只有坐标轴的空白图表
+  const hasDrawableRows = hasDrawableChartRows({
+    symptomRowCount: symptomRowEnabledSymptoms.length,
+    showTemperatureColumn: shouldShowTemperatureColumn,
+  })
 
-  if (!hasDataToDisplay) {
-    return <NoData navigate={navigate} />
+  if (!hasDrawableRows) {
+    return (
+      <NoData
+        navigate={navigate}
+        variant={chartSymptoms.length > 0 ? 'nothingToPlot' : 'noData'}
+      />
+    )
   }
 
   return (
