@@ -42,6 +42,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.base - 2,
+    // 以前这里和 container 一模一样，last 传了等于没传，
+    // 每页末尾都多留一段空白
+    marginBottom: 0,
   },
   title: {
     ...Typography.subtitle,

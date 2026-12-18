@@ -20,7 +20,15 @@ const NoteSearch = ({ navigate, setDate }) => {
     keyPrefix: 'sideMenu.settings.data.noteSearch',
   })
   const [query, setQuery] = useState('')
+  // 列表一次只渲染 MAX_RESULTS 条，但以前没有「看剩下的」入口，
+  // 摘要写着「共 120 条，显示前 50 条」却没法翻
+  const [limit, setLimit] = useState(MAX_RESULTS)
   const dbVersion = getDbVersion()
+
+  const onChangeQuery = (text) => {
+    setQuery(text)
+    setLimit(MAX_RESULTS)
+  }
 
   // 只在库版本变化时全表扫一遍，输入时只做内存过滤
   const allNotes = useMemo(() => {
@@ -46,7 +54,7 @@ const NoteSearch = ({ navigate, setDate }) => {
         <AppTextInput
           accessibilityLabel={t('placeholder')}
           autoFocus
-          onChangeText={setQuery}
+          onChangeText={onChangeQuery}
           placeholder={t('placeholder')}
           returnKeyType="search"
           style={styles.input}
@@ -73,10 +81,10 @@ const NoteSearch = ({ navigate, setDate }) => {
           <AppText style={styles.summary}>
             {t('summary', {
               count: results.length,
-              shown: Math.min(results.length, MAX_RESULTS),
+              shown: Math.min(results.length, limit),
             })}
           </AppText>
-          {results.slice(0, MAX_RESULTS).map((item) => (
+          {results.slice(0, limit).map((item) => (
             <TouchableOpacity
               accessibilityRole="button"
               key={item.date}
@@ -90,6 +98,17 @@ const NoteSearch = ({ navigate, setDate }) => {
               <AppText style={styles.chevron}>›</AppText>
             </TouchableOpacity>
           ))}
+          {results.length > limit && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setLimit(limit + MAX_RESULTS)}
+              style={styles.moreRow}
+            >
+              <AppText style={styles.moreText}>
+                {t('more', { count: results.length - limit })}
+              </AppText>
+            </TouchableOpacity>
+          )}
         </>
       )}
     </AppPage>
@@ -120,6 +139,16 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     marginTop: 0,
+  },
+  moreRow: {
+    alignItems: 'center',
+    borderTopColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingVertical: Spacing.small,
+  },
+  moreText: {
+    color: Colors.accent,
+    fontSize: Sizes.small,
   },
   inputRow: {
     alignItems: 'center',

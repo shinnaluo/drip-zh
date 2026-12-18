@@ -3,6 +3,7 @@ import {
   advanceNoticeDaysObservable,
   periodPredictionObservable,
   periodReminderObservable,
+  pregnancyObservable,
 } from '../../local-storage'
 import { updatePeriodReminder } from '../period'
 
@@ -73,6 +74,29 @@ describe('updatePeriodReminder', () => {
     // Assert
     expect(notifee.cancelNotification).toHaveBeenCalledWith('period')
     expect(notifee.createTriggerNotification).not.toHaveBeenCalled()
+  })
+
+  it('does not schedule while pregnancy mode is on', async () => {
+    // Arrange
+    pregnancyObservable.set({ enabled: true, lmp: '2025-06-01' })
+
+    // Act
+    await updatePeriodReminder()
+
+    // Assert 已经排上的也要撤掉，不能留着按旧周期报「预计经期」
+    expect(notifee.cancelNotification).toHaveBeenCalledWith('period')
+    expect(notifee.createTriggerNotification).not.toHaveBeenCalled()
+  })
+
+  it('resumes scheduling once pregnancy mode is turned off', async () => {
+    // Arrange
+    pregnancyObservable.set({ enabled: false })
+
+    // Act
+    await updatePeriodReminder()
+
+    // Assert
+    expect(scheduledCalls()).toHaveLength(1)
   })
 
   it('does not schedule without predictions', async () => {

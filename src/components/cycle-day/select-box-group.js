@@ -16,6 +16,8 @@ const SelectBoxGroup = ({ labels, optionsState, onSelect }) => {
 
         return (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ selected: !!isActive }}
             key={key}
             onPress={() => onSelect(key)}
             style={boxStyle}

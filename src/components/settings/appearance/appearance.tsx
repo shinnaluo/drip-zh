@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { StyleSheet, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppPage from '../../common/app-page'
 import { AppText } from '../../common/app-text'
+import SelectTabGroup from '../../cycle-day/select-tab-group'
 
-import { Colors, Containers, Sizes, Spacing } from '../../../styles'
+import { Colors, Sizes, Spacing } from '../../../styles'
 import {
   applyThemeMode,
   loadThemeMode,
@@ -26,46 +27,34 @@ export const AppearanceSetting = () => {
   }, [])
 
   const onPress = (next: ThemeMode) => {
+    if (next === mode) return
     setMode(next)
     saveThemeMode(next)
     applyThemeMode(next)
   }
 
+  // 三个选项和「使用模式」共用同一个分段组件：以前这里是手抄的一套
+  // TouchableOpacity，边框、内边距、选中态都和别处对不上
+  const buttons = options.map((option) => ({
+    label: t(option),
+    value: option,
+  }))
+
   return (
     <AppPage title={t('title')}>
       <View style={styles.container}>
         <AppText style={styles.hint}>{t('hint')}</AppText>
-        <View style={styles.options}>
-          {options.map((option) => {
-            const isActive = option === mode
-
-            return (
-              <TouchableOpacity
-                key={option}
-                onPress={() => onPress(option)}
-                style={[styles.box, isActive && styles.boxActive]}
-              >
-                <AppText style={[styles.text, isActive && styles.textActive]}>
-                  {t(option)}
-                </AppText>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+        <SelectTabGroup
+          activeButton={mode}
+          buttons={buttons}
+          onSelect={onPress}
+        />
       </View>
     </AppPage>
   )
 }
 
 const styles = StyleSheet.create({
-  box: {
-    ...Containers.box,
-    marginLeft: 0,
-    paddingHorizontal: Spacing.base + 4,
-  },
-  boxActive: {
-    ...Containers.boxActive,
-  },
   container: {
     paddingHorizontal: Spacing.base,
   },
@@ -74,17 +63,6 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small,
     lineHeight: 20,
     marginBottom: Spacing.tiny,
-  },
-  options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  text: {
-    color: Colors.inkSoft,
-  },
-  textActive: {
-    color: Colors.accentDark,
-    fontWeight: '700',
   },
 })
 

@@ -1,24 +1,30 @@
 import React from 'react'
+import { StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppPage from '../../common/app-page'
 import { Segment } from '../../common/segment'
+import { AppText } from '../../common/app-text'
 import TemperatureReminder from './temperature-reminder'
 import PeriodReminder from './period-reminder'
 
 import {
   periodPredictionObservable,
+  pregnancyObservable,
   temperatureTrackingCategoryObservable,
 } from '../../../local-storage'
 
 import { Alert, Pressable } from 'react-native'
 import { usePermissionDialog } from './use-permission-dialog'
+import { Colors, Sizes, Spacing } from '../../../styles'
 
 const Reminders = () => {
   const { t } = useTranslation(null, {
     keyPrefix: 'sideMenu.settings.reminders',
   })
   const requestPermission = usePermissionDialog()
+  // 孕期不排经期提醒（period.ts 里同一条件），这里要说清楚为什么收不到
+  const isPregnant = !!pregnancyObservable.value?.enabled
 
   const periodReminderDisabledPrompt = () => {
     if (!periodPredictionObservable.value) {
@@ -42,6 +48,9 @@ const Reminders = () => {
     <AppPage>
       <Pressable onPress={periodReminderDisabledPrompt}>
         <Segment title={t('periodReminder.title')}>
+          {isPregnant && (
+            <AppText style={styles.pausedHint}>{t('pregnancyPaused')}</AppText>
+          )}
           <PeriodReminder requestPermission={requestPermission} />
         </Segment>
       </Pressable>
@@ -55,3 +64,12 @@ const Reminders = () => {
 }
 
 export default Reminders
+
+const styles = StyleSheet.create({
+  pausedHint: {
+    color: Colors.inkFaint,
+    fontSize: Sizes.small,
+    lineHeight: 20,
+    marginBottom: Spacing.xs,
+  },
+})

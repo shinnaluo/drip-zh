@@ -5,6 +5,7 @@ import {
   periodPredictionObservable,
   periodReminderObservable,
   periodReminderTimeObservable,
+  pregnancyObservable,
   tempReminderObservable,
 } from '../local-storage'
 
@@ -44,6 +45,8 @@ export const setupReminders = (): (() => void) => {
     periodPredictionObservable(onPeriodInputChange, false),
     advanceNoticeDaysObservable(onPeriodInputChange, false),
     periodReminderTimeObservable(onPeriodInputChange, false),
+    // 孕期要立刻把已排的经期提醒撤掉；取消怀孕后按老周期重新排上
+    pregnancyObservable(onPeriodInputChange, false),
     tempReminderObservable(onTemperatureReminderChange, false),
   ]
 

@@ -11,7 +11,7 @@ export default function SelectTabGroup({
   activeButton,
   buttons,
   onSelect,
-  disabled,
+  disabled = false,
   variant = 'primary',
 }) {
   const { t } = useTranslation()
@@ -54,6 +54,8 @@ export default function SelectTabGroup({
 
         return (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !!disabled, selected: isActive }}
             onPress={() =>
               !disabled ? onSelect(value) : showDisabledAlert(label)
             }
@@ -69,7 +71,12 @@ export default function SelectTabGroup({
 }
 
 SelectTabGroup.propTypes = {
-  activeButton: PropTypes.number,
+  // 值是数字（症状等级）、字符串（外观主题）或布尔（症状有无）都可能
+  activeButton: PropTypes.oneOfType([
+    PropTypes.number,
+    PropTypes.string,
+    PropTypes.bool,
+  ]),
   buttons: PropTypes.array.isRequired,
   onSelect: PropTypes.func.isRequired,
   disabled: PropTypes.bool,

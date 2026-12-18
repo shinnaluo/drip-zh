@@ -7,6 +7,7 @@ import {
   periodPredictionObservable,
   periodReminderObservable,
   periodReminderTimeObservable,
+  pregnancyObservable,
   toReminderTime,
 } from '../local-storage'
 import cycleModule from '../lib/cycle'
@@ -33,8 +34,12 @@ const getContent = (prediction: string[]): ReminderContent => ({
   importance: AndroidImportance.DEFAULT,
 })
 
+// 孕期不排经期提醒：首页、日历、统计在怀孕模式里都把月经信息收起来了，
+// 唯独通知还在按旧周期算「预计经期」，等于一天说一套
 const isReminderEnabled = (): boolean =>
-  periodPredictionObservable.value && periodReminderObservable.value?.enabled
+  periodPredictionObservable.value &&
+  periodReminderObservable.value?.enabled &&
+  !pregnancyObservable.value?.enabled
 
 const PERIOD_REMINDER_IDS: ReminderId[] = ['period', 'period2', 'period3']
 

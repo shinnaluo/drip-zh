@@ -2,12 +2,16 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { TouchableOpacity } from 'react-native'
 import moment from 'moment'
+import { useTranslation } from 'react-i18next'
 
 import { getCycleDay } from '../../db'
 
 import SymptomCell from './symptom-cell'
 import TemperatureColumn from './temperature-column'
 import CycleDayLabel from './cycle-day-label'
+import { formatDateForShortText } from '../helpers/format-date'
+
+import { LocalDate } from '@js-joda/core'
 
 import {
   symptomColorMethods,
@@ -29,7 +33,9 @@ const DayColumn = ({
   isFertileWindow,
   cycleDayNumber,
 }) => {
+  const { t } = useTranslation()
   const momentDate = moment(dateString)
+  const labelDate = formatDateForShortText(LocalDate.parse(dateString))
   const isWeekend = momentDate.day() === 0 || momentDate.day() === 6
   const cycleDayData = getCycleDay(dateString)
   let data = {}
@@ -70,8 +76,18 @@ const DayColumn = ({
     navigate('CycleDay')
   }
 
+  // 柱子上只有图标和日期数字，读屏时得说出「几月几日、周期第几天」
+  const dayLabel = cycleDayNumber
+    ? t('chart.day.accessibility', { date: labelDate, day: cycleDayNumber })
+    : t('chart.day.accessibilityNoDay', { date: labelDate })
+
   return (
-    <TouchableOpacity onPress={() => onDaySelect(dateString)} activeOpacity={1}>
+    <TouchableOpacity
+      accessibilityLabel={dayLabel}
+      accessibilityRole="button"
+      activeOpacity={1}
+      onPress={() => onDaySelect(dateString)}
+    >
       {shouldShowTemperatureColumn && (
         <TemperatureColumn
           horizontalLinePosition={fhmAndLtl.drawLtlAt}
