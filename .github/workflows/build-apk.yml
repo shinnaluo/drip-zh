@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.10.zh"
+  APP_VERSION: "2.0.11.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "1b35049b3169214b85abfb0dbd1c078c9382ca90e438c387a2024a90d3faf256  src.zip" | sha256sum -c -
+          echo "91a3628008c3a3e40e485bf58382b832bd71c970d8b75e6a3dbc65348c725a30  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.10.zh"' drip/package.json
-          grep -q '"versionCode": 109' drip/package.json
+          grep -q '"version": "2.0.11.zh"' drip/package.json
+          grep -q '"versionCode": 110' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -57,6 +57,15 @@ jobs:
           grep -q '<Button block onPress={startSettingPassword}>' drip/src/components/settings/password/create.js
           grep -q '<Button block onPress={savePeriodStart} size="large">' drip/src/components/quick-record.js
           test -f drip/src/test/action-button-width.spec.js
+          # 预测范围文案必须和算法口径一致，异常提示必须对比个人中位数
+          grep -q 'BAND_QUANTILES = \[0.05, 0.95\]' drip/src/lib/cycle.js
+          ! grep -q '1\.5' drip/src/i18n/zh.json
+          ! grep -q '3 天或 5 天' drip/src/i18n/zh.json
+          grep -q '单侧最多 18 天' drip/src/i18n/zh.json
+          grep -q '{{median}}' drip/src/i18n/zh.json
+          grep -q 'median: personalMedian' drip/src/components/home.js
+          ! grep -q '>35 天' drip/src/i18n/zh.json
+          test -f drip/src/test/prediction-copy.spec.js
           # 不可逆的删除确认必须用 danger（destructive），别和「好的」同色
           grep -q "style: 'destructive'" drip/src/components/settings/data-management/delete-data.js
           grep -q "style: 'destructive'" drip/src/components/password-prompt.js
@@ -515,7 +524,7 @@ jobs:
             echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
           fi
 
-          echo "源码就绪（v55：卡片按钮通栏、并排按钮等分）"
+          echo "源码就绪（v56：预测文案与算法对齐、异常提示对比中位数、导入按钮改名）"
 
       - name: 安装 Android SDK
         run: |
