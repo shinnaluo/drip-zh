@@ -473,6 +473,8 @@
   "sideMenu.settings.reminders.temperatureReminder.noTimeSet": "设置一个每日提醒时间，提醒你测体温",
   "sideMenu.settings.reminders.temperatureReminder.notification": "该记录你的晨起体温了",
   "sideMenu.settings.reminders.temperatureReminder.timeSet": "每日提醒已设为 {{time}}",
+  "sideMenu.settings.reminders.temperatureReminder.timeAccessibility": "提醒时间 {{time}}，点按修改",
+  "sideMenu.settings.reminders.temperatureReminder.timeLabel": "提醒时间",
   "sideMenu.settings.reminders.temperatureReminder.title": "体温提醒",
   "sideMenu.settings.title": "设置",
   "stats.bleeding.average": "平均经期",

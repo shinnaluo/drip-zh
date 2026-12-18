@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import { Platform } from 'react-native'
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native'
 import DateTimePicker from 'react-native-modal-datetime-picker'
 
 import AppSwitch from '../../common/app-switch'
+import { AppText } from '../../common/app-text'
 
 import {
   saveTempReminder,
@@ -13,6 +14,7 @@ import {
 import padWithZeros from '../../helpers/pad-time-with-zeros'
 
 import { useTranslation } from 'react-i18next'
+import { Colors, Sizes, Spacing } from '../../../styles'
 
 const TemperatureReminder = ({ requestPermission }) => {
   const { t } = useTranslation(null, {
@@ -46,6 +48,14 @@ const TemperatureReminder = ({ requestPermission }) => {
     setIsTimePickerVisible(false)
   }
 
+  // 打开时的时间选择框用「已存的提醒时间」预填：
+  // 以前总是拿当前时刻，想从 06:30 改成 06:00 得自己先拨回去
+  const pickerDate = (() => {
+    const [hour, minute] = (time || '').split(':').map((part) => Number(part))
+    if (Number.isNaN(hour) || Number.isNaN(minute)) return new Date()
+    return new Date(2026, 0, 1, hour, minute, 0)
+  })()
+
   const tempReminderText =
     time && isEnabled ? t('timeSet', { time }) : t('noTimeSet')
 
@@ -57,8 +67,22 @@ const TemperatureReminder = ({ requestPermission }) => {
         value={isEnabled}
         disabled={!temperatureTrackingCategoryObservable.value}
       />
+      {isEnabled && time && (
+        // 和经期提醒一样给一行可点的提醒时间：
+        // 以前只能「关掉再打开」才能改时间，还要重新过一遍通知权限
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t('timeAccessibility', { time })}
+          onPress={() => setIsTimePickerVisible(true)}
+          style={styles.timeRow}
+        >
+          <AppText style={styles.timeLabel}>{t('timeLabel')}</AppText>
+          <AppText style={styles.timeValue}>{time}</AppText>
+        </TouchableOpacity>
+      )}
       <DateTimePicker
         isVisible={isTimePickerVisible}
+        date={pickerDate}
         mode="time"
         onConfirm={onPickDate}
         onCancel={onPickDateCancel}
@@ -73,3 +97,23 @@ TemperatureReminder.propTypes = {
 }
 
 export default TemperatureReminder
+
+const styles = StyleSheet.create({
+  timeLabel: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small + 1,
+  },
+  timeRow: {
+    alignItems: 'center',
+    borderTopColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: Spacing.small,
+    paddingVertical: Spacing.small,
+  },
+  timeValue: {
+    color: Colors.accent,
+    fontSize: Sizes.small + 1,
+  },
+})
