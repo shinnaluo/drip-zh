@@ -1,7 +1,7 @@
 {
   "name": "drip.",
-  "version": "1.2611.64.zh",
-  "versionCode": 96,
+  "version": "1.2611.65.zh",
+  "versionCode": 97,
   "packageManager": "pnpm@10.33.0",
   "contributors": [
     "Julia Friesel <julia.friesel@gmail.com>",
