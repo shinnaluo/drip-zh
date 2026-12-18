@@ -23,7 +23,7 @@ HorizontalGrid.propTypes = {
 const styles = StyleSheet.create({
   line: {
     borderStyle: 'solid',
-    borderBottomColor: Colors.grey,
+    borderBottomColor: Colors.inkSoft,
     borderBottomWidth: CHART_GRID_LINE_HORIZONTAL_WIDTH,
     left: CHART_Y_AXIS_WIDTH,
     position: 'absolute',

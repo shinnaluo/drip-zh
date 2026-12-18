@@ -59,7 +59,7 @@ export const ErrorView = ({ error, onRetry }: Props) => {
 
 const styles = StyleSheet.create({
   detail: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
   },
 })

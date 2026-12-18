@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small,
   },
   legendText: {
-    color: Colors.greyDark,
+    color: Colors.ink,
     fontFamily: Fonts.main.fontFamily,
     fontSize: Sizes.small,
   },

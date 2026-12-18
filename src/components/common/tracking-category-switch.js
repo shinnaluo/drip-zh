@@ -9,7 +9,7 @@ import { getSymptomIcon } from '../helpers/symptom-icon'
 import { Colors, Containers, Radius, Sizes, Spacing } from '../../styles'
 
 const TrackingCategorySwitch = ({ onToggle, symptom, text, value }) => {
-  const trackColor = { false: Colors.greyLight, true: Colors.accent }
+  const trackColor = { false: Colors.inkFaint, true: Colors.accent }
   const iconColor = value ? Colors.accent : Colors.inkFaint
 
   return (

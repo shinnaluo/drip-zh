@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   empty: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
     marginTop: Spacing.base,
   },
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   summary: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
     marginVertical: Spacing.small,
   },

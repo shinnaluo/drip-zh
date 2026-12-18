@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.base,
   },
   hint: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
     marginBottom: Spacing.base,
   },

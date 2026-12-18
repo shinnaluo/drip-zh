@@ -23,7 +23,7 @@ const TemperatureColumn = ({
   const backgroundColor = isFertileWindow
     ? Colors.fertileWindow
     : isWeekend
-    ? Colors.greyVeryLight
+    ? Colors.surfaceAlt
     : Colors.surface
   return (
     <View

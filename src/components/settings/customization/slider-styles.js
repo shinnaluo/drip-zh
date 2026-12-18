@@ -22,13 +22,13 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.accent,
   },
   disabledSliderAccentBackground: {
-    backgroundColor: Colors.grey,
+    backgroundColor: Colors.inkSoft,
   },
   sliderBackground: {
     backgroundColor: Colors.accentSoft,
   },
   disabledSliderBackground: {
-    backgroundColor: Colors.greyLight,
+    backgroundColor: Colors.inkFaint,
   },
   markerOffsetY: Spacing.xs,
 })

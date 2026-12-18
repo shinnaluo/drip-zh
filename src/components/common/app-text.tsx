@@ -13,7 +13,7 @@ export const AppText = ({ children, style, ...props }: TextProps) => {
 
 const styles = StyleSheet.create({
   text: {
-    color: Colors.greyDark,
+    color: Colors.ink,
     ...Typography.mainText,
   },
 })

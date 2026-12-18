@@ -35,7 +35,7 @@ export const calendarTheme = {
   textMonthFontSize: Sizes.subtitle,
   textDayHeaderFontSize: Sizes.small,
   textSectionTitleColor: Colors.inkFaint,
-  textDisabledColor: Colors.greyLight,
+  textDisabledColor: Colors.inkFaint,
 }
 
 // 预测窗口里可能混着已经过去的日期（例如一百多天没记新周期，三个窗口全在过去），

@@ -136,10 +136,10 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.xs,
   },
   symptomNameDisabled: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
   },
   symptomNameExcluded: {
-    color: Colors.greyDark,
+    color: Colors.ink,
   },
   textContainer: {
     flexDirection: 'column',
@@ -152,10 +152,10 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   textDisabled: {
-    color: Colors.greyLight,
+    color: Colors.inkFaint,
   },
   textExcluded: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
   },
 })
 

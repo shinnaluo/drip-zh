@@ -98,14 +98,14 @@ const stylesByVariant = {
       backgroundColor: Colors.accent,
     },
     buttonDisabled: {
-      backgroundColor: Colors.greyLight,
+      backgroundColor: Colors.inkFaint,
     },
     label: {
       color: Colors.onAccent,
       ...Fonts.bold,
     },
     labelDisabled: {
-      color: Colors.greyDark,
+      color: Colors.ink,
     },
   }),
   secondary: StyleSheet.create({
@@ -114,14 +114,14 @@ const stylesByVariant = {
       borderWidth: 1.5,
     },
     buttonDisabled: {
-      borderColor: Colors.greyLight,
+      borderColor: Colors.inkFaint,
     },
     label: {
       color: Colors.accent,
       ...Fonts.main,
     },
     labelDisabled: {
-      color: Colors.grey,
+      color: Colors.inkSoft,
     },
   }),
 }

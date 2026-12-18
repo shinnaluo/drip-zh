@@ -327,12 +327,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.tiny + 2,
   },
   empty: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
     marginTop: Spacing.small,
   },
   explainer: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
     marginBottom: Spacing.small,
   },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   rowHint: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: Sizes.small,
   },
   rowMain: {

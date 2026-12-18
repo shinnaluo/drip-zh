@@ -15,7 +15,7 @@ const ChartLegend = ({ height }) => {
   return (
     <View style={[styles.container, { height }]}>
       <View style={[styles.singleLabelContainer, { height: height / 2 }]}>
-        <AppIcon name="cw" color={Colors.grey} />
+        <AppIcon name="cw" color={Colors.inkSoft} />
       </View>
       <View style={[styles.singleLabelContainer, { height: height / 2 }]}>
         <AppText style={styles.text}>{t('shared.date')}</AppText>

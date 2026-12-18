@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     width: '100%',
-    backgroundColor: Colors.grey,
+    backgroundColor: Colors.inkSoft,
   },
   header: {
     ...Typography.accentOrange,

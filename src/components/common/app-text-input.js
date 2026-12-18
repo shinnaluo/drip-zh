@@ -15,7 +15,7 @@ const AppTextInput = ({
   <TextInput
     autoCapitalize={autoCapitalize}
     autoCorrect={autoCorrect}
-    placeholderTextColor={Colors.grey}
+    placeholderTextColor={Colors.inkSoft}
     style={[styles.input, style]}
     {...props}
   />
@@ -30,11 +30,11 @@ AppTextInput.propTypes = {
 const styles = StyleSheet.create({
   input: {
     backgroundColor: Colors.surface,
-    borderColor: Colors.grey,
+    borderColor: Colors.inkSoft,
     borderRadius: Radius.md,
     borderStyle: 'solid',
     borderWidth: 1,
-    color: Colors.greyDark,
+    color: Colors.ink,
     marginTop: Spacing.base,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.small,

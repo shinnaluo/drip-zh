@@ -19,7 +19,7 @@ const SymptomCell = ({
 }) => {
   const shouldDrawDot = symptomValue !== false
   // Determine the background color based on isWeekend prop
-  const backgroundColor = isWeekend ? Colors.greyVeryLight : Colors.surface
+  const backgroundColor = isWeekend ? Colors.surfaceAlt : Colors.surface
   const styleCell =
     index !== 0
       ? [
@@ -72,14 +72,14 @@ SymptomCell.propTypes = {
 
 const styles = StyleSheet.create({
   cell: {
-    borderBottomColor: Colors.grey,
+    borderBottomColor: Colors.inkSoft,
     borderBottomWidth: CHART_GRID_LINE_HORIZONTAL_WIDTH,
-    borderLeftColor: Colors.grey,
+    borderLeftColor: Colors.inkSoft,
     borderLeftWidth: CHART_GRID_LINE_HORIZONTAL_WIDTH,
     ...Containers.centerItems,
   },
   topBorder: {
-    borderTopColor: Colors.grey,
+    borderTopColor: Colors.inkSoft,
     borderTopWidth: CHART_GRID_LINE_HORIZONTAL_WIDTH,
   },
   dot: {

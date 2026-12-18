@@ -57,7 +57,7 @@ const Temperature = ({ data, date, save }) => {
 
   const { time } = data
 
-  const inputStyle = { color: Colors.greyDark }
+  const inputStyle = { color: Colors.ink }
   const outOfRangeWarning = getTemperatureOutOfRangeMessage(temperature)
 
   return (

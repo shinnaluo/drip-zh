@@ -32,11 +32,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.base,
   },
   text: {
-    color: Colors.greyDark,
+    color: Colors.ink,
     paddingLeft: Spacing.small,
   },
   textLight: {
-    color: Colors.greyLight,
+    color: Colors.inkFaint,
   },
 })
 

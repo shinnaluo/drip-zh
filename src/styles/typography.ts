@@ -89,12 +89,12 @@ export default {
     ...label,
   },
   labelBold: {
-    color: Colors.greyDark,
+    color: Colors.ink,
     fontWeight: 'bold',
     ...label,
   },
   labelLight: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
     fontSize: sizes.footnote,
   },
   subtitle: {

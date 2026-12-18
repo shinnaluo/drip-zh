@@ -119,10 +119,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   greyText: {
-    color: Colors.grey,
+    color: Colors.inkSoft,
   },
   disabledBox: {
-    borderColor: Colors.grey,
+    borderColor: Colors.inkSoft,
     backgroundColor: Colors.turquoiseLight,
   },
 })

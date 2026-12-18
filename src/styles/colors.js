@@ -35,11 +35,8 @@ export default {
   shadow: 'rgba(0, 0, 0, 0.25)',
   surface: c('app_surface'),
 
-  // 旧键名（保留，兼容现有引用）
-  greyDark: c('app_ink'),
-  grey: c('app_ink_soft'),
-  greyLight: c('app_ink_faint'),
-  greyVeryLight: c('app_grey_very_light'),
+  // 周末列 / 备用面板底色
+  surfaceAlt: c('app_grey_very_light'),
   fertileWindow: c('app_fertile_window'),
   orange: c('app_orange'),
   // 图表走 SVG，必须用静态色值（SVG 不认平台动态颜色）
