@@ -21,6 +21,7 @@ import {
   readBackup,
   readBackupSettings,
   applyBackupSettings,
+  pruneBackups,
   removeBackup,
 } from './backup'
 import {
@@ -88,7 +89,14 @@ const BackupList = ({ setIsLoading }) => {
     const index = BACKUP_LIMIT_OPTIONS.indexOf(summary.max)
     const next = BACKUP_LIMIT_OPTIONS[(index + 1) % BACKUP_LIMIT_OPTIONS.length]
     await saveBackupLimit(next)
-    setSummary(await getBackupSummary())
+    // 上限调小立刻按新上限裁剪，并把列表一起刷新：
+    // 以前只刷新摘要数字，列表里还挂着 10 份、摘要写「最多 3 份」
+    try {
+      await pruneBackups()
+    } catch {
+      // 裁剪失败不阻断，摘要仍按实际份数显示
+    }
+    await load()
   }
 
   const restore = async (file) => {
@@ -209,15 +217,23 @@ const BackupList = ({ setIsLoading }) => {
   }
 
   const confirmRestore = (file) => {
-    showDialog(t('confirmTitle'), t('confirmMessage'), [
-      { text: t('cancel'), style: 'cancel' },
-      {
-        text: t('confirm'),
-        style: 'destructive',
-        onPress: () =>
-          hasEncryptionObservable.value ? setPendingFile(file) : restore(file),
-      },
-    ])
+    // 恢复是不可撤销的：至少让用户看清是哪一份（时间），
+    // 以前只说「会用这份备份覆盖」，列表里有 3 份时无从核对
+    showDialog(
+      t('confirmTitle'),
+      t('confirmMessage', { name: formatStamp(file.name) }),
+      [
+        { text: t('cancel'), style: 'cancel' },
+        {
+          text: t('confirm'),
+          style: 'destructive',
+          onPress: () =>
+            hasEncryptionObservable.value
+              ? setPendingFile(file)
+              : restore(file),
+        },
+      ]
+    )
   }
 
   return (

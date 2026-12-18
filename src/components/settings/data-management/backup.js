@@ -8,6 +8,11 @@ import {
 } from '../../../lib/import-export/settings-line'
 import { getCycleDaysSortedByDate, mapRealmObjToJsObj } from '../../../db'
 import { backupLimitObservable } from '../../../local-storage'
+import {
+  selectBackupsToPrune,
+  sortBackupsDesc,
+  stampOf,
+} from '../../../lib/import-export/backup-retention'
 import { EXPORT_FILE_NAME } from './constants'
 
 export const BACKUP_DIR = `${fs.DocumentDirectoryPath}/backups`
@@ -37,10 +42,9 @@ export function getSettingsPath(stamp) {
 }
 
 // 从备份文件名里还原出时间戳，用来配对同名设置文件
+// 兼容老文件（到分钟）和新文件（到秒）；规则在 backup-retention 里单测
 export function getStampFromBackupName(name) {
-  // 兼容老文件（到分钟）和新文件（到秒）
-  const match = name.match(/backup-(\d{8}T\d{4}(?:\d{2})?)/)
-  return match ? match[1] : null
+  return stampOf(name) || null
 }
 
 // 当前安装的全部设置快照（不含与加密绑定的两项）
@@ -86,19 +90,38 @@ export async function autoBackup() {
   await fs.writeFile(`${BACKUP_DIR}/${fileName}`, csvWithSettings, 'utf8')
   await backupSettings(stamp)
 
+  await pruneBackups()
+
+  return fileName
+}
+
+// 按当前上限裁剪旧备份（连同配对的设置快照）。
+// 写完新备份要调，把设置里的份数从 10 调回 3 时也要调：
+// 以前只有「下一次备份」才顺手裁剪，用户把上限调小后列表长期写着
+// 「已存 10 / 最多 3 份」，两个数字自相矛盾
+export async function pruneBackups() {
   const files = (await listBackups()).filter((file) =>
     file.name.endsWith('.csv')
   )
-  for (const file of files.slice(getBackupLimit())) {
-    await fs.unlink(file.path)
+  const removed = []
+  for (const file of selectBackupsToPrune(files, getBackupLimit())) {
+    try {
+      await fs.unlink(file.path)
+    } catch {
+      // 单个文件删不掉不影响其余裁剪
+    }
     const fileStamp = getStampFromBackupName(file.name)
     const settingsPath = fileStamp ? getSettingsPath(fileStamp) : null
     if (settingsPath && (await fs.exists(settingsPath))) {
-      await fs.unlink(settingsPath)
+      try {
+        await fs.unlink(settingsPath)
+      } catch {
+        // 同上
+      }
     }
+    removed.push(file.name)
   }
-
-  return fileName
+  return removed
 }
 
 // 「清空所有数据」时配合调用：把历史备份一起清掉，只留刚刚生成的那一份安全备份。
@@ -119,9 +142,9 @@ export async function clearBackupsExcept(keepFileName) {
 export async function listBackups() {
   if (!(await fs.exists(BACKUP_DIR))) return []
   const files = await fs.readDir(BACKUP_DIR)
-  return files
-    .filter((file) => file.name.endsWith('.csv'))
-    .sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
+  // 排序交给 backup-retention：没有 mtime 时按文件名时间戳兜底，
+  // 保证「从新到旧」这份列表和裁剪用的是同一套顺序
+  return sortBackupsDesc(files.filter((file) => file.name.endsWith('.csv')))
 }
 
 export async function readBackup(path) {

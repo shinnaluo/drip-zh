@@ -44,7 +44,10 @@ const DeleteData = ({
 
     showDialog(t('dialog.title'), t('dialog.message'), [
       {
+        // 全 App 最不可逆的一步：跟上轮「删除并导入」一样用 danger 深一档，
+        // 以前是普通粉底，和「好的」长得一模一样
         text: t('dialog.confirm'),
+        style: 'destructive',
         onPress: onAlertConfirmation,
       },
       {

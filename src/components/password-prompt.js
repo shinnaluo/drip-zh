@@ -56,7 +56,10 @@ const PasswordPrompt = ({ enableShowApp }) => {
     showDialog(t('deleteDataDialog.title'), t('deleteDataDialog.text'), [
       cancelButton,
       {
+        // 这一步真的会删库：跟「清空所有数据」一样用 danger，
+        // 别让「是的，我确定」长得和普通确认一样
         text: t('deleteDataDialog.confirm'),
+        style: 'destructive',
         onPress: onDeleteDataConfirmation,
       },
     ])
