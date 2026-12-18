@@ -1,5 +1,5 @@
 import React from 'react'
-import { Platform, StyleSheet, Switch, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native'
 import PropTypes from 'prop-types'
 
 import { AppText } from './app-text'
@@ -10,11 +10,17 @@ const AppSwitch = ({ onToggle, text, value, disabled }) => {
   // 开关是「操作」，不是数据：轨道色跟其它选中态一样用 accent。
   // 以前用青绿（图表数据序列的色），整个 App 只有这一处非粉的主色
   const trackColor = { true: Colors.accent }
+  // 开关本体只有右侧一小块，说明文字占了大半行却点不动；
+  // 整行可点更符合手机上的习惯。读屏仍只读 Switch 那一个节点。
+  const toggleFromText = () => {
+    if (disabled) return
+    onToggle(!value)
+  }
   return (
     <View style={styles.container}>
-      <View style={styles.textContainer}>
+      <Pressable onPress={toggleFromText} style={styles.textContainer}>
         <AppText>{text}</AppText>
-      </View>
+      </Pressable>
       <Switch
         accessibilityLabel={text}
         accessibilityRole="switch"

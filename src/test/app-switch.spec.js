@@ -1,6 +1,6 @@
 import React from 'react'
 import { Switch } from 'react-native'
-import { render } from '@testing-library/react-native'
+import { fireEvent, render } from '@testing-library/react-native'
 
 import AppSwitch from '../components/common/app-switch'
 import { Colors } from '../styles'
@@ -23,5 +23,23 @@ describe('AppSwitch', () => {
       checked: false,
       disabled: true,
     })
+  })
+
+  test('点说明文字也能切换，不只是右侧开关', () => {
+    const onToggle = jest.fn()
+    const { getByText } = render(
+      <AppSwitch onToggle={onToggle} text="体温提醒" value={false} />
+    )
+    fireEvent.press(getByText('体温提醒'))
+    expect(onToggle).toHaveBeenCalledWith(true)
+  })
+
+  test('禁用时点文字不触发切换', () => {
+    const onToggle = jest.fn()
+    const { getByText } = render(
+      <AppSwitch onToggle={onToggle} text="体温提醒" value={false} disabled />
+    )
+    fireEvent.press(getByText('体温提醒'))
+    expect(onToggle).not.toHaveBeenCalled()
   })
 })
