@@ -67,17 +67,16 @@ export default {
     ...accentTextSmall,
     color: Colors.orange,
   },
-  // 名字里的 Purple 是历史包袱：这几个「大数字」一直是墨色，
-  // 统计页的概览数字和房事天数是同一套排版
-  accentPurpleBig: {
+  // 统计页的「大数字」：概览数字和房事天数共用一套排版，颜色永远跟正文墨色走
+  accentInkBig: {
     ...accentTextBig,
     color: Colors.ink,
   },
-  accentPurpleGiant: {
+  accentInkGiant: {
     ...accentTextGiant,
     color: Colors.ink,
   },
-  accentPurpleHuge: {
+  accentInkHuge: {
     ...accentTextHuge,
     color: Colors.ink,
   },
@@ -114,13 +113,6 @@ export default {
     ...fonts.bold,
     fontSize: sizes.title,
     letterSpacing: -0.4,
-  },
-  sectionLabel: {
-    color: Colors.inkFaint,
-    ...fonts.bold,
-    fontSize: sizes.footnote,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
   },
   body: {
     color: Colors.inkSoft,

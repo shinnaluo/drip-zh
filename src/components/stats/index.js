@@ -198,13 +198,11 @@ const StatsContent = ({
             <AppText
               numberOfLines={1}
               ellipsizeMode="clip"
-              style={styles.accentPurpleGiant}
+              style={styles.accentInkGiant}
             >
               {mean}
             </AppText>
-            <AppText style={styles.accentPurpleHuge}>
-              {t('overview.days')}
-            </AppText>
+            <AppText style={styles.accentInkHuge}>{t('overview.days')}</AppText>
           </ImageBackground>
           <AppText style={styles.accentOrange}>{t('overview.average')}</AppText>
         </View>
@@ -253,12 +251,12 @@ const styles = StyleSheet.create({
     ...Typography.accentOrange,
     fontSize: scale(Sizes.small),
   },
-  accentPurpleGiant: {
-    ...Typography.accentPurpleGiant,
+  accentInkGiant: {
+    ...Typography.accentInkGiant,
     marginTop: scale(Spacing.base * -2),
   },
-  accentPurpleHuge: {
-    ...Typography.accentPurpleHuge,
+  accentInkHuge: {
+    ...Typography.accentInkHuge,
     marginTop: scale(Spacing.base * -1),
   },
   bodyOverview: {

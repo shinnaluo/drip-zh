@@ -1,13 +1,14 @@
 import { ViewStyle } from 'react-native'
 
 import Colors from './colors'
+import Radius from './radius'
 import Spacing from './spacing'
 
 export default {
   box: {
     backgroundColor: Colors.surface,
     borderColor: Colors.border,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     borderWidth: 1,
     marginRight: Spacing.small,
     marginTop: Spacing.small,
@@ -20,7 +21,7 @@ export default {
   },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
+    borderRadius: Radius.card,
     paddingHorizontal: Spacing.large - 2,
     paddingVertical: Spacing.large - 2,
     shadowColor: Colors.ink,

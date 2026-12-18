@@ -29,7 +29,7 @@ Row.propTypes = {
 
 const Cell = ({ content, prefix, isLeft, hasAsterisk }) => {
   const styleContainer = isLeft ? styles.cellLeft : styles.cellRight
-  const styleText = isLeft ? styles.accentPurpleBig : styles.accentOrange
+  const styleText = isLeft ? styles.accentInkBig : styles.accentOrange
   const numberOfLines = isLeft ? 1 : 2
   const ellipsizeMode = isLeft ? 'clip' : 'tail'
 
@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small,
     margin: Spacing.sm,
   },
-  accentPurpleBig: {
-    ...Typography.accentPurpleBig,
+  accentInkBig: {
+    ...Typography.accentInkBig,
     marginRight: Spacing.tiny,
   },
   cellLeft: {

@@ -4,6 +4,7 @@ const Radius = {
   xs: 4,
   sm: 8,
   md: 12,
+  card: 20,
   lg: 16,
   xl: 24,
   pill: 999,
