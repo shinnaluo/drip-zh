@@ -113,13 +113,6 @@ export default {
     fontSize: sizes.title,
     letterSpacing: -0.4,
   },
-  display: {
-    color: Colors.ink,
-    ...fonts.bold,
-    fontSize: sizes.display,
-    letterSpacing: -1.5,
-    lineHeight: scale(58),
-  },
   sectionLabel: {
     color: Colors.inkFaint,
     ...fonts.bold,

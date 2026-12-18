@@ -73,9 +73,15 @@ const SymptomBox = ({
           />
         </View>
         <View style={styles.textContainer}>
-          <AppText style={symptomNameStyle}>{t(symptom)}</AppText>
+          <AppText maxFontSizeMultiplier={1.2} style={symptomNameStyle}>
+            {t(symptom)}
+          </AppText>
           {symptomDataToDisplay ? (
-            <AppText style={textStyle} numberOfLines={3}>
+            <AppText
+              maxFontSizeMultiplier={1.2}
+              numberOfLines={3}
+              style={textStyle}
+            >
               {symptomDataToDisplay}
             </AppText>
           ) : null}

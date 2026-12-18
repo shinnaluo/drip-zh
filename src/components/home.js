@@ -351,7 +351,9 @@ const Home = ({ navigate, setDate }) => {
           </AppText>
           {cycleDayNumber ? (
             <View style={styles.heroNumberRow}>
-              <AppText style={styles.heroNumber}>{cycleDayNumber}</AppText>
+              <AppText maxFontSizeMultiplier={1.3} style={styles.heroNumber}>
+                {cycleDayNumber}
+              </AppText>
               <AppText style={styles.heroUnit}>
                 {t('labels.home.dayUnit')}
               </AppText>
@@ -701,7 +703,8 @@ const styles = StyleSheet.create({
     ...Fonts.bold,
     fontSize: Sizes.display,
     letterSpacing: -2,
-    lineHeight: Sizes.display + 8,
+    // 不写死行高：字号会跟着系统字体设置放大，写死 60 时 1.5 倍字号是 78，
+    // 安卓会把上下笔画切掉。让行高按字体度量走，配合 1.3 倍上限
   },
   heroNumberRow: {
     alignItems: 'flex-end',
