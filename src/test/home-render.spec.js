@@ -9,6 +9,7 @@ import {
   periodPredictionObservable,
   pregnancyObservable,
   temperatureTrackingCategoryObservable,
+  trackingModeObservable,
 } from '../local-storage'
 
 // 首页曾经因为 getFertilityStatusForDay 返回 undefined 而整页崩溃：
@@ -45,6 +46,7 @@ describe('Home', () => {
     temperatureTrackingCategoryObservable.set(true)
     periodPredictionObservable.set(true)
     pregnancyObservable.set({ enabled: false, lmp: null })
+    trackingModeObservable.set('track')
   })
 
   it('renders with fertility tracking on but no symptom data', () => {
@@ -80,6 +82,26 @@ describe('Home', () => {
     expect(queryByText(i18n.t('labels.home.emptyTitle'))).toBeNull()
 
     mockCycleStarts = []
+  })
+
+  // 避孕参考模式下「算不出来」必须说话：以前整张卡片不渲染，
+  // 顶栏写着「避孕参考」，今天高风险还是低风险却一个字都没有
+  it('explains why the avoid assessment is missing when tracking is off', () => {
+    trackingModeObservable.set('avoid')
+    fertilityTrackingObservable.set(false)
+    const { getByText } = render(<Home {...props} />)
+
+    getByText(i18n.t('labels.home.avoidUnavailableTrackingTitle'))
+  })
+
+  it('explains the missing avoid assessment when there is not enough data', () => {
+    trackingModeObservable.set('avoid')
+    const { getByText, queryByText } = render(<Home {...props} />)
+
+    getByText(i18n.t('labels.home.avoidUnavailableDataTitle'))
+    expect(
+      queryByText(i18n.t('labels.home.avoidUnavailableTrackingTitle'))
+    ).toBeNull()
   })
 
   it('renders with database keys mapping', () => {

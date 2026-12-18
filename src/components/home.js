@@ -165,6 +165,14 @@ const Home = ({ navigate, setDate }) => {
       : null
   const isAvoidHighRisk =
     daysToOvulation !== null && isAvoidOffsetInWindow(daysToOvulation)
+  // 避孕参考模式下「算不出来」也必须说话：以前卡片整块不渲染，
+  // 用户只看到顶栏写着「避孕参考」，今天高风险还是低风险一个字都没有
+  const avoidUnavailableReason =
+    mode === 'avoid' && !isPregnancyMode && daysToOvulation === null
+      ? isFertilityTrackingEnabled
+        ? 'noCycleData'
+        : 'trackingOff'
+      : null
 
   // 怀孕模式：孕周 = (今天 - 末次月经第一天) / 7，预产期 = 末次月经 + 280 天
   // 孕周 / 预产期：逻辑在 helpers/home.js，可单独测试
@@ -504,6 +512,24 @@ const Home = ({ navigate, setDate }) => {
             </AppText>
           </View>
         )}
+
+      {avoidUnavailableReason && (
+        <View style={styles.card}>
+          <AppText style={styles.cardLabel}>
+            {avoidUnavailableReason === 'trackingOff'
+              ? t('labels.home.avoidUnavailableTrackingTitle')
+              : t('labels.home.avoidUnavailableDataTitle')}
+          </AppText>
+          <AppText style={styles.cardBody}>
+            {avoidUnavailableReason === 'trackingOff'
+              ? t('labels.home.avoidUnavailableTrackingText')
+              : t('labels.home.avoidUnavailableDataText')}
+          </AppText>
+          <AppText style={[styles.cardHint, styles.cardWarning]}>
+            {t('labels.home.avoidUnavailableNotice')}
+          </AppText>
+        </View>
+      )}
 
       {needsFertilitySymptoms && (
         <View style={styles.card}>
