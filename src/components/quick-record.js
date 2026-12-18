@@ -27,7 +27,12 @@ const QuickRecord = ({ navigate, setDate }) => {
   const yesterdayDateString = LocalDate.parse(todayDateString)
     .minusDays(1)
     .toString()
-  const [targetDate, setTargetDate] = useState(todayDateString)
+  // 选的是「哪天」这件事本身要跟着日期走：以前存绝对日期，
+  // 页面开着跨过零点后「今天」这一格已经指向新的一天，
+  // 选中的却还是昨天，一点保存就记错日子
+  const [targetKey, setTargetKey] = useState('today')
+  const targetDate =
+    targetKey === 'today' ? todayDateString : yesterdayDateString
   // 「记录项目」里关掉的项，这一页就不该再给入口：
   // 从前关掉「房事」后这里仍能一键写进库，关掉「体温」后点进来
   // 落到一个没有体温输入框的页面，两条路都是死路
@@ -35,8 +40,13 @@ const QuickRecord = ({ navigate, setDate }) => {
   const isTemperatureEnabled = isSymptomToggleOn('temperature')
 
   const dateOptions = [
-    { value: todayDateString, label: t('labels.quickRecord.dateToday') },
     {
+      key: 'today',
+      value: todayDateString,
+      label: t('labels.quickRecord.dateToday'),
+    },
+    {
+      key: 'yesterday',
       value: yesterdayDateString,
       label: t('labels.quickRecord.dateYesterday'),
     },
@@ -68,7 +78,7 @@ const QuickRecord = ({ navigate, setDate }) => {
 
   // 只有「今天 / 昨天」两个选项，提示里直接用相对说法，比印个日期好读
   const targetLabel =
-    targetDate === todayDateString
+    targetKey === 'today'
       ? t('labels.quickRecord.dateToday')
       : t('labels.quickRecord.dateYesterday')
 
@@ -103,7 +113,7 @@ const QuickRecord = ({ navigate, setDate }) => {
   // 选中「昨天」时按钮不能还写「记录体温」：点下去却打开今天，
   // 用户会以为记到了昨天
   const temperatureLabel =
-    targetDate === todayDateString
+    targetKey === 'today'
       ? t('labels.quickRecord.temp')
       : t('labels.quickRecord.tempToday')
 
@@ -113,14 +123,14 @@ const QuickRecord = ({ navigate, setDate }) => {
         <AppText style={styles.hint}>{t('labels.quickRecord.hint')}</AppText>
         <View style={styles.dates}>
           {dateOptions.map((option) => {
-            const isActive = option.value === targetDate
+            const isActive = option.key === targetKey
 
             return (
               <TouchableOpacity
-                key={option.value}
+                key={option.key}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isActive }}
-                onPress={() => setTargetDate(option.value)}
+                onPress={() => setTargetKey(option.key)}
                 style={[styles.dateChip, isActive && styles.dateChipActive]}
               >
                 <AppText
