@@ -1,8 +1,8 @@
 # CI 构建状态
 
 - 结果: success
-- 时间: 2026-12-18 03:02:57 UTC
-- 提交: ff25ded44e4897a5aa92fee671f98b6cf72b01d9
+- 时间: 2026-12-18 03:28:01 UTC
+- 提交: a91f99ce2febf73eabfce6ce218933ca804aa30f
 
 ## 日志尾部
 ```
@@ -34,33 +34,33 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 15m 33s
+BUILD SUCCESSFUL in 13m 40s
 609 actionable tasks: 609 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.0.0/userguide/configuration_cache_enabling.html
 total 14M
--rw-r--r-- 1 runner runner  14M Dec 18 03:02 app-release.apk
-drwxr-xr-x 4 runner runner 4.0K Dec 18 03:02 baselineProfiles
--rw-r--r-- 1 runner runner  709 Dec 18 03:02 output-metadata.json
+-rw-r--r-- 1 runner runner  14M Dec 18 03:27 app-release.apk
+drwxr-xr-x 4 runner runner 4.0K Dec 18 03:27 baselineProfiles
+-rw-r--r-- 1 runner runner  709 Dec 18 03:27 output-metadata.json
 Signer #1 certificate DN: CN=drip zh, OU=personal, O=personal, L=Taizhou, ST=Zhejiang, C=CN
 Signer #1 certificate SHA-256 digest: 20d35299923fd47640d17b2ee7660c824b963c7e384b249ce1c94cad9d1a3969
 Signer #1 certificate SHA-1 digest: c17379d163a4b3b0a72c872f84201785330f279c
 Signer #1 certificate MD5 digest: a26bf898de56e88ec93b2ded14bb1bf2
-package: name='com.drip.zh' versionCode='92' versionName='1.2611.60.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.drip.zh' versionCode='93' versionName='1.2611.61.zh' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 application-label:'例假管家'
 launchable-activity: name='com.drip.MainActivity'  label='例假管家' icon=''
 native-code: 'arm64-v8a'
 14M	drip/android/app/build/outputs/apk/release/app-release.apk
-https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.60.zh
-title:	例假管家 1.2611.60.zh
-tag:	v1.2611.60.zh
+https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.61.zh
+title:	例假管家 1.2611.61.zh
+tag:	v1.2611.61.zh
 draft:	false
 prerelease:	false
 immutable:	false
 author:	github-actions[bot]
-created:	2026-12-18T02:45:33Z
-published:	2026-12-18T03:02:57Z
-url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.60.zh
-asset:	drip-zh-1.2611.60.zh.apk
+created:	2026-12-18T03:12:33Z
+published:	2026-12-18T03:28:00Z
+url:	https://github.com/shinnaluo/drip-zh/releases/tag/v1.2611.61.zh
+asset:	drip-zh-1.2611.61.zh.apk
 --
 - 修复：体温输入框清空后保存，会把 0 ℃ 写进库（Number('') === 0），图表被拉到 0、3 over 6 判定被污染；现在空值等于删除，非数字一律不写
 - 修复：「关于」页正文让用户去看「常见问题页面」，而那个入口早已删掉；改为指向「设置 → 数据 → 导出 / 备份」
