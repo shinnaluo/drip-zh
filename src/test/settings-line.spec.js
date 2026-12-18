@@ -41,4 +41,23 @@ describe('settings-line', () => {
     expect(settings).toBeNull()
     expect(csv.trim()).toBe(CSV)
   })
+
+  it('keeps a note line that happens to start with #settings', () => {
+    // 备注可以多行：用户真的写了以 #settings 开头的一行，不能被当成设置行删掉
+    const csvWithNote =
+      'date,note\n2026-12-01,"第一天\n#settings 是我随手写的"\n2026-12-02,ok'
+    const { csv, settings } = splitSettingsLine(csvWithNote)
+
+    expect(settings).toBeNull()
+    expect(csv).toBe(csvWithNote)
+  })
+
+  it('still reads the real settings line after a multi-line note', () => {
+    const csvWithNote = 'date,note\n2026-12-01,"第一天\n#settings 是我随手写的"'
+    const withSettings = appendSettingsLine(csvWithNote, { themeMode: 'dark' })
+    const { csv, settings } = splitSettingsLine(withSettings)
+
+    expect(settings).toEqual({ themeMode: 'dark' })
+    expect(csv.trim()).toBe(csvWithNote)
+  })
 })
