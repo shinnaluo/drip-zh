@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react'
-import { LocalDate } from '@js-joda/core'
 import { ImageBackground, StyleSheet, ScrollView, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +19,7 @@ import { formatDecimal } from '../helpers/cycle-day'
 
 import { Containers, Sizes, Spacing, Typography } from '../../styles'
 import { scale } from '../../common/scale-utils'
+import { useToday } from '../../common/use-today'
 
 const image = require('../../assets/images/cycle-icon.png')
 
@@ -30,6 +30,8 @@ const Stats = ({ navigate }) => {
   // 点一下「查看周期详情」这种纯 state 变化都会再扫一次库。
   // 现在和日历页、图表页统一，按库版本记忆化。
   const dbVersion = getDbVersion()
+  // 「记录天数」要排除今天之后的日子，跨日边界得跟着变
+  const todayString = useToday()
   const data = useMemo(() => {
     const cycle = cycleModule()
     const cycleLengths = cycle.getAllCycleLengths()
@@ -69,7 +71,7 @@ const Stats = ({ navigate }) => {
     const allCycleDays = hasData ? getCycleDaysSortedByDate() : []
     // 未来日允许写备注（提前记下要问医生的事），但那不是「记录过的一天」，
     // 算进记录天数会让统计页凭空多一天
-    const today = LocalDate.now().toString()
+    const today = todayString
     const recordedCycleDays = allCycleDays.filter((day) => day.date <= today)
     const sexDays = recordedCycleDays.filter((day) => day.sex != null).length
     const recordedDays = recordedCycleDays.length
@@ -106,7 +108,7 @@ const Stats = ({ navigate }) => {
     }
     // dbVersion 只用来让缓存在数据变化时失效，不需要在函数体里读
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dbVersion])
+  }, [dbVersion, todayString])
 
   const {
     hasData,
