@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     paddingTop: Sizes.base,
   },
   marker: {
-    backgroundColor: Colors.turquoiseDark,
+    backgroundColor: Colors.accent,
     borderRadius: Radius.pill,
     elevation: 4,
     height: Sizes.subtitle,
@@ -19,13 +19,13 @@ export const styles = StyleSheet.create({
     paddingTop: Sizes.base,
   },
   sliderAccentBackground: {
-    backgroundColor: Colors.turquoiseDark,
+    backgroundColor: Colors.accent,
   },
   disabledSliderAccentBackground: {
     backgroundColor: Colors.grey,
   },
   sliderBackground: {
-    backgroundColor: Colors.turquoise,
+    backgroundColor: Colors.accentSoft,
   },
   disabledSliderBackground: {
     backgroundColor: Colors.greyLight,

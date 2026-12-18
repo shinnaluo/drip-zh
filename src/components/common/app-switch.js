@@ -7,7 +7,9 @@ import { AppText } from './app-text'
 import { Colors, Containers, Spacing } from '../../styles'
 
 const AppSwitch = ({ onToggle, text, value, disabled }) => {
-  const trackColor = { true: Colors.turquoiseDark }
+  // 开关是「操作」，不是数据：轨道色跟其它选中态一样用 accent。
+  // 以前用青绿（图表数据序列的色），整个 App 只有这一处非粉的主色
+  const trackColor = { true: Colors.accent }
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
