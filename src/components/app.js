@@ -13,6 +13,7 @@ import { useNotifications } from '../notifications/use-notifications'
 import { useShortcuts } from '../common/use-shortcuts'
 import { DialogHost } from './common/dialog'
 import { useToday } from '../common/use-today'
+import { useKeyboardVisible } from '../common/use-keyboard-visible'
 import { advanceSelectedDate } from '../common/advance-today'
 
 const App = ({ restartApp }) => {
@@ -24,6 +25,9 @@ const App = ({ restartApp }) => {
   const currentPageRef = useRef(currentPage)
   currentPageRef.current = currentPage
   const pageFade = useRef(new Animated.Value(1)).current
+  // 键盘弹出时窗口会被 adjustResize 压矮，底部胶囊栏会被顶到键盘上沿，
+  // 挡在正在输入的输入框下面；这段时间让它让位
+  const isKeyboardVisible = useKeyboardVisible()
 
   // 跨零点：页面上的「今天」标记各页都接了 useToday，但这里选中的 date 以前
   // 一直停在打开应用那天，第二天点「记录体温」会写进昨天
@@ -129,7 +133,9 @@ const App = ({ restartApp }) => {
             其余页面统一用固定 key，避免无谓的重挂 */}
         <Page key={pageKey} {...pageProps} restartApp={restartApp} />
       </Animated.View>
-      <Menu currentPage={currentPage} navigate={navigateTab} />
+      {!isKeyboardVisible && (
+        <Menu currentPage={currentPage} navigate={navigateTab} />
+      )}
       {/* 应用内自绘弹窗：原生 Alert 改不了样式，统一挂在这里 */}
       <DialogHost />
     </View>
