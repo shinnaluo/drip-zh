@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { Keyboard } from 'react-native'
 import DateTimePicker from 'react-native-modal-datetime-picker'
@@ -15,7 +15,7 @@ import {
   formatTemperature,
 } from '../helpers/cycle-day'
 
-import { Colors, Containers, Sizes, Spacing } from '../../styles'
+import { Colors, Containers, Radius, Sizes, Spacing } from '../../styles'
 import { pickerDateFromTime } from '../../lib/picker-date-from-time'
 import { useTranslation } from 'react-i18next'
 
@@ -60,6 +60,12 @@ const Temperature = ({ data, date, save }) => {
   // 选择器用「这天已记下的时间」预填：不传 date 时原生选择器永远从当前时刻
   // 开始，想把 07:10 改成 07:00 得自己往回拨
   const pickerDate = pickerDateFromTime(time)
+  // 时间这一格只是个入口，不能直接输入：以前用可编辑的输入框接 onFocus，
+  // 点下去会先弹键盘（输入法还是数字键盘），可打什么都存不进去
+  const timeText = time || t('cycleDay.temperature.noTime')
+  const timeAccessibilityLabel = t('cycleDay.temperature.timeAccessibility', {
+    time: timeText,
+  })
 
   const inputStyle = { color: Colors.ink }
   const outOfRangeWarning = getTemperatureOutOfRangeMessage(temperature)
@@ -91,11 +97,17 @@ const Temperature = ({ data, date, save }) => {
       </Segment>
       <Segment>
         <AppText style={styles.title}>{t('cycleDay.temperature.time')}</AppText>
-        <AppTextInput
-          onFocus={onShowTimePicker}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={timeAccessibilityLabel}
+          onPress={onShowTimePicker}
+          style={styles.timeRow}
           testID="timeInput"
-          value={time}
-        />
+        >
+          <AppText style={time ? styles.timeValue : styles.timePlaceholder}>
+            {timeText}
+          </AppText>
+        </TouchableOpacity>
         <DateTimePicker
           isVisible={isTimePickerVisible}
           mode="time"
@@ -123,6 +135,23 @@ const styles = StyleSheet.create({
   },
   hintContainer: {
     marginVertical: Spacing.tiny,
+  },
+  timePlaceholder: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.base,
+  },
+  timeRow: {
+    borderColor: Colors.inkSoft,
+    borderRadius: Radius.md,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    marginTop: Spacing.base,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.small + 2,
+  },
+  timeValue: {
+    color: Colors.ink,
+    fontSize: Sizes.base,
   },
   title: {
     fontSize: Sizes.subtitle,

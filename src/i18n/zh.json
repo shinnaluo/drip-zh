@@ -549,5 +549,7 @@
   "sideMenu.settings.reminders.periodReminder.nextReminder": "下次提醒：{{date}} {{time}}。",
   "sideMenu.settings.reminders.periodReminder.reminderPassed": "这个周期的提醒时间已经过去，暂时不会再弹；下个周期开始前会自动重新排上。",
   "sideMenu.settings.reminders.periodReminder.reminderNoPrediction": "记录还不够预测经期，暂时排不上提醒。",
-  "sideMenu.settings.reminders.permissionMissing": "系统通知权限没有开启，下面的提醒不会弹出来。点这里去系统设置里打开。"
+  "sideMenu.settings.reminders.permissionMissing": "系统通知权限没有开启，下面的提醒不会弹出来。点这里去系统设置里打开。",
+  "cycleDay.temperature.noTime": "未记录",
+  "cycleDay.temperature.timeAccessibility": "体温时间 {{time}}，点按修改"
 }
