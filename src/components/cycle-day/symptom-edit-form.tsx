@@ -132,7 +132,11 @@ export const SymptomEditForm = ({
   }
 
   return (
-    <ScrollView keyboardDismissMode="on-drag">
+    <ScrollView
+      keyboardDismissMode="on-drag"
+      // 备注框正弹着键盘时点「保存」不该被吞掉去收键盘
+      keyboardShouldPersistTaps="handled"
+    >
       {symptom === 'temperature' && (
         <Temperature
           data={data}

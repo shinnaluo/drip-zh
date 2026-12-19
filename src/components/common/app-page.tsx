@@ -26,6 +26,10 @@ const AppPage = ({
     <View style={styles.container}>
       <ScrollView
         contentContainerStyle={[styles.scrollView, contentContainerStyle]}
+        // 默认的 'never' 会把「键盘正弹着时的第一下点击」吃掉去收键盘：
+        // 备注搜索一进页就 autoFocus，点一条结果要按两下才进得去，
+        // 症状/体温页里点「保存」也一样
+        keyboardShouldPersistTaps="handled"
         style={scrollViewStyle}
       >
         {Boolean(title) && <AppText style={styles.title}>{title}</AppText>}
