@@ -17,6 +17,18 @@ const EnterNewPassword = ({ changeEncryptionAndRestart }) => {
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const [hasError, setHasError] = useState(false)
 
+  // 红字要跟着输入走：以前改对了「两次输入的密码不一致」还挂在屏幕上，
+  // 直到再按一次保存才消失
+  const onChangePassword = (text) => {
+    setPassword(text)
+    setHasError(false)
+  }
+
+  const onChangePasswordConfirmation = (text) => {
+    setPasswordConfirmation(text)
+    setHasError(false)
+  }
+
   const savePassword = () => {
     if (password !== passwordConfirmation) {
       setHasError(true)
@@ -31,14 +43,14 @@ const EnterNewPassword = ({ changeEncryptionAndRestart }) => {
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={150}>
       <AppTextInput
-        onChangeText={setPassword}
+        onChangeText={onChangePassword}
         placeholder={t('password.changePassword.placeholder')}
         textContentType="password"
         value={password}
         secureTextEntry={true}
       />
       <AppTextInput
-        onChangeText={setPasswordConfirmation}
+        onChangeText={onChangePasswordConfirmation}
         placeholder={t('password.changePassword.placeholderConfirmation')}
         textContentType="password"
         value={passwordConfirmation}

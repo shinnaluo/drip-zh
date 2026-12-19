@@ -17,12 +17,20 @@ const ConfirmWithPassword = ({ onSuccess, onCancel }) => {
 
   const checkPassword = async () => {
     const hash = new SHA512().hex(password)
+    // openDb 用「返回 false」表示密钥不对（解锁页也是这么判的），不是抛异常。
+    // 以前这里只写 catch，等于把 false 当成功：输错当前密码照样进入
+    // 「设置新密码」，删除密码那一步更是输什么都放行。
+    let isUnlocked = false
     try {
-      await openDb(hash)
-      onSuccess()
+      isUnlocked = await openDb(hash)
     } catch {
-      onIncorrectPassword()
+      isUnlocked = false
     }
+    if (!isUnlocked) {
+      onIncorrectPassword()
+      return
+    }
+    onSuccess()
   }
 
   const onIncorrectPassword = () => {
@@ -33,6 +41,7 @@ const ConfirmWithPassword = ({ onSuccess, onCancel }) => {
         {
           text: t('shared.cancel'),
           onPress: onCancel,
+          style: 'cancel',
         },
         {
           text: t('shared.tryAgain'),
