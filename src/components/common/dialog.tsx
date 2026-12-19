@@ -131,7 +131,11 @@ export function DialogHost() {
           <View style={[styles.buttons, isRow && styles.buttonsRow]}>
             {(isRow ? [...cancelFirst, ...actions] : buttons).map(
               (button, index) => (
-                <View key={`${button.text}-${index}`} style={styles.buttonSlot}>
+                <View
+                  key={`${button.text}-${index}`}
+                  style={isRow ? styles.buttonSlotRow : styles.buttonSlot}
+                  testID={`dialog-button-slot-${index}`}
+                >
                   <Button
                     block
                     onPress={() => press(button)}
@@ -188,11 +192,17 @@ const styles = StyleSheet.create({
   buttons: {
     gap: Spacing.md,
     marginTop: Spacing.xl,
+    // 正文再长也只让上面那段滚动，按钮本身不允许被压扁
+    flexShrink: 0,
   },
   buttonsRow: {
     flexDirection: 'row',
   },
-  buttonSlot: {
+  // 只有并排时才需要 flex:1 把两枚按钮拉成等宽。
+  // 纵向排列时加 flex:1 会变成 flexBasis 0，槽位被压成零高，
+  // 按钮只剩半截露在卡片外（v2.0.13「已保存到本机」就是这样）
+  buttonSlot: {},
+  buttonSlotRow: {
     flex: 1,
   },
   button: {
