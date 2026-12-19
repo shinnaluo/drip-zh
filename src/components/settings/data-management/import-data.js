@@ -7,6 +7,10 @@ import importCsv, {
   parseCsvForImport,
 } from '../../../lib/import-export/import-from-csv'
 import { buildImportPreview } from '../../../lib/import-export/import-preview'
+import {
+  buildImportMessage,
+  fileCarriesSettings,
+} from '../../../lib/import-export/import-notice'
 import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { getCycleDaysSortedByDate } from '../../../db'
@@ -146,6 +150,9 @@ export default function ImportData({
     if (!fileContent) return
 
     let previewLine = ''
+    // 这份文件是不是带着设置快照：要连同影响面一起先说清楚，
+    // 不能等导入完成再补一句「另外恢复了 N 项设置」
+    const carriesSettings = fileCarriesSettings(fileContent)
     try {
       const incoming = await parseCsvForImport(fileContent)
       const preview = buildImportPreview(
@@ -181,9 +188,11 @@ export default function ImportData({
       },
     ]
 
-    const message = previewLine
-      ? `${t('dialog.message')}\n\n${previewLine}`
-      : t('dialog.message')
+    const message = buildImportMessage([
+      t('dialog.message'),
+      previewLine,
+      carriesSettings ? t('dialog.settingsNotice') : '',
+    ])
 
     showDialog(t('dialog.title'), message, buttons)
   }
