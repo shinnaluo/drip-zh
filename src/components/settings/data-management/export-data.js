@@ -7,6 +7,7 @@ import alertError from '../common/alert-error'
 import { EXPORT_FILE_NAME } from './constants'
 import { collectSettings } from './backup'
 import { appendSettingsLine } from '../../../lib/import-export/settings-line'
+import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
 import * as fs from '@dr.pogodin/react-native-fs'
 import { useTranslation } from 'react-i18next'
 import { saveDocuments } from '@react-native-documents/picker'
@@ -99,7 +100,8 @@ export default function ExportData({
 
   async function writeTempCsv(payload) {
     const path = `${fs.TemporaryDirectoryPath}/${payload.fileName}`
-    await fs.writeFile(path, payload.csv)
+    // 不带 BOM 的 UTF-8 到了 Excel / WPS 里会被按 GBK 解，备注中文全是乱码
+    await fs.writeFile(path, withUtf8Bom(payload.csv))
     return path
   }
 

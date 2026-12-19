@@ -13,6 +13,7 @@ import ConfirmWithPassword from '../common/confirm-with-password'
 
 import importCsv from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
 import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
 import {
   autoBackup,
@@ -188,7 +189,8 @@ const BackupList = ({ setIsLoading }) => {
     try {
       const content = await readBackup(file.path)
       const path = `${fs.TemporaryDirectoryPath}/${file.name}`
-      await fs.writeFile(path, content, 'utf8')
+      // 和「导出数据」一致带 BOM，否则这份备份拿到 Excel 里看是乱码
+      await fs.writeFile(path, withUtf8Bom(content), 'utf8')
       const [saved] = await saveDocuments({
         sourceUris: [`file://${path}`],
         mimeType: 'text/csv',
