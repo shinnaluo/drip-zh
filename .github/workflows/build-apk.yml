@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.12.zh"
+  APP_VERSION: "2.0.13.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "42c91cd5806595c8cfe52597574a1a82610f881944f4b937a476ee0cb351a3f6  src.zip" | sha256sum -c -
+          echo "6465e92536120208b7af359e9eaf06207de7443969f14591432ad2b7ed966b49  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.12.zh"' drip/package.json
-          grep -q '"versionCode": 111' drip/package.json
+          grep -q '"version": "2.0.13.zh"' drip/package.json
+          grep -q '"versionCode": 112' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -532,7 +532,110 @@ jobs:
             echo "开关标题是「经期预测」，文案里别再出现「周期预测」"; exit 1
           fi
 
-          echo "源码就绪（v57：安全备份失败不再静默、清空保留历史备份）"
+          # v58：经期提醒把「实际排到哪天」印到设置页，排程与界面共用同一份计划
+          test -f drip/src/lib/notifications/period-reminder-plan.js
+          grep -q "export function buildPeriodReminderPlan" drip/src/lib/notifications/period-reminder-plan.js
+          grep -q "buildPeriodReminderPlan(" drip/src/notifications/period.ts
+          grep -q "buildPeriodReminderPlan(" drip/src/components/settings/reminders/period-reminder.js
+          if grep -q "moment(" drip/src/notifications/period.ts; then
+            echo "经期排程又自己算日期了，设置页那张「下次提醒」会和实际排程分叉"; exit 1
+          fi
+          grep -q "periodReminder.nextReminder" drip/src/i18n/zh.json
+          grep -q "periodReminder.reminderPassed" drip/src/i18n/zh.json
+          grep -q "periodReminder.reminderNoPrediction" drip/src/i18n/zh.json
+          test -f drip/src/test/period-reminder-plan.spec.js
+
+          # v58：通知权限被拒后设置页常驻提示，不是「开关开着但一条都不弹」
+          grep -q "useNotificationPermission()" drip/src/components/settings/reminders/reminders.js
+          grep -q "reminders.permissionMissing" drip/src/i18n/zh.json
+
+          # v58：导出的 CSV 带 UTF-8 BOM，中文 Excel/WPS 不再把备注解成乱码
+          test -f drip/src/lib/import-export/csv-bom.js
+          grep -q "export function withUtf8Bom" drip/src/lib/import-export/csv-bom.js
+          grep -q "withUtf8Bom(payload.csv)" drip/src/components/settings/data-management/export-data.js
+          grep -q "withUtf8Bom(content)" drip/src/components/settings/data-management/backup-list.js
+          if grep -q "writeFile(path, payload.csv)" drip/src/components/settings/data-management/export-data.js; then
+            echo "导出又不写 BOM 了，Windows 上的 Excel 会把中文备注解码成乱码"; exit 1
+          fi
+          if grep -q "writeFile(path, content, 'utf8')" drip/src/components/settings/data-management/backup-list.js; then
+            echo "备份导出又不写 BOM 了，中文备注同样会乱码"; exit 1
+          fi
+          test -f drip/src/test/csv-bom.spec.js
+
+          # v58：体温提醒也报「下次提醒：今天/明天 HH:MM」，与经期提醒同一口径
+          test -f drip/src/lib/notifications/temperature-reminder-time.js
+          grep -q "export function getNextTemperatureReminder" drip/src/lib/notifications/temperature-reminder-time.js
+          grep -q "getNextTemperatureReminder(reminder.time)" drip/src/notifications/temperature.ts
+          if grep -q "getNextTimestamp" drip/src/notifications/temperature.ts; then
+            echo "体温排程又自写一份下次时刻，设置页显示的和实际排的会不一致"; exit 1
+          fi
+          if grep -q "from 'moment'" drip/src/notifications/temperature.ts; then
+            echo "体温排程的日期计算应该走纯函数，别再在 notifications 里直接引 moment"; exit 1
+          fi
+          grep -q "temperatureReminder.nextReminderToday" drip/src/i18n/zh.json
+          grep -q "temperatureReminder.nextReminderTomorrow" drip/src/i18n/zh.json
+          test -f drip/src/test/temperature-reminder-time.spec.js
+
+          # v58：经期提醒槽位名单只留一处，别再各写一个 3
+          test -f drip/src/lib/notifications/period-reminder-ids.ts
+          grep -q "PERIOD_REMINDER_IDS.length" drip/src/components/settings/reminders/period-reminder.js
+          if grep -q "maxReminders: 3" drip/src/components/settings/reminders/period-reminder.js; then
+            echo "槽位上限又写死 3 了，和 PERIOD_REMINDER_IDS 名单会分叉"; exit 1
+          fi
+
+          # v58：导入时拦住「形状对但不存在」的日期（否则写进库后每页解析就崩）
+          test -f drip/src/lib/import-export/is-valid-iso-date.js
+          grep -q "export const isValidIsoDate" drip/src/lib/import-export/is-valid-iso-date.js
+          grep -q "isValidIsoDate(date)" drip/src/lib/import-export/import-from-csv.js
+          if grep -q "DATE_PATTERN" drip/src/lib/import-export/import-from-csv.js; then
+            echo "导入校验又退回只看形状，2026-02-30 这种能写进库"; exit 1
+          fi
+          grep -q "import.error.impossibleDate" drip/src/i18n/zh.json
+          test -f drip/src/test/import-date-validation.spec.js
+
+          # v58：21-35 天阈值单一来源；改密码按钮不再留一个永远为假的 disabled
+          grep -q "IRREGULAR_CYCLE_MIN_DAYS = 21" drip/src/lib/cycle-length.js
+          grep -q "IRREGULAR_CYCLE_MAX_DAYS = 35" drip/src/lib/cycle-length.js
+          grep -q "export const isIrregularCycleLength" drip/src/lib/cycle-length.js
+          grep -q "cycleLengths.filter(isIrregularCycleLength)" drip/src/components/stats/index.js
+          if grep -q "length < 21" drip/src/components/stats/index.js; then
+            echo "统计页又把阈值写死了，改一处另一处不说话"; exit 1
+          fi
+          grep -q "irregularMin" drip/src/components/stats/index.js
+          grep -q "irregularMax" drip/src/components/stats/index.js
+          grep -q "短于 {{min}} 天或长于 {{max}} 天" drip/src/i18n/zh.json
+          if grep -q "currentPassword" drip/src/components/settings/password/update.js; then
+            echo "改密码页又出现了从不赋值的 currentPassword，disabled 会永远禁不掉"; exit 1
+          fi
+          test -f drip/src/test/irregular-cycle-threshold.spec.js
+
+          # v58：输当前密码必须认 openDb 的 false（以前输错也放行）
+          grep -q "isUnlocked" drip/src/components/settings/common/confirm-with-password.js
+          if grep -qE '^ *await openDb\(hash\)$' drip/src/components/settings/common/confirm-with-password.js; then
+            echo "又按「不抛异常就算对」判密码了，输错会直接进下一步"; exit 1
+          fi
+          grep -q "style: 'cancel'," drip/src/components/settings/common/confirm-with-password.js
+          grep -q "onChangePassword" drip/src/components/settings/password/enter-new-password.js
+          grep -q "onChangePasswordConfirmation" drip/src/components/settings/password/enter-new-password.js
+          test -f drip/src/test/password-confirmation.spec.js
+
+          # v58：「输新密码」这一步也要能退出去，且与上一步的取消/确认同一版式
+          grep -q "onCancel: PropTypes.func.isRequired" drip/src/components/settings/password/enter-new-password.js
+          grep -q 'variant="secondary" onPress={onCancel}' drip/src/components/settings/password/enter-new-password.js
+          grep -q "onCancel={() => setIsSettingPassword(false)}" drip/src/components/settings/password/create.js
+          grep -q "onCancel={cancelConfirmationWithPassword}" drip/src/components/settings/password/update.js
+
+          # v58：换库密钥不再「先删旧库再挪新库」，中断后能自己恢复
+          test -f drip/src/lib/db-file-swap.js
+          grep -q "export async function replaceFileWithBackup" drip/src/lib/db-file-swap.js
+          grep -q "export async function restoreBackupIfMissing" drip/src/lib/db-file-swap.js
+          grep -q "ENCRYPTION_BACKUP_FILE" drip/src/db/index.js
+          if grep -q "await fs.unlink(defaultPath)" drip/src/db/index.js; then
+            echo "换密钥又先删旧库了，中途被杀会只剩一个空库"; exit 1
+          fi
+          test -f drip/src/test/db-file-swap.spec.js
+
+          echo "源码就绪（v58：提醒/导出/导入/密码/换密钥九处闭环）"
 
       - name: 安装 Android SDK
         run: |
