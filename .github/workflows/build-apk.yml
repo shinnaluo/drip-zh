@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.14.zh"
+  APP_VERSION: "2.0.15.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "49fd6e3491ca71599eb77905e5d09e1f40bd54025011b2a88c12d1aff88b37e3  src.zip" | sha256sum -c -
+          echo "15a768a12d454e22e9f1c6f0bab07597eacf6f2133fcbc5a95e2247df7b78113  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.14.zh"' drip/package.json
-          grep -q '"versionCode": 113' drip/package.json
+          grep -q '"version": "2.0.15.zh"' drip/package.json
+          grep -q '"versionCode": 114' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -644,7 +644,60 @@ jobs:
           grep -q "flexShrink: 0" drip/src/components/common/dialog.tsx
           grep -q "dialog-button-slot-0" drip/src/test/dialog.spec.js
 
-          echo "源码就绪（v59：弹窗按钮不再被压成半截）"
+          # v60：提醒页不再一进页面就自动弹权限框；横幅要跟着开关实时出现
+          grep -q "useState(readAnyReminderOn)" drip/src/components/settings/reminders/reminders.js
+          grep -q "unsubscribers.forEach((unsubscribe) => unsubscribe())" drip/src/components/settings/reminders/reminders.js
+          grep -q 'accessibilityRole="button"' drip/src/components/settings/reminders/reminders.js
+          if grep -qE "requestPermission\(\)" drip/src/components/settings/reminders/reminders.js; then
+            echo "提醒页又自己弹权限框了：requestPermission 只能在用户打开开关时由子组件调用"; exit 1
+          fi
+
+          # v60：导入/恢复的确认框要先说清「文件里还带着设置快照」
+          test -f drip/src/lib/import-export/import-notice.js
+          grep -q "export function fileCarriesSettings" drip/src/lib/import-export/import-notice.js
+          grep -q "export function buildImportMessage" drip/src/lib/import-export/import-notice.js
+          grep -q "settingsNotice" drip/src/components/settings/data-management/import-data.js
+          grep -q "confirmMessageWithSettings" drip/src/components/settings/data-management/backup-list.js
+
+          # v60：删症状记录要先确认；没有记录时不该留一个删除键
+          grep -q "canRemove" drip/src/components/cycle-day/symptom-edit-form.tsx
+          grep -q 'variant="danger"' drip/src/components/cycle-day/symptom-edit-form.tsx
+          grep -q "removeTitle" drip/src/components/cycle-day/symptom-edit-view.tsx
+          grep -q "removeMessage" drip/src/components/cycle-day/symptom-edit-view.tsx
+
+          # v60：键盘弹出来时不把底部胶囊栏顶到键盘上沿；键盘弹着时第一下点击不能被吞
+          test -f drip/src/common/use-keyboard-visible.ts
+          grep -q "useKeyboardVisible()" drip/src/components/app.js
+          grep -q "{!isKeyboardVisible && (" drip/src/components/app.js
+          grep -q 'keyboardShouldPersistTaps="handled"' drip/src/components/common/app-page.tsx
+          grep -q 'keyboardShouldPersistTaps="handled"' drip/src/components/cycle-day/symptom-edit-form.tsx
+
+          # v60：隐私政策卡片之间要有间隔，标题交给 Segment 统一字号
+          grep -q 'title={t(`${sectionItem}.title`)}' drip/src/components/settings/privacy-policy.js
+          if grep -q "last={" drip/src/components/settings/privacy-policy.js; then
+            echo "隐私政策又把 last 传给每张卡了，卡片间隔会被抹平"; exit 1
+          fi
+
+          # v60：时间选择器要停在「这天已记下的时间」，不能永远从当前时刻开始
+          test -f drip/src/lib/picker-date-from-time.js
+          grep -q "pickerDateFromTime" drip/src/components/cycle-day/temperature.js
+          grep -q "date={pickerDate}" drip/src/components/cycle-day/temperature.js
+          grep -q "pickerDateFromTime" drip/src/components/settings/reminders/temperature-reminder.js
+
+          # v60：体温「时间」一格是按钮不是输入框（以前点下去先弹数字键盘，打字却存不进去）
+          grep -q "timeAccessibilityLabel" drip/src/components/cycle-day/temperature.js
+          grep -q "cycleDay.temperature.noTime" drip/src/components/cycle-day/temperature.js
+          grep -q "cycleDay.temperature.noTime" drip/src/i18n/zh.json
+          test -f drip/src/test/temperature-time-row.spec.js
+          test -f drip/src/test/picker-date-from-time.spec.js
+          test -f drip/src/test/privacy-policy-layout.spec.js
+          test -f drip/src/test/keyboard-visible.spec.js
+          test -f drip/src/test/keyboard-taps.spec.js
+          test -f drip/src/test/symptom-remove-confirm.spec.js
+          test -f drip/src/test/backup-restore-message.spec.js
+          test -f drip/src/test/import-settings-notice.spec.js
+
+          echo "源码就绪（v60：体温时间可点、提醒页不抢弹框、键盘不再顶底栏）"
 
       - name: 安装 Android SDK
         run: |
