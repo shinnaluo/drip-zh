@@ -5,6 +5,13 @@ import * as fs from '@dr.pogodin/react-native-fs'
 import schemas from './schemas'
 import cycleModule from '../lib/cycle'
 import maybeSetNewCycleStart from '../lib/set-new-cycle-start'
+import {
+  ENCRYPTION_BACKUP_FILE,
+  ENCRYPTION_COPY_FILE,
+  replaceFileWithBackup,
+  restoreBackupIfMissing,
+  siblingPath,
+} from '../lib/db-file-swap'
 import { SYMPTOMS } from '../config'
 
 let db
@@ -36,6 +43,15 @@ function writeDb(callback) {
 }
 
 export async function openDb(hash) {
+  // 上一次换密钥如果没走完（比如中途被杀），正式路径可能是空的、
+  // 备份还躺在 encryption-switch.realm 里。必须先放回去，
+  // 否则下面的 Realm.open 会在空路径上新建一个空库，数据看着就没了。
+  await restoreBackupIfMissing({
+    targetPath: Realm.defaultPath,
+    backupPath: siblingPath(Realm.defaultPath, ENCRYPTION_BACKUP_FILE),
+    fileSystem: fs,
+  })
+
   const realmConfig = {}
   if (hash) {
     realmConfig.encryptionKey = hashToInt8Array(hash)
@@ -332,22 +348,29 @@ export function tryToImportWithoutDelete(cycleDays) {
 }
 
 export async function changeDbEncryption(hash) {
-  const defaultPath = db.path
-  const dir = db.path.split('/')
-  dir.pop()
-  dir.push('copied.realm')
-  const copyPath = dir.join('/')
-  const exists = await fs.exists(copyPath)
-  if (exists) await fs.unlink(copyPath)
+  const targetPath = db.path
+  const copyPath = siblingPath(targetPath, ENCRYPTION_COPY_FILE)
+  const backupPath = siblingPath(targetPath, ENCRYPTION_BACKUP_FILE)
+
+  // 清掉上一次可能留下的残留
+  if (await fs.exists(copyPath)) await fs.unlink(copyPath)
+
   if (hash) {
     const key = hashToInt8Array(hash)
     db.writeCopyTo({ path: copyPath, encryptionKey: key })
   } else {
     db.writeCopyTo({ path: copyPath })
   }
-  db.close()
-  await fs.unlink(defaultPath)
-  await fs.moveFile(copyPath, defaultPath)
+  // 用 closeDb 而不是 db.close：连缓存和派生函数一起失效
+  closeDb()
+
+  // 先把旧库改名，再让新库顶上；顶替失败就回滚
+  await replaceFileWithBackup({
+    targetPath,
+    copyPath,
+    backupPath,
+    fileSystem: fs,
+  })
 }
 
 export function isDbEmpty() {
@@ -357,6 +380,10 @@ export function isDbEmpty() {
 export async function deleteDbAndOpenNew() {
   const exists = await fs.exists(Realm.defaultPath)
   if (exists) await fs.unlink(Realm.defaultPath)
+  // 「清空全部数据」必须把换密钥用的备份也一起清掉，
+  // 否则万一上一次换密钥崩在中途，openDb 的恢复会把旧库放回来
+  const backupPath = siblingPath(Realm.defaultPath, ENCRYPTION_BACKUP_FILE)
+  if (await fs.exists(backupPath)) await fs.unlink(backupPath)
   await openDb()
 }
 
