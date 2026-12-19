@@ -31,6 +31,9 @@ import { Containers, Sizes, Spacing } from '../../styles'
 import { useTranslation } from 'react-i18next'
 
 interface SymptomEditFormProps {
+  // 这一天的这项症状本来有没有记录：没有记录时不给「删除」，
+  // 否则点了会提示「症状数据已删除」，其实什么都没删
+  canRemove: boolean
   data: SymptomData
   date: string
   onChange: (data: SymptomData) => void
@@ -40,6 +43,7 @@ interface SymptomEditFormProps {
 }
 
 export const SymptomEditForm = ({
+  canRemove,
   data,
   date,
   onChange,
@@ -195,9 +199,12 @@ export const SymptomEditForm = ({
         </Segment>
       )}
       <View style={styles.buttonsContainer}>
-        <Button variant="secondary" onPress={onRemove} style={styles.rowItem}>
-          {t('cycleDay.symptomEditModal.remove')}
-        </Button>
+        {canRemove && (
+          // 删除紧挨着保存，用 danger 深一档，别和「保存」长得一样
+          <Button variant="danger" onPress={onRemove} style={styles.rowItem}>
+            {t('cycleDay.symptomEditModal.remove')}
+          </Button>
+        )}
         <Button onPress={onSave} style={styles.rowItem}>
           {t('cycleDay.symptomEditModal.save')}
         </Button>
