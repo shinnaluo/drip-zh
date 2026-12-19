@@ -417,6 +417,7 @@
   "sideMenu.settings.data.import.error.couldNotOpenFile": "无法打开文件",
   "sideMenu.settings.data.import.error.emptyFile": "这个文件只有表头，一行数据都没有。导入它不会有任何记录，还会把现有数据清空，所以先拦下来了。",
   "sideMenu.settings.data.import.error.futureEdit": "未来日期只能填写备注，不能填写其他症状",
+  "sideMenu.settings.data.import.error.impossibleDate": "有一行的日期是 {{date}}，但这一天并不存在（比如 2 月 30 日、13 月）。请改正后重新导入。",
   "sideMenu.settings.data.import.error.incorrectColumns": "期望的 CSV 列名为 {{incorrectColumns}}",
   "sideMenu.settings.data.import.error.missingDate": "这份文件缺少 date 列，无法导入。",
   "sideMenu.settings.data.import.error.noDataImported": "{{message}}\n\n没有导入或更改任何数据",

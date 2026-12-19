@@ -9,6 +9,7 @@ import getColumnNamesForCsv from './get-csv-column-names'
 import replaceWithNullIfAllPropertiesAreNull from './replace-with-null'
 import { splitSettingsLine } from './settings-line'
 import { assertHasRows } from './assert-has-rows'
+import { isWellFormedIsoDate, isValidIsoDate } from './is-valid-iso-date'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
@@ -116,18 +117,18 @@ function validateHeaders(headers) {
   }
 }
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-
 function assertDatesAreValid(cycleDays) {
   for (const day of cycleDays) {
     const date = day.date
-    if (typeof date !== 'string' || !DATE_PATTERN.test(date)) {
-      throw new Error(
-        i18next.t('sideMenu.settings.data.import.error.badDate', {
-          date: String(date),
-        })
-      )
-    }
+    if (isValidIsoDate(date)) continue
+    // 形状对但这一天不存在，要和「格式写错」分开说：
+    // 用户看到「应为 YYYY-MM-DD」会以为自己格式没错、无从下手
+    const key = isWellFormedIsoDate(date) ? 'impossibleDate' : 'badDate'
+    throw new Error(
+      i18next.t(`sideMenu.settings.data.import.error.${key}`, {
+        date: String(date),
+      })
+    )
   }
 }
 
