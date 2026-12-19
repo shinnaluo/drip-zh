@@ -358,6 +358,7 @@
   "sideMenu.settings.data.backup.cancel": "取消",
   "sideMenu.settings.data.backup.confirm": "恢复",
   "sideMenu.settings.data.backup.confirmMessage": "恢复会用「{{name}}」这份备份覆盖当前全部数据。覆盖前会先把当前数据另存一份备份，但恢复本身不可撤销。确认继续吗？",
+  "sideMenu.settings.data.backup.confirmMessageWithSettings": "这份备份还带着设置快照：恢复时你的模式、记录项目、提醒和外观也会被换回备份里的那一套（密码设置不受影响）。",
   "sideMenu.settings.data.backup.confirmTitle": "恢复这份备份？",
   "sideMenu.settings.data.backup.delete": "删除",
   "sideMenu.settings.data.backup.deleteAccessibility": "删除 {{time}} 的备份",
