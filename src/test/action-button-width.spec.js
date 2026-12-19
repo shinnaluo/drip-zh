@@ -19,7 +19,6 @@ describe('卡片内的动作按钮铺满一行', () => {
     'components/settings/password/create.js',
     'components/settings/password/delete.js',
     'components/settings/password/update.js',
-    'components/settings/password/enter-new-password.js',
     'components/quick-record.js',
     'components/stats/share-summary.js',
     'components/common/error-view.tsx',
@@ -40,6 +39,7 @@ describe('并排两枚按钮等分宽度', () => {
   const rows = [
     'components/accept-license.js',
     'components/settings/common/confirm-with-password.js',
+    'components/settings/password/enter-new-password.js',
     'components/cycle-day/symptom-edit-form.tsx',
   ]
 

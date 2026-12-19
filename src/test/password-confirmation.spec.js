@@ -13,6 +13,9 @@ jest.mock('../db', () => ({
 
 const mockedOpenDb = openDb
 
+// 首条用例要等 i18n 初始化，冷启动会顶到默认 5 秒
+jest.setTimeout(30000)
+
 const flushPromises = () => act(() => new Promise((r) => setTimeout(r, 0)))
 
 const typePassword = (text: string) =>
@@ -92,7 +95,12 @@ describe('「先输当前密码」这一步不能输错也放行', () => {
 
 describe('设置新密码时的红字跟着输入走', () => {
   test('两次不一致出现红字，改对之后立刻消失', () => {
-    render(<EnterNewPassword changeEncryptionAndRestart={() => {}} />)
+    render(
+      <EnterNewPassword
+        changeEncryptionAndRestart={() => {}}
+        onCancel={() => {}}
+      />
+    )
 
     fireEvent.changeText(
       screen.getByPlaceholderText('请输入新密码'),
@@ -112,5 +120,19 @@ describe('设置新密码时的红字跟着输入走', () => {
     )
 
     expect(screen.queryByText('两次输入的密码不一致')).toBeNull()
+  })
+
+  test('走到这一步也能退出：按取消回到上一步', () => {
+    const onCancel = jest.fn()
+    render(
+      <EnterNewPassword
+        changeEncryptionAndRestart={() => {}}
+        onCancel={onCancel}
+      />
+    )
+
+    fireEvent.press(screen.getByText('取消'))
+
+    expect(onCancel).toHaveBeenCalledTimes(1)
   })
 })

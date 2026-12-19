@@ -30,7 +30,10 @@ const CreatePassword = ({ changeEncryptionAndRestart }) => {
   }
 
   return (
-    <EnterNewPassword changeEncryptionAndRestart={changeEncryptionAndRestart} />
+    <EnterNewPassword
+      changeEncryptionAndRestart={changeEncryptionAndRestart}
+      onCancel={() => setIsSettingPassword(false)}
+    />
   )
 }
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { KeyboardAvoidingView, StyleSheet } from 'react-native'
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { SHA512 } from 'jshashes'
 
@@ -7,10 +7,10 @@ import { AppText } from '../../common/app-text'
 import AppTextInput from '../../common/app-text-input'
 import Button from '../../common/button'
 
-import { Colors, Spacing } from '../../../styles'
+import { Colors, Containers, Spacing } from '../../../styles'
 import { useTranslation } from 'react-i18next'
 
-const EnterNewPassword = ({ changeEncryptionAndRestart }) => {
+const EnterNewPassword = ({ changeEncryptionAndRestart, onCancel }) => {
   const { t } = useTranslation()
 
   const [password, setPassword] = useState('')
@@ -61,18 +61,36 @@ const EnterNewPassword = ({ changeEncryptionAndRestart }) => {
           {t('password.changePassword.passwordsDontMatch')}
         </AppText>
       )}
-      <Button block disabled={!isButtonActive} onPress={savePassword}>
-        {t('password.buttons.save')}
-      </Button>
+      {/* 「输当前密码」那一步有取消，这一步以前只有一枚「保存密码」：
+          走到这里想放弃，除了退出整个设置页没有别的路 */}
+      <View style={styles.container}>
+        <Button variant="secondary" onPress={onCancel} style={styles.rowItem}>
+          {t('shared.cancel')}
+        </Button>
+        <Button
+          disabled={!isButtonActive}
+          onPress={savePassword}
+          style={styles.rowItem}
+        >
+          {t('password.buttons.save')}
+        </Button>
+      </View>
     </KeyboardAvoidingView>
   )
 }
 
 EnterNewPassword.propTypes = {
   changeEncryptionAndRestart: PropTypes.func,
+  onCancel: PropTypes.func.isRequired,
 }
 
 const styles = StyleSheet.create({
+  container: {
+    ...Containers.buttonRow,
+  },
+  rowItem: {
+    ...Containers.buttonRowItem,
+  },
   error: {
     color: Colors.orangeText,
     marginTop: Spacing.base,

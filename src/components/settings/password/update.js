@@ -54,6 +54,7 @@ const ChangePassword = ({
     return (
       <EnterNewPassword
         changeEncryptionAndRestart={changeEncryptionAndRestart}
+        onCancel={cancelConfirmationWithPassword}
       />
     )
   }
