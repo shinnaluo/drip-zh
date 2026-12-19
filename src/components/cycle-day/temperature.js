@@ -16,6 +16,7 @@ import {
 } from '../helpers/cycle-day'
 
 import { Colors, Containers, Sizes, Spacing } from '../../styles'
+import { pickerDateFromTime } from '../../lib/picker-date-from-time'
 import { useTranslation } from 'react-i18next'
 
 const Temperature = ({ data, date, save }) => {
@@ -56,6 +57,9 @@ const Temperature = ({ data, date, save }) => {
   }
 
   const { time } = data
+  // 选择器用「这天已记下的时间」预填：不传 date 时原生选择器永远从当前时刻
+  // 开始，想把 07:10 改成 07:00 得自己往回拨
+  const pickerDate = pickerDateFromTime(time)
 
   const inputStyle = { color: Colors.ink }
   const outOfRangeWarning = getTemperatureOutOfRangeMessage(temperature)
@@ -95,6 +99,7 @@ const Temperature = ({ data, date, save }) => {
         <DateTimePicker
           isVisible={isTimePickerVisible}
           mode="time"
+          date={pickerDate}
           onConfirm={setTime}
           onCancel={() => setIsTimePickerVisible(false)}
           confirmText={t('shared.ok')}

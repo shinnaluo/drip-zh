@@ -13,6 +13,7 @@ import {
 } from '../../../local-storage'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
 import { getNextTemperatureReminder } from '../../../lib/notifications/temperature-reminder-time'
+import { pickerDateFromTime } from '../../../lib/picker-date-from-time'
 
 import { useTranslation } from 'react-i18next'
 import { Colors, Sizes, Spacing } from '../../../styles'
@@ -52,11 +53,7 @@ const TemperatureReminder = ({ requestPermission }) => {
 
   // 打开时的时间选择框用「已存的提醒时间」预填：
   // 以前总是拿当前时刻，想从 06:30 改成 06:00 得自己先拨回去
-  const pickerDate = (() => {
-    const [hour, minute] = (time || '').split(':').map((part) => Number(part))
-    if (Number.isNaN(hour) || Number.isNaN(minute)) return new Date()
-    return new Date(2026, 0, 1, hour, minute, 0)
-  })()
+  const pickerDate = pickerDateFromTime(time)
 
   const tempReminderText =
     time && isEnabled ? t('timeSet', { time }) : t('noTimeSet')
