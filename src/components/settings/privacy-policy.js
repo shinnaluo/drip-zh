@@ -1,12 +1,13 @@
 import React from 'react'
-import { StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppPage from '../common/app-page'
 import { AppText } from '../common/app-text'
 import { Segment } from '../common/segment'
 
-import { Colors, Sizes } from '../../styles'
+// 不再自己排版小标题：和其余页面一样交给 Segment 的 title
+// （自己那套 fontSize/颜色和卡片标题字号对不上，且五张卡都传 last，
+// 卡片之间的 16pt 间隔被抹平，整页糊成一整块）
 
 const PrivacyPolicy = () => {
   const { t } = useTranslation(null, {
@@ -23,8 +24,7 @@ const PrivacyPolicy = () => {
   return (
     <AppPage title={t('title')}>
       {sections.map((sectionItem) => (
-        <Segment last key={sectionItem}>
-          <AppText style={styles.title}>{t(`${sectionItem}.title`)}</AppText>
+        <Segment key={sectionItem} title={t(`${sectionItem}.title`)}>
           <AppText>{t(`${sectionItem}.text`)}</AppText>
         </Segment>
       ))}
@@ -34,12 +34,5 @@ const PrivacyPolicy = () => {
     </AppPage>
   )
 }
-
-const styles = StyleSheet.create({
-  title: {
-    color: Colors.ink,
-    fontSize: Sizes.subtitle,
-  },
-})
 
 export default PrivacyPolicy
