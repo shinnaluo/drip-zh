@@ -15,7 +15,6 @@ const ChangePassword = ({
   onCancelChange,
 }) => {
   const { t } = useTranslation()
-  const [currentPassword, setCurrentPassword] = useState(null)
   const [enteringCurrentPassword, setEnteringCurrentPassword] = useState(false)
   const [enteringNewPassword, setEnteringNewPassword] = useState(false)
 
@@ -32,19 +31,15 @@ const ChangePassword = ({
   }
 
   const startEnteringNewPassword = () => {
-    setCurrentPassword(null)
     setEnteringNewPassword(true)
     setEnteringCurrentPassword(false)
   }
 
   const cancelConfirmationWithPassword = () => {
-    setCurrentPassword(null)
     setEnteringNewPassword(false)
     setEnteringCurrentPassword(false)
     onCancelChange()
   }
-
-  const isPasswordSet = currentPassword !== null
 
   if (enteringCurrentPassword) {
     return (
@@ -64,7 +59,7 @@ const ChangePassword = ({
   }
 
   return (
-    <Button block disabled={isPasswordSet} onPress={startChangingPassword}>
+    <Button block onPress={startChangingPassword}>
       {t('password.buttons.update')}
     </Button>
   )

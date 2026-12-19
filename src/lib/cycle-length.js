@@ -1,3 +1,13 @@
+// 21–35 天是临床常用的「正常周期」区间。这个阈值有两处用户可见的口径：
+// 统计页算「不规律几次」，分享摘要里解释这个数字。以前两边各写一份常量，
+// 改一处另一处不说话，数字和解释就会互相打架。
+export const IRREGULAR_CYCLE_MIN_DAYS = 21
+export const IRREGULAR_CYCLE_MAX_DAYS = 35
+
+export const isIrregularCycleLength = (length) =>
+  typeof length === 'number' &&
+  (length < IRREGULAR_CYCLE_MIN_DAYS || length > IRREGULAR_CYCLE_MAX_DAYS)
+
 // 预测用的中心值：一半看最近一个周期，一半看最近六个的均值。
 // 入参需按「从最新到最旧」排列，与 getAllCycleLengths 的输出一致。
 

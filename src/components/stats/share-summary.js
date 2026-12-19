@@ -33,7 +33,13 @@ export function buildSummaryText(summary, t) {
       })
     )
     if (summary.irregular > 0) {
-      lines.push(t('share.irregular', { count: summary.irregular }))
+      lines.push(
+        t('share.irregular', {
+          count: summary.irregular,
+          min: summary.irregularMin,
+          max: summary.irregularMax,
+        })
+      )
     }
   }
   if (summary.bleedingAverage !== null) {
@@ -96,6 +102,8 @@ ShareSummary.propTypes = {
     max: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     mean: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     irregular: PropTypes.number,
+    irregularMin: PropTypes.number,
+    irregularMax: PropTypes.number,
     bleedingAverage: PropTypes.number,
     bleedingLatest: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     recordedDays: PropTypes.number,

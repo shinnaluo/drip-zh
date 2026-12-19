@@ -14,7 +14,12 @@ import ShareSummary from './share-summary'
 
 import cycleModule from '../../lib/cycle'
 import { getCycleDaysSortedByDate, getDbVersion } from '../../db'
-import { getCycleLengthStats as getCycleInfo } from '../../lib/cycle-length'
+import {
+  getCycleLengthStats as getCycleInfo,
+  isIrregularCycleLength,
+  IRREGULAR_CYCLE_MIN_DAYS,
+  IRREGULAR_CYCLE_MAX_DAYS,
+} from '../../lib/cycle-length'
 import { formatDecimal } from '../helpers/cycle-day'
 
 import { Containers, Sizes, Spacing, Typography } from '../../styles'
@@ -86,8 +91,9 @@ const Stats = ({ navigate }) => {
         ? sortedLengths[sortedLengths.length - 1]
         : null,
       mean: cycleData.mean ? formatDecimal(cycleData.mean, 1) : null,
-      irregular: cycleLengths.filter((length) => length < 21 || length > 35)
-        .length,
+      irregular: cycleLengths.filter(isIrregularCycleLength).length,
+      irregularMin: IRREGULAR_CYCLE_MIN_DAYS,
+      irregularMax: IRREGULAR_CYCLE_MAX_DAYS,
       bleedingAverage: averageBleeding,
       bleedingLatest: latestBleeding,
       recordedDays,

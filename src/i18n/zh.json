@@ -512,7 +512,7 @@
   "stats.share.button": "分享周期摘要",
   "stats.share.cycles": "记录周期：{{count}} 个，最早一次 {{first}}",
   "stats.share.disclaimer": "数据为自行记录，仅供参考，不作为诊断依据。",
-  "stats.share.irregular": "其中 {{count}} 次短于 21 天或长于 35 天",
+  "stats.share.irregular": "其中 {{count}} 次短于 {{min}} 天或长于 {{max}} 天",
   "stats.share.length": "周期长度：最短 {{min}} 天，最长 {{max}} 天，平均 {{avg}} 天",
   "stats.share.recorded": "已记录天数：{{days}} 天",
   "stats.share.title": "例假管家 · 周期摘要（{{date}}）",
