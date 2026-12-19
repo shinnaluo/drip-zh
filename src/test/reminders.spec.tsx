@@ -80,15 +80,16 @@ describe('Reminders', () => {
     expect(dialogCalls()).toHaveLength(0)
   }, 15000)
 
-  it('shows the dialog on open when a reminder is on but notifications are not allowed', async () => {
+  it('shows the standing hint instead of a dialog when notifications are not allowed', async () => {
     // Arrange
     tempReminderObservable.set({ enabled: true, time: '08:00' })
 
     // Act
     await renderReminders()
 
-    // Assert
-    expect(dialogCalls()).toHaveLength(1)
+    // Assert 同一件事只说一遍：一条常驻提示，不再弹框
+    expect(dialogCalls()).toHaveLength(0)
+    expect(screen.getByText(/系统通知权限没有开启/)).toBeTruthy()
   })
 
   it('does not show the dialog when notifications are allowed', async () => {
@@ -147,24 +148,30 @@ describe('Reminders', () => {
     expect(periodReminderObservable.value.enabled).toBe(false)
   })
 
-  it('opens the device settings from the dialog', async () => {
+  it('opens the device settings when the standing hint is tapped', async () => {
     // Arrange
     const openSettings = jest
       .spyOn(Linking, 'openSettings')
       .mockResolvedValue(undefined)
     periodReminderObservable.set({ enabled: true })
     await renderReminders()
-    const buttons = dialogCalls()[0].buttons ?? []
-    const openSettingsButton = buttons.find(
-      ({ text }) =>
-        text ===
-        i18n.t('sideMenu.settings.reminders.permissionDialog.openSettings')
-    )
 
     // Act
-    openSettingsButton?.onPress?.()
+    fireEvent.press(screen.getByText(/系统通知权限没有开启/))
 
     // Assert
     expect(openSettings).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the standing hint as soon as a reminder is switched on in place', async () => {
+    // Arrange 进页面时两条提醒都是关的，所以没有提示
+    await renderReminders()
+    expect(screen.queryByText(/系统通知权限没有开启/)).toBeNull()
+
+    // Act 在本页把开关打开（子组件改的 observable，父组件不会自己重渲染）
+    act(() => periodReminderObservable.set({ enabled: true }))
+
+    // Assert
+    expect(screen.getByText(/系统通知权限没有开启/)).toBeTruthy()
   })
 })

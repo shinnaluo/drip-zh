@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -34,13 +34,20 @@ const Reminders = () => {
   // 体温记录关掉后体温提醒也不排（temperature.ts 里同一条件）
   const isTemperatureTrackingOff = !temperatureTrackingCategoryObservable.value
 
-  // 权限被拒后提示框只会在进这个页面时弹一次，关掉就没了；
-  // 之后开关一直是开的、列表里也看不到任何异常，实际一条通知都不会来
+  // 权限被拒时，开关看着是开的、列表里也看不出任何异常，实际一条通知都不会来。
+  // 提示条常驻在页面顶部，点了直接去系统设置
   const { isGranted } = useNotificationPermission()
-  const isAnyReminderOn = Boolean(
-    periodReminderObservable.value?.enabled ||
-      tempReminderObservable.value?.enabled
-  )
+  // 开关是在子组件里改的，父组件不会因此重渲染；直接读 .value 的话，
+  // 用户在本页把开关打开、权限又被拒时，这条提示要退出重进才出现
+  const [isAnyReminderOn, setIsAnyReminderOn] = useState(readAnyReminderOn)
+  useEffect(() => {
+    const sync = () => setIsAnyReminderOn(readAnyReminderOn())
+    const unsubscribers = [
+      periodReminderObservable(sync, false),
+      tempReminderObservable(sync, false),
+    ]
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe())
+  }, [])
   const isPermissionMissing = isGranted === false && isAnyReminderOn
 
   const periodReminderDisabledPrompt = () => {
@@ -66,7 +73,10 @@ const Reminders = () => {
   return (
     <AppPage>
       {isPermissionMissing && (
-        <Pressable onPress={openNotificationSettings}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={openNotificationSettings}
+        >
           <AppText style={styles.permissionHint}>
             {t('permissionMissing')}
           </AppText>
@@ -95,6 +105,12 @@ const Reminders = () => {
 }
 
 export default Reminders
+
+const readAnyReminderOn = () =>
+  Boolean(
+    periodReminderObservable.value?.enabled ||
+      tempReminderObservable.value?.enabled
+  )
 
 const styles = StyleSheet.create({
   permissionHint: {
