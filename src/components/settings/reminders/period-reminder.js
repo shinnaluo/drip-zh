@@ -21,6 +21,7 @@ import {
 } from '../../../local-storage'
 import cycleModule from '../../../lib/cycle'
 import { buildPeriodReminderPlan } from '../../../lib/notifications/period-reminder-plan'
+import { PERIOD_REMINDER_IDS } from '../../../lib/notifications/period-reminder-ids'
 import { dateToFullDate } from '../../helpers/format-date'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
 import { Colors, Sizes, Spacing } from '../../../styles'
@@ -96,7 +97,7 @@ const PeriodReminder = ({ requestPermission }) => {
         predictions,
         advanceNoticeDays,
         reminderTime,
-        maxReminders: 3,
+        maxReminders: PERIOD_REMINDER_IDS.length,
       }),
     }
   })()

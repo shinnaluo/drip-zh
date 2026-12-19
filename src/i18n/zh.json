@@ -476,6 +476,8 @@
   "sideMenu.settings.reminders.temperatureReminder.alert.text": "要使用体温提醒，请先在自定义设置中开启体温这一记录项目。",
   "sideMenu.settings.reminders.temperatureReminder.alert.title": "体温记录已关闭",
   "sideMenu.settings.reminders.temperatureReminder.channel": "体温提醒",
+  "sideMenu.settings.reminders.temperatureReminder.nextReminderToday": "下次提醒：今天 {{time}}",
+  "sideMenu.settings.reminders.temperatureReminder.nextReminderTomorrow": "下次提醒：明天 {{time}}",
   "sideMenu.settings.reminders.temperatureReminder.noTimeSet": "设置一个每日提醒时间，提醒你测体温",
   "sideMenu.settings.reminders.temperatureReminder.notification": "是该记录你的晨起体温了",
   "sideMenu.settings.reminders.temperatureReminder.timeAccessibility": "提醒时间 {{time}}，点按修改",

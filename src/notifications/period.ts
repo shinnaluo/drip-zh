@@ -11,12 +11,12 @@ import {
 } from '../local-storage'
 import cycleModule from '../lib/cycle'
 import { buildPeriodReminderPlan } from '../lib/notifications/period-reminder-plan'
+import { PERIOD_REMINDER_IDS } from '../lib/notifications/period-reminder-ids'
 import {
   cancelReminder,
   ReminderContent,
   scheduleReminder,
 } from './notifications'
-import { ReminderId } from './types'
 import { formatDateForShortText } from '../components/helpers/format-date'
 
 // 通知正文和首页一样给具体日期。
@@ -40,8 +40,6 @@ const isReminderEnabled = (): boolean =>
   periodPredictionObservable.value &&
   periodReminderObservable.value?.enabled &&
   !pregnancyObservable.value?.enabled
-
-const PERIOD_REMINDER_IDS: ReminderId[] = ['period', 'period2', 'period3']
 
 export const updatePeriodReminder = async (): Promise<void> => {
   await Promise.all(PERIOD_REMINDER_IDS.map((id) => cancelReminder(id)))

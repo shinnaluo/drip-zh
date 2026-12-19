@@ -12,6 +12,7 @@ import {
   temperatureTrackingCategoryObservable,
 } from '../../../local-storage'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
+import { getNextTemperatureReminder } from '../../../lib/notifications/temperature-reminder-time'
 
 import { useTranslation } from 'react-i18next'
 import { Colors, Sizes, Spacing } from '../../../styles'
@@ -60,6 +61,21 @@ const TemperatureReminder = ({ requestPermission }) => {
   const tempReminderText =
     time && isEnabled ? t('timeSet', { time }) : t('noTimeSet')
 
+  // 经期提醒那块会印「下次提醒：X 月 X 日 06:00」，体温这块只说「每天 06:30」，
+  // 过了这个点其实是明天才会响，用户以为今天马上要来一下。
+  // 用和排程同一个纯函数算，落到今天还是明天说得准。
+  const showReminderHint = (() => {
+    if (!isEnabled || !time) return ''
+    if (!temperatureTrackingCategoryObservable.value) return ''
+
+    const next = getNextTemperatureReminder(time)
+    if (!next) return ''
+
+    return next.isTomorrow
+      ? t('nextReminderTomorrow', { time })
+      : t('nextReminderToday', { time })
+  })()
+
   return (
     <>
       <AppSwitch
@@ -80,6 +96,9 @@ const TemperatureReminder = ({ requestPermission }) => {
           <AppText style={styles.timeLabel}>{t('timeLabel')}</AppText>
           <AppText style={styles.timeValue}>{time}</AppText>
         </TouchableOpacity>
+      )}
+      {isEnabled && showReminderHint && (
+        <AppText style={styles.planHint}>{showReminderHint}</AppText>
       )}
       <DateTimePicker
         isVisible={isTimePickerVisible}
@@ -119,5 +138,11 @@ const styles = StyleSheet.create({
   timeValue: {
     color: Colors.accentDark,
     fontSize: Sizes.small + 1,
+  },
+  planHint: {
+    color: Colors.inkSoft,
+    fontSize: Sizes.small,
+    lineHeight: 20,
+    marginBottom: Spacing.small,
   },
 })
