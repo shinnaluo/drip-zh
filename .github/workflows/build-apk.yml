@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.13.zh"
+  APP_VERSION: "2.0.14.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "6465e92536120208b7af359e9eaf06207de7443969f14591432ad2b7ed966b49  src.zip" | sha256sum -c -
+          echo "49fd6e3491ca71599eb77905e5d09e1f40bd54025011b2a88c12d1aff88b37e3  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.13.zh"' drip/package.json
-          grep -q '"versionCode": 112' drip/package.json
+          grep -q '"version": "2.0.14.zh"' drip/package.json
+          grep -q '"versionCode": 113' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -635,7 +635,16 @@ jobs:
           fi
           test -f drip/src/test/db-file-swap.spec.js
 
-          echo "源码就绪（v58：提醒/导出/导入/密码/换密钥九处闭环）"
+          # v59：弹窗按钮槽位只在并排时抢 flex（单按钮弹窗曾被压成半截、文字被切）
+          grep -q "buttonSlotRow: {" drip/src/components/common/dialog.tsx
+          grep -q "style={isRow ? styles.buttonSlotRow : styles.buttonSlot}" drip/src/components/common/dialog.tsx
+          if awk '/buttonSlot: \{/,/\},/' drip/src/components/common/dialog.tsx | grep -q "flex: 1"; then
+            echo "纵向排列的按钮槽位又加了 flex:1，按钮会被压成半截"; exit 1
+          fi
+          grep -q "flexShrink: 0" drip/src/components/common/dialog.tsx
+          grep -q "dialog-button-slot-0" drip/src/test/dialog.spec.js
+
+          echo "源码就绪（v59：弹窗按钮不再被压成半截）"
 
       - name: 安装 Android SDK
         run: |
