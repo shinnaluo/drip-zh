@@ -14,7 +14,7 @@ const License = ({ children }) => {
   const currentYear = new Date().getFullYear()
   const link = 'https://www.gnu.org/licenses/gpl-3.0.html'
   return (
-    <AppPage title={t('title')} contentContainerStyle={styles.contentContainer}>
+    <AppPage title={t('title')}>
       <Segment last>
         <AppText>{t('text', { currentYear })}</AppText>
         <AppText style={styles.branch}>{t('branch')}</AppText>
@@ -32,9 +32,6 @@ License.propTypes = {
 const styles = StyleSheet.create({
   branch: {
     marginTop: Spacing.base,
-  },
-  contentContainer: {
-    marginTop: Spacing.large,
   },
 })
 

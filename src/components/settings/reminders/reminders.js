@@ -120,6 +120,9 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small,
     lineHeight: 20,
     marginBottom: Spacing.base,
+    // 下面两张卡都是左右内缩 16，这条提示条却顶到屏幕两边，
+    // 圆角在屏幕边缘被切掉，看着像另一套版式
+    marginHorizontal: Spacing.base,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.small,
   },

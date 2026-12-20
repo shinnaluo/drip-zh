@@ -1,5 +1,5 @@
 import React from 'react'
-import { Linking } from 'react-native'
+import { Linking, StyleSheet } from 'react-native'
 import notifee, {
   AuthorizationStatus,
   NotificationSettings,
@@ -14,6 +14,7 @@ import {
 import i18n from '../i18n/i18n'
 import { act, fireEvent, render, screen } from './test-utils'
 import { getDialogs, resetDialogs } from '../components/common/dialog'
+import { Spacing } from '../styles'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -90,6 +91,19 @@ describe('Reminders', () => {
     // Assert 同一件事只说一遍：一条常驻提示，不再弹框
     expect(dialogCalls()).toHaveLength(0)
     expect(screen.getByText(/系统通知权限没有开启/)).toBeTruthy()
+  })
+
+  it('keeps the standing hint inside the same margins as the cards', async () => {
+    // Arrange
+    tempReminderObservable.set({ enabled: true, time: '08:00' })
+
+    // Act
+    await renderReminders()
+
+    // Assert 下面的卡片都左右内缩 16，这条提示条以前顶到屏幕两边，圆角被切掉
+    const hint = screen.getByText(/系统通知权限没有开启/)
+    const style = StyleSheet.flatten(hint.props.style)
+    expect(style.marginHorizontal).toBe(Spacing.base)
   })
 
   it('does not show the dialog when notifications are allowed', async () => {

@@ -15,25 +15,32 @@ const TemperatureGuide = () => {
 
   return (
     <AppPage title={t('title')}>
-      {sections.map((section) => (
-        <View key={section} style={styles.section}>
-          <AppText style={styles.subtitle}>{t(`${section}.title`)}</AppText>
-          {t(`${section}.body`)
-            .split('\n')
-            .filter((line) => line.trim().length > 0)
-            .map((line) => (
-              <AppText key={line} style={styles.body}>
-                {line}
-              </AppText>
-            ))}
-        </View>
-      ))}
-      <Footnote>{t('source')}</Footnote>
+      {/* 这些段落以前直接挂在 AppPage 下（它本身没有内边距），
+          正文左右都贴着屏幕边，和全站 16 的内缩对不上 */}
+      <View style={styles.body} testID="temperatureGuideBody">
+        {sections.map((section) => (
+          <View key={section} style={styles.section}>
+            <AppText style={styles.subtitle}>{t(`${section}.title`)}</AppText>
+            {t(`${section}.body`)
+              .split('\n')
+              .filter((line) => line.trim().length > 0)
+              .map((line) => (
+                <AppText key={line} style={styles.paragraph}>
+                  {line}
+                </AppText>
+              ))}
+          </View>
+        ))}
+        <Footnote>{t('source')}</Footnote>
+      </View>
     </AppPage>
   )
 }
 
 const styles = StyleSheet.create({
+  body: {
+    paddingHorizontal: Spacing.base,
+  },
   section: {
     marginBottom: Spacing.base,
   },
@@ -42,7 +49,7 @@ const styles = StyleSheet.create({
     color: Colors.ink,
     marginBottom: Spacing.tiny,
   },
-  body: {
+  paragraph: {
     ...Typography.mainText,
     marginBottom: Spacing.tiny,
   },

@@ -54,67 +54,73 @@ const NoteSearch = ({ navigate, setDate }) => {
 
   return (
     <AppPage title={t('title')}>
-      <View style={styles.inputRow}>
-        <AppTextInput
-          accessibilityLabel={t('placeholder')}
-          autoFocus
-          onChangeText={onChangeQuery}
-          placeholder={t('placeholder')}
-          returnKeyType="search"
-          style={styles.input}
-          value={query}
-        />
-        {query.length > 0 && (
-          <TouchableOpacity
-            accessibilityLabel={t('clear')}
-            accessibilityRole="button"
-            hitSlop={HIT_SLOP}
-            onPress={clearQuery}
-            style={styles.clearButton}
-          >
-            <AppText style={styles.clearText}>{t('clear')}</AppText>
-          </TouchableOpacity>
-        )}
-      </View>
-      {results.length === 0 ? (
-        <AppText style={styles.empty}>
-          {trimmed ? t('noMatch') : t('noNotes')}
-        </AppText>
-      ) : (
-        <>
-          <AppText style={styles.summary}>
-            {t('summary', {
-              count: results.length,
-              shown: Math.min(results.length, limit),
-            })}
-          </AppText>
-          {results.slice(0, limit).map((item) => (
+      {/* 以前这些内容直接挂在 AppPage 下面，而 AppPage 本身没有内边距：
+          搜索框和每一行备注都顶着屏幕左右边，其它页面统一内缩 16 */}
+      <View style={styles.body} testID="noteSearchBody">
+        <View style={styles.inputRow}>
+          <AppTextInput
+            accessibilityLabel={t('placeholder')}
+            autoFocus
+            onChangeText={onChangeQuery}
+            placeholder={t('placeholder')}
+            returnKeyType="search"
+            style={styles.input}
+            value={query}
+          />
+          {query.length > 0 && (
             <TouchableOpacity
+              accessibilityLabel={t('clear')}
               accessibilityRole="button"
-              key={item.date}
-              onPress={() => openDay(item.date)}
-              style={styles.row}
+              hitSlop={HIT_SLOP}
+              onPress={clearQuery}
+              style={styles.clearButton}
             >
-              <View style={styles.rowTextBlock}>
-                <AppText style={styles.date}>{humanizeDate(item.date)}</AppText>
-                <AppText style={styles.note}>{item.note}</AppText>
-              </View>
-              <AppText style={styles.chevron}>›</AppText>
-            </TouchableOpacity>
-          ))}
-          {results.length > limit && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setLimit(limit + MAX_RESULTS)}
-              style={styles.moreRow}
-            >
-              <AppText style={styles.moreText}>
-                {t('more', { count: results.length - limit })}
-              </AppText>
+              <AppText style={styles.clearText}>{t('clear')}</AppText>
             </TouchableOpacity>
           )}
-        </>
-      )}
+        </View>
+        {results.length === 0 ? (
+          <AppText style={styles.empty}>
+            {trimmed ? t('noMatch') : t('noNotes')}
+          </AppText>
+        ) : (
+          <>
+            <AppText style={styles.summary}>
+              {t('summary', {
+                count: results.length,
+                shown: Math.min(results.length, limit),
+              })}
+            </AppText>
+            {results.slice(0, limit).map((item) => (
+              <TouchableOpacity
+                accessibilityRole="button"
+                key={item.date}
+                onPress={() => openDay(item.date)}
+                style={styles.row}
+              >
+                <View style={styles.rowTextBlock}>
+                  <AppText style={styles.date}>
+                    {humanizeDate(item.date)}
+                  </AppText>
+                  <AppText style={styles.note}>{item.note}</AppText>
+                </View>
+                <AppText style={styles.chevron}>›</AppText>
+              </TouchableOpacity>
+            ))}
+            {results.length > limit && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setLimit(limit + MAX_RESULTS)}
+                style={styles.moreRow}
+              >
+                <AppText style={styles.moreText}>
+                  {t('more', { count: results.length - limit })}
+                </AppText>
+              </TouchableOpacity>
+            )}
+          </>
+        )}
+      </View>
     </AppPage>
   )
 }
@@ -125,6 +131,9 @@ NoteSearch.propTypes = {
 }
 
 const styles = StyleSheet.create({
+  body: {
+    paddingHorizontal: Spacing.base,
+  },
   chevron: {
     color: Colors.inkFaint,
     // 这里以前用了一个 sizes 里根本不存在的键，箭头一直是 undefined
