@@ -19,6 +19,8 @@ import {
   saveRelockMinutes,
 } from '../../../local-storage'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
+import { showDialog } from '../../common/dialog'
 import { Colors, Containers, Sizes, Spacing } from '../../../styles'
 
 const PasswordSetting = ({ restartApp, navigate }) => {
@@ -36,8 +38,21 @@ const PasswordSetting = ({ restartApp, navigate }) => {
     saveRelockMinutes(minutes)
   }
 
+  // 换密钥失败时 changeDbEncryption 会把旧库改回来（数据不动），
+  // 但 Realm 连接已经关了：不重启的话，之后每个页面读数据都会抛错，
+  // 而用户这边只看到「点了保存没反应」，还以为密码改好了
   const changeEncryptionAndRestart = async (hash) => {
-    await changeDbEncryption(hash)
+    try {
+      await changeDbEncryption(hash)
+    } catch {
+      showDialog(t('changeFailed.title'), t('changeFailed.message'), [
+        {
+          text: i18n.t('password.createPassword.changeFailed.restart'),
+          onPress: restartApp,
+        },
+      ])
+      return
+    }
     await restartApp()
     navigate('Home')
   }
