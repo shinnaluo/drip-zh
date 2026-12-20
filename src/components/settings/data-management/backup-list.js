@@ -163,9 +163,16 @@ const BackupList = ({ setIsLoading }) => {
       const themeNeedsRestart =
         restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeRestore
 
+      // 只有设置的那份也会带着另一个外观：这时弹窗上会出现「重启生效」，
+      // 正文却不提一句，用户只看到一个来路不明的按钮
       const baseMessage = isEmpty
         ? settingsFailed
           ? t('restoredSettingsFailed', { name: file.name })
+          : themeNeedsRestart
+          ? t('restoredSettingsOnlyAndTheme', {
+              name: file.name,
+              count: restoredSettings,
+            })
           : t('restoredSettingsOnly', {
               name: file.name,
               count: restoredSettings,

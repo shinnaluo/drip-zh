@@ -580,5 +580,6 @@
   "sideMenu.settings.data.backup.errorWithBackup": "恢复失败：{{message}}\n\n恢复是「先清空、再导入」，失败时当前数据可能已经被清空。刚才自动留的备份「{{name}}」还在下面的列表里，点它就能回到这次恢复之前的状态。",
   "sideMenu.settings.data.backup.errorNoBackup": "恢复失败：{{message}}\n\n恢复是「先清空、再导入」，失败时当前数据可能已经被清空，而这次恢复前的自动备份没有写成功，没有副本可退回。",
   "sideMenu.settings.data.import.error.noDataImportedAfterDelete": "{{message}}\n\n注意：这次选的是「删除现有并导入」，失败时原有数据可能已经被清空。刚才自动留的备份「{{name}}」在「自动备份」列表里，点它就能回到导入之前的状态。",
-  "sideMenu.settings.data.import.error.noDataImportedAfterDeleteNoBackup": "{{message}}\n\n注意：这次选的是「删除现有并导入」，原有数据可能已经被清空，而导入前的自动备份没有写成功，没有副本可退回。"
+  "sideMenu.settings.data.import.error.noDataImportedAfterDeleteNoBackup": "{{message}}\n\n注意：这次选的是「删除现有并导入」，原有数据可能已经被清空，而导入前的自动备份没有写成功，没有副本可退回。",
+  "sideMenu.settings.data.backup.restoredSettingsOnlyAndTheme": "「{{name}}」这份备份里只有设置：已回填 {{count}} 项设置，周期记录没有任何改动。外观也随备份换了，点「重启生效」后界面才会跟着换。"
 }

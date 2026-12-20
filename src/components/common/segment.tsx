@@ -8,21 +8,14 @@ import { Colors, Containers, Radius, Spacing, Typography } from '../../styles'
 type SegmentProps = PropsWithChildren<{
   last?: boolean
   title?: string
-  subheader?: string
 }>
 
-export const Segment = ({
-  children,
-  last = false,
-  title,
-  subheader,
-}: SegmentProps) => {
+export const Segment = ({ children, last = false, title }: SegmentProps) => {
   const containerStyle = last ? styles.containerLast : styles.container
 
   return (
     <View style={containerStyle}>
       {title && <AppText style={styles.title}>{title}</AppText>}
-      {subheader && <AppText style={styles.subheader}>{subheader}</AppText>}
       {children}
     </View>
   )
@@ -48,10 +41,5 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.subtitle,
-  },
-  subheader: {
-    ...Typography.subtitle,
-    fontWeight: 'bold',
-    marginBottom: 0,
   },
 })

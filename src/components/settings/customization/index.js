@@ -489,11 +489,10 @@ const Settings = () => {
 
       <PeriodPrediction />
 
+      {/* 分组标题卡：全页只有这一张把标题写成加粗、还顺手传了 last，
+          结果标题比别的卡片粗一档、下方又少一段间距，紧贴着「体温刻度」 */}
       <Segment
-        subheader={t(
-          'sideMenu.settings.customization.titleSymptoThermalMethod'
-        )}
-        last
+        title={t('sideMenu.settings.customization.titleSymptoThermalMethod')}
       />
 
       <Segment
