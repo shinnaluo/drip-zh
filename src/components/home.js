@@ -20,6 +20,7 @@ import {
   getLatestCompletedBleedingLength,
   getPregnancyInfo,
   hasOnlyPastPredictions,
+  parseLmpDate,
 } from './helpers/home'
 import {
   fertilityTrackingObservable,
@@ -121,7 +122,9 @@ const Home = ({ navigate, setDate }) => {
   // 以前这页在孕期会同时显示「周期第 42 天」和「下次月经 5 天后」。
   const pregnancyEnabled = !!(pregnancy && pregnancy.enabled)
   const isPregnancyMode = pregnancyEnabled
-  const pregnancyNeedsLmp = isPregnancyMode && !pregnancy.lmp
+  // 日期坏了（导入的设置、旧版本留下的值）也当作没填：
+  // 否则孕周卡片和补填提示会一起消失，页面上什么都不说
+  const pregnancyNeedsLmp = isPregnancyMode && !parseLmpDate(pregnancy.lmp)
   // getFertilityStatusForDay 在没有症状数据时返回 undefined，
   // 直接解构会抛 TypeError 把首页整个打崩，这里必须兜底成空对象
   const fertilityStatus =

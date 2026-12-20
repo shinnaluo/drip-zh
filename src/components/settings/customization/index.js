@@ -34,7 +34,11 @@ import {
 import { SYMPTOMS } from '../../../config'
 import cycleModule from '../../../lib/cycle'
 import { LocalDate } from '@js-joda/core'
-import { guessLmpEpochDay, isGuessedLmp } from '../../helpers/home'
+import {
+  isGuessedLmp,
+  parseLmpDate,
+  resolveLmpOnEnable,
+} from '../../helpers/home'
 import { InfertileDaysInfo } from './sections/infertile-days-info'
 import { PeriodPrediction } from './sections/period-prediction'
 import { CustomizationCalendar } from './sections/customization-calendar'
@@ -97,8 +101,11 @@ const Settings = () => {
   // 「界面上这个末次月经是推算出来的吗」现算，不存 state：
   // 以前存布尔值，用户手选了真实日期后那行「这是推算的」还挂着；
   // 离开页面再回来又自己消失，同一份数据两种说法
+  // 日期可能是导入设置带进来的坏值：那种一律按「还没填」显示，
+  // 否则这一行会印出一串无效日期，日期选择器还会拿到 Invalid Date
+  const lmpIsValid = !!parseLmpDate(lmp)
   const lmpIsGuessed =
-    !!lmp &&
+    lmpIsValid &&
     isGuessedLmp(
       lmp,
       LocalDate.now().toEpochDay(),
@@ -242,14 +249,16 @@ const Settings = () => {
       savePregnancy({ enabled: false, lmp: lmp ?? null })
       return
     }
-    const guessed = LocalDate.ofEpochDay(
-      guessLmpEpochDay(
-        LocalDate.now().toEpochDay(),
-        cycleModule().getCycleDayNumber(LocalDate.now().toString())
-      )
-    ).toString()
-    setLmp(guessed)
-    savePregnancy({ enabled: true, lmp: guessed })
+    // 上次手填过、还在孕期窗口内就沿用，别按周期天数重算把日期顶掉
+    const resolvedLmp = resolveLmpOnEnable({
+      storedLmp: lmp,
+      todayEpochDay: LocalDate.now().toEpochDay(),
+      cycleDayNumber: cycleModule().getCycleDayNumber(
+        LocalDate.now().toString()
+      ),
+    })
+    setLmp(resolvedLmp)
+    savePregnancy({ enabled: true, lmp: resolvedLmp })
   }
 
   const onPickLmp = (date) => {
@@ -405,14 +414,14 @@ const Settings = () => {
               {t('sideMenu.settings.pregnancy.lmp')}
             </AppText>
             <AppText style={styles.lmpValue}>
-              {lmp ? lmp : t('sideMenu.settings.pregnancy.lmpHint')}
+              {lmpIsValid ? lmp : t('sideMenu.settings.pregnancy.lmpHint')}
             </AppText>
           </TouchableOpacity>
         )}
         <DateTimePicker
           isVisible={isLmpPickerVisible}
           mode="date"
-          date={lmp ? new Date(`${lmp}T00:00:00`) : new Date()}
+          date={lmpIsValid ? new Date(`${lmp}T00:00:00`) : new Date()}
           maximumDate={new Date()}
           onConfirm={onPickLmp}
           onCancel={() => setIsLmpPickerVisible(false)}

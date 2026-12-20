@@ -99,22 +99,62 @@ export function guessLmpEpochDay(todayEpochDay, cycleDayNumber) {
 // 界面上的末次月经是不是「推算来的」：按同一套算法现算再比，
 // 不再存一个会过期的布尔值（详见 customization/index.js 里的注释）
 export function isGuessedLmp(lmp, todayEpochDay, cycleDayNumber) {
-  if (!lmp) return false
+  const lmpDate = parseLmpDate(lmp)
+  if (!lmpDate) return false
   return (
-    LocalDate.parse(lmp).toEpochDay() ===
-    guessLmpEpochDay(todayEpochDay, cycleDayNumber)
+    lmpDate.toEpochDay() === guessLmpEpochDay(todayEpochDay, cycleDayNumber)
   )
 }
 
+// 打开怀孕模式时到底用哪个末次月经：
+// 用户手选过、而且还在孕期窗口内（今天往前 280 天内）就沿用它。
+// 以前每次打开都按「周期第 N 天」重算，关一次再开回来，孕周和预产期
+// 会悄悄往后挪几天，界面上也不说一句 —— 手填的日期不该被推算值顶掉。
+export const MAX_DAYS_SINCE_LMP = 280
+
+export function resolveLmpOnEnable({
+  storedLmp,
+  todayEpochDay,
+  cycleDayNumber,
+}) {
+  const guessed = LocalDate.ofEpochDay(
+    guessLmpEpochDay(todayEpochDay, cycleDayNumber)
+  ).toString()
+  if (!storedLmp) return guessed
+  try {
+    const daysSinceLmp = todayEpochDay - LocalDate.parse(storedLmp).toEpochDay()
+    // 上次怀孕留下的日期多半已经超过 280 天，那种要重新推算
+    if (daysSinceLmp >= 0 && daysSinceLmp <= MAX_DAYS_SINCE_LMP) {
+      return storedLmp
+    }
+  } catch {
+    // 存的日期坏了（旧版本/导入的设置）就当没有，回落到推算值
+  }
+  return guessed
+}
+
+// 设置是从备份文件回填的，日期可能是坏字符串：
+// 统一从这里解析，坏值当作「还没填」，不要让它抛到界面上
+export function parseLmpDate(lmp) {
+  if (!lmp) return null
+  try {
+    return LocalDate.parse(lmp)
+  } catch {
+    return null
+  }
+}
+
 export function getPregnancyInfo(pregnancy, todayEpochDay) {
-  if (!pregnancy || !pregnancy.enabled || !pregnancy.lmp) return null
-  const lmpEpochDay = LocalDate.parse(pregnancy.lmp).toEpochDay()
+  if (!pregnancy || !pregnancy.enabled) return null
+  const lmpDate = parseLmpDate(pregnancy.lmp)
+  if (!lmpDate) return null
+  const lmpEpochDay = lmpDate.toEpochDay()
   const daysSinceLmp = todayEpochDay - lmpEpochDay
   if (daysSinceLmp < 0 || daysSinceLmp > 400) return null
   return {
     week: Math.floor(daysSinceLmp / 7),
     days: daysSinceLmp % 7,
-    dueDate: LocalDate.parse(pregnancy.lmp).plusDays(280).toString(),
+    dueDate: lmpDate.plusDays(280).toString(),
     isOverdue: daysSinceLmp - 280 >= 0,
     overdueDays: daysSinceLmp - 280,
   }
