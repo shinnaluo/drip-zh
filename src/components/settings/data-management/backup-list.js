@@ -20,6 +20,7 @@ import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
 import { buildImportMessage } from '../../../lib/import-export/import-notice'
 import {
   autoBackup,
+  backupHasRecords,
   backupHasSettings,
   getBackupSummary,
   listBackups,
@@ -70,12 +71,15 @@ const BackupList = ({ setIsLoading }) => {
   const load = useCallback(async () => {
     try {
       const files = await listBackups()
-      // 标出哪份备份自带设置：恢复老备份不会回填开关，
-      // 以前用户看不出区别，会以为恢复失败
+      // 标出哪份备份自带设置、哪份里只有设置没有记录：
+      // 恢复老备份不会回填开关，以前用户看不出区别，会以为恢复失败；
+      // 只有设置的备份如果还写「覆盖当前全部数据」，用户会不敢点，
+      // 或者以为自己刚记的经期被换成了空的
       const withFlags = await Promise.all(
         files.map(async (file) => ({
           ...file,
           hasSettings: await backupHasSettings(file),
+          hasRecords: await backupHasRecords(file),
         }))
       )
       setBackups(withFlags)
@@ -247,15 +251,25 @@ const BackupList = ({ setIsLoading }) => {
     ])
   }
 
+  // 行末小字要说清这份备份能恢复什么：只有设置的那份不该再写
+  // 「覆盖当前数据」，用户会以为点了就丢记录
+  const rowHintFor = (file) => {
+    if (file.hasRecords === false) return t('rowHintSettingsOnly')
+    return file.hasSettings ? t('rowHintWithSettings') : t('rowHint')
+  }
+
   const confirmRestore = (file) => {
     // 恢复是不可撤销的：至少让用户看清是哪一份（时间），
     // 以前只说「会用这份备份覆盖」，列表里有 3 份时无从核对。
     // 恢复还会把设置一起回填（内嵌的 #settings 行或配对的 settings json），
     // 这件事从前只有行末那行小字「含设置」暗示；「导入数据」那条路
     // 已经在用户做选择之前讲清楚，这里用同一套说法补齐
+    const settingsOnly = file.hasRecords === false
     const message = buildImportMessage([
-      t('confirmMessage', { name: formatStamp(file.name) }),
-      file.hasSettings ? t('confirmMessageWithSettings') : '',
+      settingsOnly
+        ? t('confirmMessageSettingsOnly', { name: formatStamp(file.name) })
+        : t('confirmMessage', { name: formatStamp(file.name) }),
+      !settingsOnly && file.hasSettings ? t('confirmMessageWithSettings') : '',
     ])
     showDialog(t('confirmTitle'), message, [
       { text: t('cancel'), style: 'cancel' },
@@ -324,9 +338,7 @@ const BackupList = ({ setIsLoading }) => {
             >
               <View style={styles.rowTextBlock}>
                 <AppText style={styles.stamp}>{formatStamp(file.name)}</AppText>
-                <AppText style={styles.rowHint}>
-                  {file.hasSettings ? t('rowHintWithSettings') : t('rowHint')}
-                </AppText>
+                <AppText style={styles.rowHint}>{rowHintFor(file)}</AppText>
               </View>
             </TouchableOpacity>
             <View style={styles.rowActions}>

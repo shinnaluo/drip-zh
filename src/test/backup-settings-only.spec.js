@@ -15,6 +15,7 @@ jest.mock('@dr.pogodin/react-native-fs', () => ({
   writeFile: jest.fn(async (path, content) => {
     mockWritten.push({ path, content })
   }),
+  readFile: jest.fn(async () => ''),
   unlink: jest.fn(async () => {}),
   stat: jest.fn(async () => 0),
 }))
@@ -38,7 +39,11 @@ jest.mock('../db', () => ({
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-import { autoBackup } from '../components/settings/data-management/backup'
+import * as fs from '@dr.pogodin/react-native-fs'
+import {
+  autoBackup,
+  backupHasRecords,
+} from '../components/settings/data-management/backup'
 import {
   parseCsvForImportAllowingSettingsOnly,
   parseCsvForImport,
@@ -144,5 +149,50 @@ describe('只有设置的文件导入时不能被当成坏文件', () => {
 
     expect(result.isEmpty).toBe(false)
     expect(result.cycleDays).toHaveLength(1)
+  })
+})
+
+describe('备份里有没有周期记录', () => {
+  const settingsOnlyBody =
+    'date,note.value\n#settings {"version":1,"settings":{"themeMode":"\\"dark\\""}}\n'
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  test('小文件只有表头和设置行时判为「只有设置」', async () => {
+    fs.stat.mockResolvedValue(settingsOnlyBody.length)
+    fs.readFile.mockResolvedValue(settingsOnlyBody)
+
+    await expect(
+      backupHasRecords({ name: 'a.csv', path: '/docs/a.csv' })
+    ).resolves.toBe(false)
+  })
+
+  test('小文件里既有表头也有数据行时判为「有记录」', async () => {
+    const withData = `date,note.value\n2026-12-01,\n${settingsOnlyBody}`
+    fs.stat.mockResolvedValue(withData.length)
+    fs.readFile.mockResolvedValue(withData)
+
+    await expect(
+      backupHasRecords({ name: 'a.csv', path: '/docs/a.csv' })
+    ).resolves.toBe(true)
+  })
+
+  test('超过阈值的大文件直接判为「有记录」，不整份读进内存', async () => {
+    fs.stat.mockResolvedValue(200 * 1024)
+
+    await expect(
+      backupHasRecords({ name: 'a.csv', path: '/docs/a.csv' })
+    ).resolves.toBe(true)
+    expect(fs.readFile).not.toHaveBeenCalled()
+  })
+
+  test('读不出来时按「有记录」处理，不能把确认文案说轻', async () => {
+    fs.stat.mockRejectedValue(new Error('boom'))
+
+    await expect(
+      backupHasRecords({ name: 'a.csv', path: '/docs/a.csv' })
+    ).resolves.toBe(true)
   })
 })

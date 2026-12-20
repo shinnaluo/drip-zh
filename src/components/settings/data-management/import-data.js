@@ -146,6 +146,14 @@ export default function ImportData({
     setIsLoading(true)
     try {
       const themeBefore = await loadThemeMode()
+      // 覆盖设置同样不可撤销：先按「导入数据」那条路的规矩留一份当前快照，
+      // 选错文件时还能从备份里找回原来的开关和外观
+      let backupFailed = false
+      try {
+        await autoBackup()
+      } catch {
+        backupFailed = true
+      }
       const count = await restoreSettings(fileContent)
       if (count === 0) {
         showImportErrorAlert(t('error.settingsMissing'))
@@ -156,9 +164,12 @@ export default function ImportData({
       const themeNeedsRestart = (await loadThemeMode()) !== themeBefore
       showDialog(
         t('success.title'),
-        themeNeedsRestart
-          ? t('success.settingsOnlyAndTheme', { count })
-          : t('success.settingsOnly', { count }),
+        appendBackupWarning(
+          themeNeedsRestart
+            ? t('success.settingsOnlyAndTheme', { count })
+            : t('success.settingsOnly', { count }),
+          backupFailed ? t('success.backupFailedWarning') : ''
+        ),
         okButton()
       )
     } catch (err) {

@@ -34,6 +34,7 @@ jest.mock('@react-native-documents/picker', () => ({
 // 不需要真的读磁盘、也不用碰 Realm
 jest.mock('../components/settings/data-management/backup', () => ({
   autoBackup: jest.fn(),
+  backupHasRecords: jest.fn(async () => true),
   backupHasSettings: jest.fn(),
   getBackupSummary: jest.fn(),
   listBackups: jest.fn(),
@@ -53,7 +54,7 @@ import * as mockBackup from '../components/settings/data-management/backup'
 jest.setTimeout(20000)
 
 // 每次渲染前把备份层调成「有一份备份」
-const arrangeOneBackup = ({ hasSettings }) => {
+const arrangeOneBackup = ({ hasSettings, hasRecords = true }) => {
   mockBackup.listBackups.mockResolvedValue([
     { name: 'drip-data-backup-20261219T120000.csv', path: '/docs/b.csv' },
   ])
@@ -63,6 +64,7 @@ const arrangeOneBackup = ({ hasSettings }) => {
     bytes: 2048,
   })
   mockBackup.backupHasSettings.mockResolvedValue(hasSettings)
+  mockBackup.backupHasRecords.mockResolvedValue(hasRecords)
 }
 
 const openRestoreDialog = async () => {
@@ -88,6 +90,19 @@ describe('恢复备份的确认框', () => {
     // Assert
     expect(dialogs).toHaveLength(1)
     expect(dialogs[0].message).toContain('这份备份还带着设置快照')
+  })
+
+  test('只有设置的备份：确认框说明记录不受影响，不再说「覆盖全部数据」', async () => {
+    // Arrange
+    arrangeOneBackup({ hasSettings: true, hasRecords: false })
+
+    // Act
+    const dialogs = await openRestoreDialog()
+
+    // Assert
+    expect(dialogs).toHaveLength(1)
+    expect(dialogs[0].message).toContain('周期记录不会被改动')
+    expect(dialogs[0].message).not.toContain('覆盖当前全部数据')
   })
 
   test('老备份不带设置时不提设置，免得说了却没发生', async () => {

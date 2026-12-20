@@ -566,5 +566,7 @@
   "sideMenu.settings.data.backup.restoredSettingsOnly": "「{{name}}」这份备份里只有设置：已回填 {{count}} 项设置，周期记录没有任何改动。",
   "sideMenu.settings.data.import.success.settingsOnly": "文件里只有设置快照：已回填 {{count}} 项设置，里面没有周期记录，当前数据未改动。",
   "sideMenu.settings.data.import.success.settingsOnlyAndTheme": "文件里只有设置快照：已回填 {{count}} 项设置，当前数据未改动。外观也变了，重启应用后生效。",
-  "sideMenu.settings.data.import.error.settingsMissing": "文件里只有表头，既没有周期记录也没有可回填的设置。"
+  "sideMenu.settings.data.import.error.settingsMissing": "文件里只有表头，既没有周期记录也没有可回填的设置。",
+  "sideMenu.settings.data.backup.confirmMessageSettingsOnly": "「{{name}}」这份备份里只有设置：恢复只会回填模式、记录项目、提醒和外观，周期记录不会被改动。",
+  "sideMenu.settings.data.backup.rowHintSettingsOnly": "点按恢复设置 · 不含周期记录"
 }

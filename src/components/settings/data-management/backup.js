@@ -5,6 +5,7 @@ import transformToCsv from '../../../lib/import-export/export-to-csv'
 import {
   appendSettingsLine,
   SETTINGS_LINE_PREFIX,
+  splitSettingsLine,
 } from '../../../lib/import-export/settings-line'
 import { getCycleDaysSortedByDate, mapRealmObjToJsObj } from '../../../db'
 import { backupLimitObservable } from '../../../local-storage'
@@ -225,4 +226,26 @@ export async function backupHasSettings(file) {
     return false
   }
   return (await readBackupSettings(file.name)) !== null
+}
+
+// 只有表头 + 设置行的备份不到 1 KB；超过这个尺寸就一定带着数据行，
+// 不必为了列表把每份 CSV 都整份读进内存
+const SETTINGS_ONLY_MAX_BYTES = 4096
+
+// 「这份备份里到底有没有周期记录」。列表行提示和恢复确认文案都要用它：
+// 只有设置的备份被说成「点按覆盖当前全部数据」，用户要么不敢点，
+// 要么以为自己刚记的经期被换成了空的
+export async function backupHasRecords(file) {
+  try {
+    const size = Number(await fs.stat(file.path)) || 0
+    if (size > SETTINGS_ONLY_MAX_BYTES) return true
+    const content = await fs.readFile(file.path, 'utf8')
+    const { csv } = splitSettingsLine(String(content))
+    const lines = csv.split(/\r?\n/).filter((line) => line.trim() !== '')
+    // 第一行是表头，超过一行才算真有记录
+    return lines.length > 1
+  } catch {
+    // 读不出来就按「有记录」说：宁可把确认文案说重，也不能说轻
+    return true
+  }
 }
