@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.16.zh"
+  APP_VERSION: "2.0.17.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "399ac02a93de833b89c239f8b7e5683508a9e136697b7986d513e77eb3207c96  src.zip" | sha256sum -c -
+          echo "741acfe1fbee754084a1a005d09a1af851a541b514e0715c9dac6e1b0bcd39f8  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.16.zh"' drip/package.json
-          grep -q '"versionCode": 115' drip/package.json
+          grep -q '"version": "2.0.17.zh"' drip/package.json
+          grep -q '"versionCode": 116' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -724,7 +724,19 @@ jobs:
           fi
           test -f drip/src/test/period-fill.spec.js
 
-          echo "源码就绪（v61：默认经期天数、经期自动补齐与提前结束）"
+          # 2.0.17：提前结束/撤销/清库这几条边界必须还在
+          grep -qF "getMensesDaysRightAfter(latestStart)" drip/src/db/index.js
+          grep -q "const wasCycleStart = !!cycleDay.isCycleStart" drip/src/db/index.js
+          grep -q "dropsAutoFilledDays" drip/src/lib/period-fill.js
+          grep -q "shouldClearPeriodEnd" drip/src/lib/period-fill.js
+          grep -q "dropsPeriodEnd" drip/src/db/index.js
+          grep -q "dropsAutoFilledDays({" drip/src/db/index.js
+          test "$(grep -c 'savePeriodEnd(null)' drip/src/db/index.js)" -ge 5
+          grep -q "整库被清空或替换时要重置结束标记" drip/src/test/period-fill.spec.js
+          grep -q "删掉起点那天的经量要连带撤掉补出来的经期" drip/src/test/period-fill.spec.js
+
+          echo "源码就绪（v62：整库重置、孤立经期清理、提前结束的六处边界修复）"
+
 
       - name: 安装 Android SDK
         run: |
