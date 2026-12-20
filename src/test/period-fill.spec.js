@@ -132,6 +132,19 @@ describe('提前结束要清整段经期', () => {
   })
 })
 
+describe('编辑起点不该重铺经期', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+  const db = read('db/index.js')
+  const block = db.slice(db.indexOf('export function saveSymptom'))
+  const body = block.slice(0, block.indexOf('export function', 10))
+
+  test('只有这一天刚变成起点时才自动补齐', () => {
+    expect(body).toContain('const wasCycleStart = !!cycleDay.isCycleStart')
+    expect(body).toContain('if (!wasCycleStart && cycleDay.isCycleStart)')
+  })
+})
+
 describe('撤销要连带撤掉结束标记', () => {
   const read = (relativePath) =>
     fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')

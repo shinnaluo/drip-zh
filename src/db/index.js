@@ -230,6 +230,9 @@ export function saveSymptom(symptom, date, val) {
 
   let cycleDay = getCycleDay(date)
   if (!cycleDay) cycleDay = createCycleDay(date)
+  // 编辑已有起点的经量不算「新的一次开始」：不然只改个流量，
+  // 被「提前结束」清掉的后几天会被重新补回来，结束标记也一起失效
+  const wasCycleStart = !!cycleDay.isCycleStart
   let isNewPeriodStarted = false
 
   writeDb(() => {
@@ -243,7 +246,7 @@ export function saveSymptom(symptom, date, val) {
       })
       // 标了「这次开始」：把后面到今天为止的日子一并记成经期。
       // 以前只标那一天，忘了一天就记一天，日历上永远是一根单点
-      if (cycleDay.isCycleStart) {
+      if (!wasCycleStart && cycleDay.isCycleStart) {
         autoFillPeriodDays(cycleDay)
         isNewPeriodStarted = true
       }
