@@ -7,7 +7,7 @@ import Button from './common/button'
 
 import { humanizeDate, todayToFullDate } from './helpers/format-date'
 import cycleModule from '../lib/cycle'
-import { detectTemperatureShift } from '../lib/nfp-rules'
+import { currentCycleTemperatureInsights } from '../lib/temperature-insights'
 import {
   DEFAULT_OVULATION_SD,
   MAX_DAY_CONCEPTION_PROBABILITY,
@@ -50,50 +50,6 @@ const isAvoidOffsetInWindow = (offset) =>
 
 const Home = ({ navigate, setDate }) => {
   const { t } = useTranslation()
-
-  // 本周期体温只扫一次：3 over 6 的升温和「被干扰剔除的天数」
-  // 以前各扫一遍全表，等于同一份数据算两次
-  function getTemperatureInsightsForCurrentCycle(cycle) {
-    const { getCycleDayNumber: dayNumber } = cycle
-    if (!dayNumber) return { shift: null, disturbanceCount: 0 }
-
-    const usableTemperatures = []
-    let disturbanceCount = 0
-
-    getTemperatureDaysSortedByDate().forEach((day) => {
-      const number = dayNumber(day.date)
-      if (!number || number > 99) return
-
-      // 睡眠不足/发烧/喝酒/服药/其他：这些天的体温不参与 3 over 6 判定
-      const disturbance = day.disturbance
-      const hasDisturbance =
-        !!disturbance &&
-        ['sleepless', 'fever', 'alcohol', 'medication', 'other'].some(
-          (key) => disturbance[key] === true
-        )
-      if (hasDisturbance) disturbanceCount += 1
-
-      if (!day.temperature || day.temperature.exclude) return
-      if (hasDisturbance) return
-      usableTemperatures.push(day)
-    })
-
-    // getTemperatureDaysSortedByDate 是最新在前，3 over 6 需要从旧到新
-    const temperatures = usableTemperatures.reverse()
-    if (temperatures.length < 7) return { shift: null, disturbanceCount }
-
-    const values = temperatures.map((day) => day.temperature.value)
-    const shift = detectTemperatureShift(values)
-    if (!shift) return { shift: null, disturbanceCount }
-
-    return {
-      shift: {
-        ...shift,
-        cycleDay: dayNumber(temperatures[shift.shiftIndex].date),
-      },
-      disturbanceCount,
-    }
-  }
 
   function navigateToCycleDayView() {
     setDate(todayDateString)
@@ -259,9 +215,15 @@ const Home = ({ navigate, setDate }) => {
 
   const isTemperatureTrackingEnabled =
     temperatureTrackingCategoryObservable.value
-  // 体温相关的扫描只在开启体温追踪时才有意义
+  // 体温相关的扫描只在开启体温追踪时才有意义。
+  // 判定范围截到本周期（最近一次经期起点之后）：以前整表都喂进 3 over 6，
+  // 三个月前那次升温会被当成本周期的结果
   const temperatureInsights = isTemperatureTrackingEnabled
-    ? getTemperatureInsightsForCurrentCycle(cycle)
+    ? currentCycleTemperatureInsights({
+        days: getTemperatureDaysSortedByDate(),
+        cycleStartDate: lastCycleStartDate,
+        getCycleDayNumber: cycle.getCycleDayNumber,
+      })
     : { shift: null, disturbanceCount: 0 }
   const temperatureShift = temperatureInsights.shift
   const disturbanceCount = temperatureInsights.disturbanceCount
