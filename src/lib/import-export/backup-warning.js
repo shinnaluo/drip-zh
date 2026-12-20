@@ -6,3 +6,9 @@ export function appendBackupWarning(message, warning) {
   if (!warning) return message
   return `${message}\n\n${warning}`
 }
+
+// 一次操作可能同时有两种坏消息（没备份、设置没回填全）。
+// 「导入数据」和「从备份恢复」两条路都要拼，拼法必须一致
+export function withWarnings(message, warnings) {
+  return warnings.filter(Boolean).reduce(appendBackupWarning, message)
+}

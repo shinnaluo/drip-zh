@@ -16,7 +16,7 @@ import importCsv, {
 } from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
-import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
+import { withWarnings } from '../../../lib/import-export/backup-warning'
 import { buildImportMessage } from '../../../lib/import-export/import-notice'
 import {
   autoBackup,
@@ -132,6 +132,9 @@ const BackupList = ({ setIsLoading }) => {
       // 走「备份恢复」和走「导入数据」得到的设置是一样的；
       // 没有内嵌行的老备份才回落到配对的 settings-*.json
       let restoredSettings = 0
+      // 回填抛错时不能只留个 0：只有设置的那份会报「已回填 0 项设置」，
+      // 带记录的那份干脆不提设置，两种都像「这份备份本来就没带设置」
+      let settingsFailed = false
       try {
         const inFileSettings = splitSettingsLine(content).settings
         const settings = inFileSettings || (await readBackupSettings(file.name))
@@ -140,7 +143,8 @@ const BackupList = ({ setIsLoading }) => {
           await reloadSettings()
         }
       } catch {
-        // 设置回填失败不影响数据恢复
+        // 设置回填失败不影响数据恢复，但要在结果里说出来
+        settingsFailed = true
       }
       // 备份里可能带着另一个「最多保留 N 份」：回填后立刻按新上限裁剪，
       // 否则把上限从 10 恢复成 3 之后，列表会长期显示「10 份 / 最多 3 份」
@@ -158,21 +162,26 @@ const BackupList = ({ setIsLoading }) => {
       const themeNeedsRestart =
         restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeRestore
 
+      const baseMessage = isEmpty
+        ? settingsFailed
+          ? t('restoredSettingsFailed', { name: file.name })
+          : t('restoredSettingsOnly', {
+              name: file.name,
+              count: restoredSettings,
+            })
+        : restoredSettings
+        ? themeNeedsRestart
+          ? t('restoredWithSettingsAndTheme')
+          : t('restoredWithSettings')
+        : t('restored')
+
       showDialog(
         t('title'),
-        appendBackupWarning(
-          isEmpty
-            ? t('restoredSettingsOnly', {
-                name: file.name,
-                count: restoredSettings,
-              })
-            : restoredSettings
-            ? themeNeedsRestart
-              ? t('restoredWithSettingsAndTheme')
-              : t('restoredWithSettings')
-            : t('restored'),
-          backupFailed ? t('backupFailedWarning') : ''
-        ),
+        withWarnings(baseMessage, [
+          // 只有设置的那份已经整句讲清了失败，不再叠一句
+          settingsFailed && !isEmpty ? t('settingsApplyFailedWarning') : '',
+          backupFailed ? t('backupFailedWarning') : '',
+        ]),
         themeNeedsRestart
           ? [
               {

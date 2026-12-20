@@ -60,14 +60,17 @@ describe('导入与恢复：备份失败要写在结果提示里', () => {
     expect(text).toContain(
       'await importData(shouldDeleteExistingData, fileContent, backupFailed)'
     )
-    expect(text).toContain('appendBackupWarning(')
+    expect(text).toContain(
+      "import { withWarnings } from '../../../lib/import-export/backup-warning'"
+    )
+    expect(text).toContain('withWarnings(baseMessage, [')
     expect(text).toContain("t('success.backupFailedWarning')")
   })
 
   test('恢复把失败标记拼进恢复结果', () => {
     const text = source('components/settings/data-management/backup-list.js')
     expect(text).toContain('backupFailed = true')
-    expect(text).toContain('appendBackupWarning(')
+    expect(text).toContain('withWarnings(baseMessage, [')
     expect(text).toContain("t('backupFailedWarning')")
     // 老的「备份失败不阻断恢复，后面还有确认框兜着」注释已经不成立
     expect(text).not.toContain('后面还有确认框兜着')

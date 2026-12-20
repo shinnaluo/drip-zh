@@ -11,7 +11,7 @@ import {
   buildImportMessage,
   fileCarriesSettings,
 } from '../../../lib/import-export/import-notice'
-import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
+import { withWarnings } from '../../../lib/import-export/backup-warning'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { getCycleDaysSortedByDate } from '../../../db'
 import { applyBackupSettings, autoBackup } from './backup'
@@ -99,7 +99,8 @@ export default function ImportData({
       // 同一个动作两种反馈，用户会以为导入没生效
       const themeBeforeImport = await loadThemeMode()
       await importCsv(fileContent, shouldDeleteExistingData)
-      const restoredSettings = await restoreSettings(fileContent)
+      const { count: restoredSettings, failed: settingsFailed } =
+        await restoreSettings(fileContent)
       const themeNeedsRestart =
         restoredSettings > 0 && (await loadThemeMode()) !== themeBeforeImport
       // 导入后库里换了一整套数据，旧的经期提醒仍按导入前的周期排着，
@@ -115,10 +116,10 @@ export default function ImportData({
           : t('success.message')
       showDialog(
         t('success.title'),
-        appendBackupWarning(
-          baseMessage,
-          backupFailed ? t('success.backupFailedWarning') : ''
-        ),
+        withWarnings(baseMessage, [
+          settingsFailed ? t('success.settingsApplyFailedWarning') : '',
+          backupFailed ? t('success.backupFailedWarning') : '',
+        ]),
         okButton()
       )
     } catch (err) {
@@ -126,17 +127,24 @@ export default function ImportData({
     }
   }
 
-  // 单文件备份里带着设置快照：导入时顺手回填，换机不用再逐项重设
+  // 单文件备份里带着设置快照：导入时顺手回填，换机不用再逐项重设。
+  // 返回 { count, failed }：failed 只代表「有设置但回填抛错」，
+  // 不能和「文件里根本没有设置」混成一个 0 —— 否则回填失败会静默变成
+  // 「这份文件没带设置」，用户以为不需要重设，其实是一半设置没落地
   async function restoreSettings(fileContent) {
+    let settings
     try {
-      const { settings } = splitSettingsLine(fileContent)
-      if (!settings) return 0
+      ;({ settings } = splitSettingsLine(fileContent))
+    } catch {
+      return { count: 0, failed: false }
+    }
+    if (!settings) return { count: 0, failed: false }
+    try {
       const count = await applyBackupSettings(settings)
       if (count > 0) await reloadSettings()
-      return count
+      return { count, failed: false }
     } catch {
-      // 设置回填失败不影响数据导入
-      return 0
+      return { count: 0, failed: true }
     }
   }
 
@@ -145,6 +153,19 @@ export default function ImportData({
   async function applySettingsOnly(fileContent) {
     setIsLoading(true)
     try {
+      // 先确认这份文件里确实有设置可回填，再去备份：
+      // 否则只差一行 #settings 的文件也会白写一份备份，再报「没有设置」
+      let hasSettings = false
+      try {
+        hasSettings = !!splitSettingsLine(fileContent).settings
+      } catch {
+        hasSettings = false
+      }
+      if (!hasSettings) {
+        showImportErrorAlert(t('error.settingsMissing'))
+        return
+      }
+
       const themeBefore = await loadThemeMode()
       // 覆盖设置同样不可撤销：先按「导入数据」那条路的规矩留一份当前快照，
       // 选错文件时还能从备份里找回原来的开关和外观
@@ -154,7 +175,13 @@ export default function ImportData({
       } catch {
         backupFailed = true
       }
-      const count = await restoreSettings(fileContent)
+      const { count, failed } = await restoreSettings(fileContent)
+      if (failed) {
+        // 逐项写入，抛错时前面的键已经改了，所以只说「可能改了一部分」，
+        // 并指向刚留下的那份备份
+        showImportErrorAlert(t('error.settingsApplyFailed'))
+        return
+      }
       if (count === 0) {
         showImportErrorAlert(t('error.settingsMissing'))
         return
@@ -164,11 +191,11 @@ export default function ImportData({
       const themeNeedsRestart = (await loadThemeMode()) !== themeBefore
       showDialog(
         t('success.title'),
-        appendBackupWarning(
+        withWarnings(
           themeNeedsRestart
             ? t('success.settingsOnlyAndTheme', { count })
             : t('success.settingsOnly', { count }),
-          backupFailed ? t('success.backupFailedWarning') : ''
+          [backupFailed ? t('success.backupFailedWarning') : '']
         ),
         okButton()
       )
