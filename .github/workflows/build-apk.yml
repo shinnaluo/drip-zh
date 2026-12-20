@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.17.zh"
+  APP_VERSION: "2.0.18.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "741acfe1fbee754084a1a005d09a1af851a541b514e0715c9dac6e1b0bcd39f8  src.zip" | sha256sum -c -
+          echo "38967d80ea9b30fc15a2020545bb5fe0957becb11bf614f9f1a38c6d624896c4  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.17.zh"' drip/package.json
-          grep -q '"versionCode": 116' drip/package.json
+          grep -q '"version": "2.0.18.zh"' drip/package.json
+          grep -q '"versionCode": 117' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -735,7 +735,29 @@ jobs:
           grep -q "整库被清空或替换时要重置结束标记" drip/src/test/period-fill.spec.js
           grep -q "删掉起点那天的经量要连带撤掉补出来的经期" drip/src/test/period-fill.spec.js
 
-          echo "源码就绪（v62：整库重置、孤立经期清理、提前结束的六处边界修复）"
+          # 2.0.18：设置要能全量单独备份，且「只有设置的文件」不能走清空 + 导入
+          grep -q "export const EMPTY_IMPORT_FILE" drip/src/lib/import-export/assert-has-rows.js
+          grep -q "error.code = EMPTY_IMPORT_FILE" drip/src/lib/import-export/assert-has-rows.js
+          grep -q "export async function parseCsvForImportAllowingSettingsOnly" drip/src/lib/import-export/import-from-csv.js
+          # 空数据也要落备份：早期 return null 会让新机上的设置一个都带不走
+          if grep -q "if (!cycleDays.length) return null" drip/src/components/settings/data-management/backup.js; then
+            echo "没有周期记录时又把设置备份跳过了"; exit 1
+          fi
+          grep -q "return { fileName, recordCount: cycleDays.length }" drip/src/components/settings/data-management/backup.js
+          grep -q "restoredSettingsOnly" drip/src/components/settings/data-management/backup-list.js
+          grep -q "parseCsvForImportAllowingSettingsOnly(content)" drip/src/components/settings/data-management/backup-list.js
+          grep -q "await autoBackup()).fileName" drip/src/components/settings/data-management/delete-data.js
+          grep -q "isEmptyFile" drip/src/components/settings/data-management/import-data.js
+          grep -q "applySettingsOnly" drip/src/components/settings/data-management/import-data.js
+          grep -q "allowEmpty: withSettings" drip/src/components/settings/data-management/export-data.js
+          grep -q "manualDoneSettingsOnly" drip/src/i18n/zh.json
+          grep -q "restoredSettingsOnly" drip/src/i18n/zh.json
+          grep -q "import.success.settingsOnly" drip/src/i18n/zh.json
+          test -f drip/src/test/backup-settings-only.spec.js
+          grep -q "没有任何周期记录也照样写一份" drip/src/test/backup-settings-only.spec.js
+          grep -q "普通解析器对该文件依旧报空文件" drip/src/test/backup-settings-only.spec.js
+
+          echo "源码就绪（v63：设置可全量单独备份、只含设置的文件恢复不清库、恢复后按新上限裁剪）"
 
 
       - name: 安装 Android SDK
