@@ -60,9 +60,9 @@ describe('导入与恢复：备份失败要写在结果提示里', () => {
     expect(text).toContain(
       'await importData(shouldDeleteExistingData, fileContent, backupFailed)'
     )
-    expect(text).toContain(
-      "import { withWarnings } from '../../../lib/import-export/backup-warning'"
-    )
+    // 只断言模块路径与用法：整条 import 字面量会被 import 检查脚本
+    // 当成真 import 去解析，而这个 spec 位于 src/test 下，相对路径对不上
+    expect(text).toContain('import-export/backup-warning')
     expect(text).toContain('withWarnings(baseMessage, [')
     expect(text).toContain("t('success.backupFailedWarning')")
   })

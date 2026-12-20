@@ -8,6 +8,7 @@ import { EXPORT_FILE_NAME } from './constants'
 import { collectSettings } from './backup'
 import { appendSettingsLine } from '../../../lib/import-export/settings-line'
 import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
+import { withWarnings } from '../../../lib/import-export/backup-warning'
 import * as fs from '@dr.pogodin/react-native-fs'
 import { useTranslation } from 'react-i18next'
 import { saveDocuments } from '@react-native-documents/picker'
@@ -44,7 +45,16 @@ export default function ExportData({
 
   async function exportData() {
     try {
-      await shareData(await buildCsvPayload())
+      const payload = await buildCsvPayload()
+      await shareData(payload)
+      // 分享面板关掉就什么都不说了，设置没带上这件事必须另说一句
+      if (payload.settingsFailed) {
+        showDialog(
+          t('save.successTitle'),
+          t('settingsFailedWarning'),
+          okButton()
+        )
+      }
     } catch (error) {
       alertError(error.message)
     }
@@ -69,9 +79,13 @@ export default function ExportData({
 
       if (saved?.error) throw new Error(saved.error)
 
-      showDialog(t('save.successTitle'), t('save.successMessage'), [
-        ...okButton(),
-      ])
+      showDialog(
+        t('save.successTitle'),
+        withWarnings(t('save.successMessage'), [
+          payload.settingsFailed ? t('settingsFailedWarning') : '',
+        ]),
+        okButton()
+      )
     } catch (error) {
       if (error?.code === 'OPERATION_CANCELED') return
       alertError(error.message)
@@ -90,14 +104,21 @@ export default function ExportData({
     // 换机搬设置不该要求先记一笔经期。此时 CSV 只有表头 + 设置行，
     // 导入端认得这种文件（只回填设置，不动数据）
     const csv = convertDataToCsv(loadDataFromDb({ allowEmpty: withSettings }))
-    if (!withSettings) return { fileName: getFileName(false), csv }
+    if (!withSettings) {
+      return { fileName: getFileName(false), csv, settingsFailed: false }
+    }
 
     // Android 保存面板一次只能落一个文件，所以设置作为文件末尾一行附上，
-    // 单文件自包含才能换机带走模式、提醒、外观
+    // 单文件自包含才能换机带走模式、提醒、外观。
+    // 读设置失败时 appendSettingsLine 会原样返回 csv —— 文件里其实没有设置，
+    // 以前文件名照样带「-settings」、还提示「已导出」，换机才发现全要重设。
+    // 这里把失败带回调用方，文件名也不再加那个后缀
     const settings = await collectSettings().catch(() => null)
+    const settingsFailed = !settings
     return {
-      fileName: getFileName(true),
+      fileName: getFileName(!settingsFailed),
       csv: appendSettingsLine(csv, settings),
+      settingsFailed,
     }
   }
 
