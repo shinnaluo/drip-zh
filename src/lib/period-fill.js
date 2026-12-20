@@ -86,6 +86,16 @@ export const canEndPeriodOn = ({
   return LocalDate.parse(date).isBefore(endCandidate)
 }
 
+// 删掉（或标成「不适用」）「这次开始」那天的经量时，
+// 后面被自动补齐的日子就成了没有起点的孤立经期：它们会被重算成
+// 一次新的周期起点，周期长度和预测跟着一起偏。这种时候要先把补出来的撤掉
+export const dropsAutoFilledDays = ({ symptom, wasCycleStart, value }) => {
+  if (symptom !== 'bleeding') return false
+  if (!wasCycleStart) return false
+  if (!value) return true
+  return !!value.exclude
+}
+
 // 新开一次经期时，上一次的「提前结束」要不要清：
 // 只有新起点落在结束标记当天或之后，才说明那次的结束已经过期。
 // 补记更早的历史经期不该把当前这次的结束标记抹掉

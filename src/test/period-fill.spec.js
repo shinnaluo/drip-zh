@@ -3,6 +3,7 @@ import path from 'path'
 
 import {
   canEndPeriodOn,
+  dropsAutoFilledDays,
   estimatedPeriodDates,
   periodFillDates,
   shouldClearPeriodEnd,
@@ -179,6 +180,66 @@ describe('编辑起点不该重铺经期', () => {
   test('只有这一天刚变成起点时才自动补齐', () => {
     expect(body).toContain('const wasCycleStart = !!cycleDay.isCycleStart')
     expect(body).toContain('if (!wasCycleStart && cycleDay.isCycleStart)')
+  })
+})
+
+describe('删掉起点那天的经量要连带撤掉补出来的经期', () => {
+  test('删空、标不适用都算，改流量不算', () => {
+    expect(
+      dropsAutoFilledDays({
+        symptom: 'bleeding',
+        wasCycleStart: true,
+        value: null,
+      })
+    ).toBe(true)
+    expect(
+      dropsAutoFilledDays({
+        symptom: 'bleeding',
+        wasCycleStart: true,
+        value: { value: 1, exclude: true },
+      })
+    ).toBe(true)
+    expect(
+      dropsAutoFilledDays({
+        symptom: 'bleeding',
+        wasCycleStart: true,
+        value: { value: 3, exclude: false },
+      })
+    ).toBe(false)
+  })
+
+  test('不是起点那天、不是经量，都不用撤', () => {
+    expect(
+      dropsAutoFilledDays({
+        symptom: 'bleeding',
+        wasCycleStart: false,
+        value: null,
+      })
+    ).toBe(false)
+    expect(
+      dropsAutoFilledDays({
+        symptom: 'mucus',
+        wasCycleStart: true,
+        value: null,
+      })
+    ).toBe(false)
+  })
+
+  test('写库前先撤补出来的日子，并清掉「提前结束」', () => {
+    const db = fs.readFileSync(
+      path.join(__dirname, '..', 'db/index.js'),
+      'utf8'
+    )
+    const block = db.slice(db.indexOf('export function saveSymptom'))
+    const body = block.slice(0, block.indexOf('export function', 10))
+    const guard = body.indexOf('dropsAutoFilledDays({')
+    expect(guard).toBeGreaterThan(-1)
+    expect(body.indexOf('clearAutoFilledPeriod(date)')).toBeGreaterThan(guard)
+    expect(body.indexOf('savePeriodEnd(null)')).toBeGreaterThan(guard)
+    // 撤销补出来的日子必须发生在写库之前，否则新起点先落库又被打回去
+    expect(body.indexOf('clearAutoFilledPeriod(date)')).toBeLessThan(
+      body.indexOf('writeDb(')
+    )
   })
 })
 

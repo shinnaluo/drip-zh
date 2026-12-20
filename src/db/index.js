@@ -15,6 +15,7 @@ import {
 import { SYMPTOMS } from '../config'
 import {
   AUTO_FILLED_BLEEDING_VALUE,
+  dropsAutoFilledDays,
   periodFillDates,
   shouldClearPeriodEnd,
 } from '../lib/period-fill'
@@ -238,6 +239,18 @@ export function saveSymptom(symptom, date, val) {
   // 被「提前结束」清掉的后几天会被重新补回来，结束标记也一起失效
   const wasCycleStart = !!cycleDay.isCycleStart
   let isNewPeriodStarted = false
+
+  // 起点那天的经量被删掉/标成「不适用」时，先撤销这次自动补出来的日子，
+  // 否则它们没有起点，会被重算成一次新的周期起点
+  const dropsAutoFilled = dropsAutoFilledDays({
+    symptom,
+    wasCycleStart,
+    value: val,
+  })
+  if (dropsAutoFilled) {
+    clearAutoFilledPeriod(date)
+    savePeriodEnd(null).catch(() => {})
+  }
 
   writeDb(() => {
     if (symptom === 'bleeding') {
