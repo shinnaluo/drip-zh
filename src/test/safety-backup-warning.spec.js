@@ -37,7 +37,10 @@ describe('清空数据：备份失败时不能连历史备份一起删', () => {
   const text = source(file)
 
   test('clearBackupsExcept 只在备份成功时才调用', () => {
-    expect(text).toContain('if (!backupFailed) await clearBackupsExcept(')
+    // 空库那条路另加了一层 cleared：没有安全备份可留时更不能删备份
+    expect(text).toContain(
+      'if (cleared && !backupFailed) await clearBackupsExcept('
+    )
     // 无条件调用的写法必须绝迹（缩进 6 空格、行首直接是 await）
     expect(/^\s{6}await clearBackupsExcept\(/m.test(text)).toBe(false)
   })

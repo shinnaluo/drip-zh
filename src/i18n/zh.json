@@ -573,5 +573,8 @@
   "sideMenu.settings.data.import.error.settingsApplyFailed": "设置回填时出错，可能有部分设置已经被改掉。可以从刚才那份自动备份里恢复一次设置。",
   "sideMenu.settings.data.backup.restoredSettingsFailed": "「{{name}}」这份备份里只有设置，但设置没能回填成功，周期记录没有任何改动。可以先从刚写的那份自动备份里再试一次。",
   "sideMenu.settings.data.backup.settingsApplyFailedWarning": "注意：备份里的设置没能全部回填，可能需要手动再设一次。",
-  "sideMenu.settings.data.export.settingsFailedWarning": "注意：这次没能读出本机设置，文件里只有周期记录，换机后这些设置要重新设一遍。可以稍后重试一次导出。"
+  "sideMenu.settings.data.export.settingsFailedWarning": "注意：这次没能读出本机设置，文件里只有周期记录，换机后这些设置要重新设一遍。可以稍后重试一次导出。",
+  "sideMenu.settings.data.delete.dialog.messageNoRecords": "库里现在没有任何周期记录：这一下只会删掉这台手机上导出的旧文件，历史备份（含只保存设置的那几份）会全部保留，需要时可以照样恢复。",
+  "sideMenu.settings.data.delete.success.messageOnlyExportedFile": "导出的旧文件已删除，历史备份都还在",
+  "sideMenu.settings.data.delete.dialog.confirmNoRecords": "删除导出的旧文件"
 }
