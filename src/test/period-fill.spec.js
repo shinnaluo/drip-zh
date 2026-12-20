@@ -132,6 +132,21 @@ describe('提前结束要清整段经期', () => {
   })
 })
 
+describe('撤销要连带撤掉结束标记', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+  const db = read('db/index.js')
+  const block = db.slice(db.indexOf('export function clearSymptom'))
+  const body = block.slice(0, block.indexOf('export function', 10))
+
+  test('撤掉起点或结束日那天的出血，会清掉「提前结束」', () => {
+    expect(body).toContain('dropsPeriodEnd')
+    expect(body).toContain('cycleDay.isCycleStart')
+    expect(body).toContain('periodEndObservable.value === date')
+    expect(body).toContain('savePeriodEnd(null)')
+  })
+})
+
 describe('默认经期天数的接线', () => {
   const read = (relativePath) =>
     fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')

@@ -14,7 +14,11 @@ import {
 } from '../lib/db-file-swap'
 import { SYMPTOMS } from '../config'
 import { AUTO_FILLED_BLEEDING_VALUE, periodFillDates } from '../lib/period-fill'
-import { periodLengthObservable, savePeriodEnd } from '../local-storage'
+import {
+  periodEndObservable,
+  periodLengthObservable,
+  savePeriodEnd,
+} from '../local-storage'
 
 let db
 let checkIsMensesStart
@@ -333,6 +337,12 @@ export function clearSymptom(symptom, date) {
   const cycleDay = getCycleDay(date)
   if (!cycleDay) return
 
+  // 撤掉的这一天要是「提前结束」的落点、或者就是这次经期的起点，
+  // 结束标记就失去了依据：留着它会把后面本该露出来的预计经期继续压住
+  const dropsPeriodEnd =
+    symptom === 'bleeding' &&
+    (cycleDay.isCycleStart || periodEndObservable.value === date)
+
   writeDb(() => {
     if (symptom === 'bleeding') {
       const mensesDaysAfter = getMensesDaysRightAfter(cycleDay)
@@ -346,6 +356,8 @@ export function clearSymptom(symptom, date) {
       cycleDay[symptom] = null
     }
   })
+
+  if (dropsPeriodEnd) savePeriodEnd(null).catch(() => {})
 }
 
 // 只在「整库导入」之后调用：导入前库已清空，所以只需要把起点补标上，
