@@ -10,6 +10,18 @@ export function stampOf(name = '') {
   return match ? match[1] : ''
 }
 
+// drip-data-backup-20261208T093015.csv → 2026-12-08 09:30
+// 列表和「恢复失败/导入失败」的提示里都要用人读的时间点指认同一个文件，
+// 以前这段正则只写在备份列表组件里，别的页面只好印整条文件名
+export function formatStampOf(name = '') {
+  const match = String(name).match(
+    /backup-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?/
+  )
+  if (!match) return String(name)
+  const [, y, m, d, hh, mm] = match
+  return `${y}-${m}-${d} ${hh}:${mm}`
+}
+
 const mtimeOf = (file) => {
   const value = file && file.mtime
   if (!value) return 0

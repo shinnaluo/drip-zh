@@ -13,6 +13,7 @@ import {
 } from '../../../lib/import-export/import-notice'
 import { withWarnings } from '../../../lib/import-export/backup-warning'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
+import { formatStampOf } from '../../../lib/import-export/backup-retention'
 import { getCycleDaysSortedByDate } from '../../../db'
 import { applyBackupSettings, autoBackup } from './backup'
 import { reloadSettings } from '../../../local-storage'
@@ -39,12 +40,20 @@ export default function ImportData({
     try {
       // 备份失败不阻断导入，但必须把「这次没有备份可退回」带进结果提示
       let backupFailed = false
+      // 「删除现有并导入」是先清库再落数据：失败时要把安全备份指给用户，
+      // 只说一句「没有导入或更改任何数据」是在骗人
+      let safetyBackupName = null
       try {
-        await autoBackup()
+        safetyBackupName = (await autoBackup()).fileName
       } catch {
         backupFailed = true
       }
-      await importData(shouldDeleteExistingData, fileContent, backupFailed)
+      await importData(
+        shouldDeleteExistingData,
+        fileContent,
+        backupFailed,
+        safetyBackupName
+      )
     } finally {
       // 没有 finally 时，一旦导入抛异常转圈会一直转下去
       setIsLoading(false)
@@ -89,7 +98,8 @@ export default function ImportData({
   async function importData(
     shouldDeleteExistingData,
     fileContent,
-    backupFailed = false
+    backupFailed = false,
+    safetyBackupName = null
   ) {
     if (!fileContent) return
 
@@ -123,6 +133,21 @@ export default function ImportData({
         okButton()
       )
     } catch (err) {
+      // 选的是「删除现有并导入」时，库可能已经清空了，
+      // 「没有导入或更改任何数据」这句话就不成立
+      if (shouldDeleteExistingData) {
+        showImportErrorAlert(
+          safetyBackupName
+            ? t('error.noDataImportedAfterDelete', {
+                message: err.message,
+                name: formatStampOf(safetyBackupName),
+              })
+            : t('error.noDataImportedAfterDeleteNoBackup', {
+                message: err.message,
+              })
+        )
+        return
+      }
       showImportErrorAlert(err.message)
     }
   }

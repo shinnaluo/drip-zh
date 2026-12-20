@@ -37,10 +37,12 @@ describe('清空数据：备份失败时不能连历史备份一起删', () => {
   const text = source(file)
 
   test('clearBackupsExcept 只在备份成功时才调用', () => {
-    // 空库那条路另加了一层 cleared：没有安全备份可留时更不能删备份
+    // 清库那一支里，安全备份没写成功就一份都不删
     expect(text).toContain(
-      'if (cleared && !backupFailed) await clearBackupsExcept('
+      'if (!backupFailed) await clearBackupsExcept(safetyBackup)'
     )
+    // 空库那一支删的是备份本身，不能再把保留下来的那份当成保留对象
+    expect(text).toContain('await clearBackupsExcept(null)')
     // 无条件调用的写法必须绝迹（缩进 6 空格、行首直接是 await）
     expect(/^\s{6}await clearBackupsExcept\(/m.test(text)).toBe(false)
   })
@@ -60,9 +62,8 @@ describe('导入与恢复：备份失败要写在结果提示里', () => {
   test('导入把失败标记传进成功弹窗', () => {
     const text = source('components/settings/data-management/import-data.js')
     expect(text).toContain('backupFailed = true')
-    expect(text).toContain(
-      'await importData(shouldDeleteExistingData, fileContent, backupFailed)'
-    )
+    // 顺带把安全备份的文件名传给 importData：删除式导入失败时要指认它
+    expect(text).toContain('backupFailed,\n        safetyBackupName')
     // 只断言模块路径与用法：整条 import 字面量会被 import 检查脚本
     // 当成真 import 去解析，而这个 spec 位于 src/test 下，相对路径对不上
     expect(text).toContain('import-export/backup-warning')

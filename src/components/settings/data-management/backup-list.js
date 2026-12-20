@@ -18,6 +18,7 @@ import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
 import { withWarnings } from '../../../lib/import-export/backup-warning'
 import { buildImportMessage } from '../../../lib/import-export/import-notice'
+import { formatStampOf } from '../../../lib/import-export/backup-retention'
 import {
   autoBackup,
   backupHasRecords,
@@ -43,16 +44,8 @@ import { Colors, Sizes, Spacing } from '../../../styles'
 import okButton from '../../common/ok-button'
 import { showDialog } from '../../common/dialog'
 
-// drip-data-backup-20261208T0930.csv → 2026-12-08 09:30
-function formatStamp(name) {
-  // 新文件名多两位秒，老文件没有；列表里仍只显示到分钟
-  const match = name.match(
-    /backup-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?/
-  )
-  if (!match) return name
-  const [, y, m, d, hh, mm] = match
-  return `${y}-${m}-${d} ${hh}:${mm}`
-}
+// 新文件名多两位秒，老文件没有；列表里统一只显示到分钟
+const formatStamp = formatStampOf
 
 function formatSize(bytes) {
   if (!bytes) return '0 KB'
@@ -110,6 +103,11 @@ const BackupList = ({ setIsLoading }) => {
 
   const restore = async (file) => {
     setIsLoading(true)
+    // 安全备份的文件名要留给失败提示：恢复是「清空 + 导入」，
+    // 一旦在清空之后出错，这句提示就是用户找回数据唯一的指路牌
+    let safetyBackupName = null
+    // 真正动过库（走的是「清空 + 导入」而不是只回填设置）才需要这句警告
+    let dataReplaced = false
     try {
       // 恢复设置里可能带着另一套外观，先记下当前值，恢复后对比
       const themeBeforeRestore = await loadThemeMode()
@@ -117,7 +115,7 @@ const BackupList = ({ setIsLoading }) => {
       // 否则点错一份旧备份，现在的数据就再也回不来了
       let backupFailed = false
       try {
-        await autoBackup()
+        safetyBackupName = (await autoBackup()).fileName
       } catch {
         // 备份失败不阻断恢复，但结果提示里要写清这次没有退路
         backupFailed = true
@@ -126,7 +124,10 @@ const BackupList = ({ setIsLoading }) => {
       // 「只有设置、没有记录」的备份不能走 importCsv：那是「清空 + 导入」，
       // 零条记录也会先把现有数据删光，等于用一份只有设置的文件清库
       const { isEmpty } = await parseCsvForImportAllowingSettingsOnly(content)
-      if (!isEmpty) await importCsv(content, true)
+      if (!isEmpty) {
+        dataReplaced = true
+        await importCsv(content, true)
+      }
       // 设置（模式/提醒/外观/开关）跟着备份一起回填。
       // 优先用 CSV 里自带的那份：这样「导出到本地」的单文件再拿回来，
       // 走「备份恢复」和走「导入数据」得到的设置是一样的；
@@ -192,7 +193,21 @@ const BackupList = ({ setIsLoading }) => {
           : undefined
       )
     } catch (err) {
-      alertError(t('error', { message: err.message }))
+      // 失败点可能在「清空之后、导入之前/之中」：那时当前数据已经没了，
+      // 只说「恢复失败：xxx」等于让用户以为什么都没变。
+      // 刚写的安全备份是唯一退路，把它的时间点直接写进提示
+      if (dataReplaced && safetyBackupName) {
+        alertError(
+          t('errorWithBackup', {
+            message: err.message,
+            name: formatStamp(safetyBackupName),
+          })
+        )
+      } else if (dataReplaced) {
+        alertError(t('errorNoBackup', { message: err.message }))
+      } else {
+        alertError(t('error', { message: err.message }))
+      }
     } finally {
       setIsLoading(false)
       setPendingFile(null)
