@@ -133,6 +133,24 @@ describe('提前结束要清整段经期', () => {
   })
 })
 
+describe('整库被清空或替换时要重置结束标记', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+  const db = read('db/index.js')
+  const grab = (name) => {
+    const start = db.indexOf(`export function ${name}`)
+    const asyncStart = db.indexOf(`export async function ${name}`)
+    const from = start === -1 ? asyncStart : start
+    return db.slice(from, db.indexOf('\n}', from))
+  }
+
+  test('清空、删库重开、整库导入三处都会清', () => {
+    expect(grab('clearDb')).toContain('savePeriodEnd(null)')
+    expect(grab('deleteDbAndOpenNew')).toContain('savePeriodEnd(null)')
+    expect(grab('tryToImportWithDelete')).toContain('savePeriodEnd(null)')
+  })
+})
+
 describe('补记历史经期不该抹掉当前结束标记', () => {
   test('只有新起点不早于结束日时才清', () => {
     expect(

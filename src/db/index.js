@@ -450,6 +450,8 @@ export function tryToImportWithDelete(cycleDays) {
     db.delete(db.objects('CycleDay'))
     cycleDays.forEach(tryToCreateCycleDayFromImport)
   })
+  // 整库换掉了，旧数据那次经期的「提前结束」不该管到新导入的记录
+  savePeriodEnd(null).catch(() => {})
 }
 
 export function tryToImportWithoutDelete(cycleDays) {
@@ -499,6 +501,8 @@ export async function deleteDbAndOpenNew() {
   // 否则万一上一次换密钥崩在中途，openDb 的恢复会把旧库放回来
   const backupPath = siblingPath(Realm.defaultPath, ENCRYPTION_BACKUP_FILE)
   if (await fs.exists(backupPath)) await fs.unlink(backupPath)
+  // 记录全没了，这次经期的「提前结束」标记也失去依据
+  await savePeriodEnd(null)
   await openDb()
 }
 
@@ -506,6 +510,9 @@ export function clearDb() {
   writeDb(() => {
     db.deleteAll()
   })
+  // 清空数据后「提前结束」的落点已经没有任何记录可依，
+  // 留着它会把以后重新记的经期继续压住
+  savePeriodEnd(null).catch(() => {})
 }
 
 function hashToInt8Array(hash) {
