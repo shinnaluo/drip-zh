@@ -6,7 +6,7 @@ import AppPage from '../../common/app-page'
 import { AppText } from '../../common/app-text'
 import SelectTabGroup from '../../cycle-day/select-tab-group'
 
-import { Colors, Sizes, Spacing } from '../../../styles'
+import { Colors, Spacing, Typography } from '../../../styles'
 import {
   applyThemeMode,
   loadThemeMode,
@@ -59,9 +59,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.base,
   },
   hint: {
+    ...Typography.hint,
     color: Colors.inkFaint,
-    fontSize: Sizes.small,
-    lineHeight: 20,
     marginBottom: Spacing.tiny,
   },
 })

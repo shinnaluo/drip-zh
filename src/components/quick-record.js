@@ -16,7 +16,7 @@ import {
 import { periodLengthObservable } from '../local-storage'
 import { periodFillDates } from '../lib/period-fill'
 import { LocalDate } from '@js-joda/core'
-import { Colors, Radius, Sizes, Spacing } from '../styles'
+import { Colors, Radius, Sizes, Spacing, Typography } from '../styles'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
 import { useTranslation } from 'react-i18next'
 
@@ -240,8 +240,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.base,
   },
   hint: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small,
+    ...Typography.hint,
     marginBottom: Spacing.base,
   },
   spacer: {

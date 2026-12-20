@@ -21,7 +21,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import i18n from '../../../i18n/i18n'
 import { showDialog } from '../../common/dialog'
-import { Colors, Containers, Sizes, Spacing } from '../../../styles'
+import { Colors, Containers, Spacing, Typography } from '../../../styles'
 
 const PasswordSetting = ({ restartApp, navigate }) => {
   const { t } = useTranslation(null, { keyPrefix: 'password.createPassword' })
@@ -136,9 +136,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   relockHint: {
+    ...Typography.hint,
     color: Colors.inkFaint,
-    fontSize: Sizes.small,
-    lineHeight: 19,
     marginBottom: Spacing.sm,
     marginTop: Spacing.xxs,
   },

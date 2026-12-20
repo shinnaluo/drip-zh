@@ -13,7 +13,7 @@ import DeleteData from './delete-data'
 import ImportData from './import-data'
 import BackupList from './backup-list'
 import ExportData from './export-data'
-import { Colors, Sizes, Spacing } from '../../../styles'
+import { Spacing, Typography } from '../../../styles'
 
 const DataManagement = ({ navigate }) => {
   const { t } = useTranslation(null, { keyPrefix: 'sideMenu.settings.data' })
@@ -80,8 +80,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.base,
   },
   hint: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small + 1,
-    lineHeight: 21,
+    ...Typography.hint,
   },
 })

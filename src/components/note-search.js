@@ -10,7 +10,7 @@ import { AppText } from './common/app-text'
 import { getCycleDaysSortedByDate, getDbVersion } from '../db'
 import { humanizeDate } from './helpers/format-date'
 
-import { Colors, Sizes, Spacing } from '../styles'
+import { Colors, Sizes, Spacing, Typography } from '../styles'
 import { HIT_SLOP } from '../config'
 
 const MAX_RESULTS = 50
@@ -173,8 +173,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   empty: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small,
+    ...Typography.hint,
     marginTop: Spacing.base,
   },
   note: {
@@ -194,8 +193,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   summary: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small,
+    ...Typography.hint,
     marginVertical: Spacing.small,
   },
 })

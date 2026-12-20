@@ -16,7 +16,7 @@ import { getNextTemperatureReminder } from '../../../lib/notifications/temperatu
 import { pickerDateFromTime } from '../../../lib/picker-date-from-time'
 
 import { useTranslation } from 'react-i18next'
-import { Colors, Sizes, Spacing } from '../../../styles'
+import { Colors, Sizes, Spacing, Typography } from '../../../styles'
 import i18n from '../../../i18n/i18n'
 
 const TemperatureReminder = ({ requestPermission }) => {
@@ -137,9 +137,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   planHint: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small,
-    lineHeight: 20,
+    ...Typography.hint,
     marginBottom: Spacing.small,
   },
 })

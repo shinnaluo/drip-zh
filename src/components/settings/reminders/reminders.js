@@ -20,7 +20,7 @@ import { Pressable } from 'react-native'
 import { useNotificationPermission } from '../../../notifications/use-notification-permission'
 import { openNotificationSettings } from '../../../notifications/notifications'
 import { usePermissionDialog } from './use-permission-dialog'
-import { Colors, Radius, Sizes, Spacing } from '../../../styles'
+import { Colors, Radius, Spacing, Typography } from '../../../styles'
 import okButton from '../../common/ok-button'
 import { showDialog } from '../../common/dialog'
 
@@ -114,11 +114,10 @@ const readAnyReminderOn = () =>
 
 const styles = StyleSheet.create({
   permissionHint: {
+    ...Typography.hint,
     backgroundColor: Colors.accentSoft,
     borderRadius: Radius.md,
     color: Colors.accentDark,
-    fontSize: Sizes.small,
-    lineHeight: 20,
     marginBottom: Spacing.base,
     // 下面两张卡都是左右内缩 16，这条提示条却顶到屏幕两边，
     // 圆角在屏幕边缘被切掉，看着像另一套版式
@@ -127,9 +126,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   pausedHint: {
+    ...Typography.hint,
     color: Colors.inkFaint,
-    fontSize: Sizes.small,
-    lineHeight: 20,
     marginBottom: Spacing.xs,
   },
 })

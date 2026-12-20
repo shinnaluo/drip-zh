@@ -21,10 +21,11 @@ import {
 } from '../../../local-storage'
 import cycleModule from '../../../lib/cycle'
 import { buildPeriodReminderPlan } from '../../../lib/notifications/period-reminder-plan'
+import { pickerDateFromTime } from '../../../lib/picker-date-from-time'
 import { PERIOD_REMINDER_IDS } from '../../../lib/notifications/period-reminder-ids'
 import { dateToFullDate } from '../../helpers/format-date'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
-import { Colors, Sizes, Spacing } from '../../../styles'
+import { Colors, Sizes, Spacing, Typography } from '../../../styles'
 import i18n from '../../../i18n/i18n'
 
 const PeriodReminder = ({ requestPermission }) => {
@@ -68,10 +69,10 @@ const PeriodReminder = ({ requestPermission }) => {
     savePeriodReminderTime(time)
   }
 
-  const pickerDate = (() => {
-    const [hour, minute] = reminderTime.split(':').map((part) => Number(part))
-    return new Date(2026, 0, 1, hour, minute, 0)
-  })()
+  // 「HH:mm → 选择器 Date」只该有一个实现：体温提醒和体温记录都走
+  // lib/picker-date-from-time，只有这里自己 split 拼 Date，
+  // 存着的值一旦是坏的就会把 Invalid Date 交给原生选择器
+  const pickerDate = pickerDateFromTime(reminderTime)
 
   const isReminderEnabled = isPeriodPredictionEnabled && isPeriodReminderEnabled
 
@@ -179,9 +180,7 @@ const styles = StyleSheet.create({
     fontSize: Sizes.small + 1,
   },
   planHint: {
-    color: Colors.inkSoft,
-    fontSize: Sizes.small,
-    lineHeight: 20,
+    ...Typography.hint,
     marginBottom: Spacing.small,
   },
 })

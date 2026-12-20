@@ -120,4 +120,13 @@ export default {
     fontSize: sizes.base,
     lineHeight: scale(24),
   },
+  // 页面级说明/提示小字（数据页顶部说明、提醒页提示条、外观页说明、
+  // 备注搜索的空态与统计行…）：同一类文字以前在 13/14 两种字号、
+  // 19/20/21 三种行高之间摇摆，同一屏上下挨着就能看出不齐
+  hint: {
+    ...fonts.main,
+    color: Colors.inkSoft,
+    fontSize: sizes.small + 1,
+    lineHeight: sizes.small + 8,
+  } satisfies TextStyle,
 } satisfies Record<string, TextStyle>

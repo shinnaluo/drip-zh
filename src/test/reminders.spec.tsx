@@ -14,7 +14,7 @@ import {
 import i18n from '../i18n/i18n'
 import { act, fireEvent, render, screen } from './test-utils'
 import { getDialogs, resetDialogs } from '../components/common/dialog'
-import { Spacing } from '../styles'
+import { Spacing, Typography } from '../styles'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -104,6 +104,9 @@ describe('Reminders', () => {
     const hint = screen.getByText(/系统通知权限没有开启/)
     const style = StyleSheet.flatten(hint.props.style)
     expect(style.marginHorizontal).toBe(Spacing.base)
+    // 和其它页面的说明小字共用一套字号行高
+    expect(style.fontSize).toBe(Typography.hint.fontSize)
+    expect(style.lineHeight).toBe(Typography.hint.lineHeight)
   })
 
   it('does not show the dialog when notifications are allowed', async () => {
