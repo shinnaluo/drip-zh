@@ -85,3 +85,11 @@ export const canEndPeriodOn = ({
   }
   return LocalDate.parse(date).isBefore(endCandidate)
 }
+
+// 新开一次经期时，上一次的「提前结束」要不要清：
+// 只有新起点落在结束标记当天或之后，才说明那次的结束已经过期。
+// 补记更早的历史经期不该把当前这次的结束标记抹掉
+export const shouldClearPeriodEnd = ({ startDate, endedOn }) => {
+  if (!startDate || !endedOn) return false
+  return startDate >= endedOn
+}

@@ -13,7 +13,11 @@ import {
   siblingPath,
 } from '../lib/db-file-swap'
 import { SYMPTOMS } from '../config'
-import { AUTO_FILLED_BLEEDING_VALUE, periodFillDates } from '../lib/period-fill'
+import {
+  AUTO_FILLED_BLEEDING_VALUE,
+  periodFillDates,
+  shouldClearPeriodEnd,
+} from '../lib/period-fill'
 import {
   periodEndObservable,
   periodLengthObservable,
@@ -255,8 +259,17 @@ export function saveSymptom(symptom, date, val) {
     }
   })
 
-  // 新的一次经期开始了，上一次「提前结束」的记录就失效了
-  if (isNewPeriodStarted) savePeriodEnd(null).catch(() => {})
+  // 新的一次经期开始了，上一次「提前结束」的记录才失效。
+  // 补记更早的历史经期不该抹掉当前这次的结束标记
+  if (
+    isNewPeriodStarted &&
+    shouldClearPeriodEnd({
+      startDate: date,
+      endedOn: periodEndObservable.value,
+    })
+  ) {
+    savePeriodEnd(null).catch(() => {})
+  }
 }
 
 // 起点之后要补的日子：只补到今天为止、只补空着的日子。

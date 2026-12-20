@@ -5,6 +5,7 @@ import {
   canEndPeriodOn,
   estimatedPeriodDates,
   periodFillDates,
+  shouldClearPeriodEnd,
   toPeriodLength,
 } from '../lib/period-fill'
 
@@ -129,6 +130,24 @@ describe('提前结束要清整段经期', () => {
     expect(endBlock.slice(0, endBlock.indexOf('savePeriodEnd'))).not.toContain(
       'periodFillDates'
     )
+  })
+})
+
+describe('补记历史经期不该抹掉当前结束标记', () => {
+  test('只有新起点不早于结束日时才清', () => {
+    expect(
+      shouldClearPeriodEnd({ startDate: '2026-12-14', endedOn: '2026-12-16' })
+    ).toBe(false)
+    expect(
+      shouldClearPeriodEnd({ startDate: '2026-12-16', endedOn: '2026-12-16' })
+    ).toBe(true)
+    expect(
+      shouldClearPeriodEnd({ startDate: '2027-01-12', endedOn: '2026-12-16' })
+    ).toBe(true)
+    // 没有结束标记就没什么可清
+    expect(
+      shouldClearPeriodEnd({ startDate: '2026-12-14', endedOn: null })
+    ).toBe(false)
   })
 })
 
