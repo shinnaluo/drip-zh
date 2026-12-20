@@ -80,6 +80,26 @@ describe('默认经期天数的日期换算', () => {
     expect(
       canEndPeriodOn({ date: '2026-12-17', start, length: 5, today })
     ).toBe(false)
+    // 手记的长经期（记到 12-19）比默认 5 天还长：12-18 这天也该能点结束
+    expect(
+      canEndPeriodOn({
+        date: '2026-12-18',
+        start,
+        length: 5,
+        today: '2026-12-19',
+        lastBleedingDate: '2026-12-19',
+      })
+    ).toBe(true)
+    // 默认 4 天（12-14…12-17）、也只记到 12-17：12-17 后面没得结束
+    expect(
+      canEndPeriodOn({
+        date: '2026-12-17',
+        start,
+        length: 4,
+        today: '2026-12-19',
+        lastBleedingDate: '2026-12-17',
+      })
+    ).toBe(false)
     // 不在这次经期里
     expect(
       canEndPeriodOn({ date: '2026-12-13', start, length: 5, today })
@@ -98,6 +118,20 @@ describe('默认经期天数的日期换算', () => {
 
 // 这几个入口串起来才叫「自动后续包括今天」：
 // 起点写库 → 补后面几天 → 日历铺预计 → 能提前结束
+describe('提前结束要清整段经期', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+  const db = read('db/index.js')
+  const endBlock = db.slice(db.indexOf('export function endPeriodOn'))
+
+  test('清的是这一整段经期里排在结束日之后的出血日', () => {
+    expect(endBlock).toContain('getMensesDaysRightAfter(latestStart)')
+    expect(endBlock.slice(0, endBlock.indexOf('savePeriodEnd'))).not.toContain(
+      'periodFillDates'
+    )
+  })
+})
+
 describe('默认经期天数的接线', () => {
   const read = (relativePath) =>
     fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
@@ -114,6 +148,9 @@ describe('默认经期天数的接线', () => {
     expect(view).toContain('canEndPeriodOn')
     expect(view).toContain("t('cycleDay.periodEnd.action')")
     expect(view).toContain('endPeriodOn(date)')
+    // 结束日按「实际记到的最后一天」算，不能只看默认天数
+    expect(view).toContain('getBleedingDaysSortedByDate')
+    expect(view).toContain('lastBleedingDate')
   })
 
   test('日历把还没到的经期日画成预计经期', () => {

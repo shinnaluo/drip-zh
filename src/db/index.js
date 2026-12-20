@@ -278,11 +278,12 @@ export function endPeriodOn(date) {
   const latestStart = getCycleStartsSortedByDate()[0]
   if (!latestStart) return false
 
-  const toClear = periodFillDates({
-    start: latestStart.date,
-    length: periodLengthObservable.value,
-    today: LocalDate.now().toString(),
-  }).filter((dayDate) => dayDate > date)
+  // 这一整段经期里排在这天之后的出血日都要撤。默认天数只决定「自动补几天」，
+  // 用户手记过的长经期（比如 8 天）在第 3 天结束，后面 4—8 天同样得清掉，
+  // 以前只清默认天数窗口内的那几天，超出窗口的会留在日历上
+  const toClear = (getMensesDaysRightAfter(latestStart) || [])
+    .map((day) => day.date)
+    .filter((dayDate) => dayDate > date)
 
   if (toClear.length) {
     writeDb(() => {

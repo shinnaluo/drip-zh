@@ -64,15 +64,24 @@ export const estimatedPeriodDates = ({ start, length, today, endedOn }) => {
 
 // 这一天能不能当「经期到这天结束」的结束日：
 // 它得在这次经期里，而且后面还有被补出来的经期日子
-export const canEndPeriodOn = ({ date, start, length, today }) => {
+export const canEndPeriodOn = ({
+  date,
+  start,
+  length,
+  today,
+  lastBleedingDate,
+}) => {
   if (!date || !start || !today) return false
   if (date < start) return false
   if (date > today) return false
   const days = toPeriodLength(length)
-  const lastAutoFilled = LocalDate.parse(start).plusDays(days - 1)
+  let endCandidate = LocalDate.parse(start).plusDays(days - 1)
   const todayDate = LocalDate.parse(today)
-  const endCandidate = lastAutoFilled.isAfter(todayDate)
-    ? todayDate
-    : lastAutoFilled
+  if (endCandidate.isAfter(todayDate)) endCandidate = todayDate
+  // 手记的长经期比默认天数还长时，结束日要按实际记到的最后一起来算
+  if (lastBleedingDate) {
+    const lastBleeding = LocalDate.parse(lastBleedingDate)
+    if (lastBleeding.isAfter(endCandidate)) endCandidate = lastBleeding
+  }
   return LocalDate.parse(date).isBefore(endCandidate)
 }

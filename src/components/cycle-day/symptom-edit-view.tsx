@@ -10,7 +10,11 @@ import { blank, save, SymptomData } from '../helpers/cycle-day'
 import { dateToTitle } from '../helpers/format-date'
 import Button from '../common/button'
 import { useToday } from '../../common/use-today'
-import { getCycleStartsSortedByDate, endPeriodOn } from '../../db'
+import {
+  endPeriodOn,
+  getBleedingDaysSortedByDate,
+  getCycleStartsSortedByDate,
+} from '../../db'
 import { periodLengthObservable } from '../../local-storage'
 import { canEndPeriodOn } from '../../lib/period-fill'
 import { Spacing } from '../../styles'
@@ -47,12 +51,18 @@ export const SymptomEditView = ({
     symptom === 'bleeding'
       ? (getCycleStartsSortedByDate() || [])[0]?.date
       : null
+  // 手记的经期可能比默认天数长：结束日要能看到「实际记到的最后一天」
+  const lastBleedingDate =
+    symptom === 'bleeding'
+      ? (getBleedingDaysSortedByDate() || [])[0]?.date
+      : null
   const canEndPeriod =
     symptom === 'bleeding' &&
     canEndPeriodOn({
       date,
       start: latestStart,
       length: periodLengthObservable.value,
+      lastBleedingDate,
       today,
     })
 
