@@ -5,6 +5,7 @@ import {
   canEndPeriodOn,
   dropsAutoFilledDays,
   estimatedPeriodDates,
+  periodEndToRestore,
   periodFillDates,
   shouldClearPeriodEnd,
   toPeriodLength,
@@ -292,5 +293,18 @@ describe('默认经期天数的接线', () => {
     )
     expect(setting).toContain('savePeriodLength')
     expect(setting).toContain('PERIOD_LENGTH_OPTIONS')
+  })
+
+  test('撤销只还原被清掉的结束标记，本来没有或没变就不动', () => {
+    // 误记新经期把 12-05 的结束标记清空了 → 撤销要还回去
+    expect(periodEndToRestore({ before: '2026-12-05', after: null })).toBe(
+      '2026-12-05'
+    )
+    // 结束标记本来就是空的，撤销不该凭空写一个
+    expect(periodEndToRestore({ before: null, after: null })).toBe(null)
+    // 撤销前后都还是那天，没有要还原的东西
+    expect(
+      periodEndToRestore({ before: '2026-12-05', after: '2026-12-05' })
+    ).toBe(null)
   })
 })

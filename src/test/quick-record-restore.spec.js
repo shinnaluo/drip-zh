@@ -11,14 +11,18 @@ jest.mock('../db', () => ({
   clearAutoFilledPeriod: jest.fn(),
 }))
 
+const mockPeriodEnd = { value: null }
 jest.mock('../local-storage', () => ({
   __esModule: true,
   sexTrackingCategoryObservable: { value: true },
   temperatureTrackingCategoryObservable: { value: true },
   periodLengthObservable: { value: 5 },
+  periodEndObservable: mockPeriodEnd,
+  savePeriodEnd: jest.fn(),
 }))
 
 const { saveSymptom, clearSymptom, clearAutoFilledPeriod } = require('../db')
+const { savePeriodEnd } = require('../local-storage')
 const QuickRecord = require('../components/quick-record').default
 const { getDialogs, resetDialogs } = require('../components/common/dialog')
 
@@ -32,6 +36,12 @@ describe('快速记录页的撤销', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     resetDialogs()
+    mockPeriodEnd.value = null
+    // 真实链路里「新的一次经期开始」会把上一次的结束标记清掉，这里照着模拟
+    savePeriodEnd.mockResolvedValue(undefined)
+    saveSymptom.mockImplementation((symptom) => {
+      if (symptom === 'bleeding') mockPeriodEnd.value = null
+    })
   })
 
   afterEach(() => resetDialogs())
@@ -69,5 +79,27 @@ describe('快速记录页的撤销', () => {
       expect.any(String),
       { exclude: false, value: 3 }
     )
+  })
+
+  test('撤销要把被清掉的「经期结束标记」还回去', () => {
+    // 12-01 来月经，12-05 点过「经期到这天结束」，12-20 误点「来月经了」
+    mockPeriodEnd.value = '2026-12-05'
+    delete mockCycleDay.bleeding
+    render(<QuickRecord navigate={jest.fn()} setDate={jest.fn()} />)
+
+    fireEvent.press(screen.getByText('来月经了'))
+    expect(mockPeriodEnd.value).toBe(null)
+
+    pressUndo()
+    expect(savePeriodEnd).toHaveBeenCalledWith('2026-12-05')
+  })
+
+  test('本来就没有结束标记时，撤销不该凭空写一个', () => {
+    delete mockCycleDay.bleeding
+    render(<QuickRecord navigate={jest.fn()} setDate={jest.fn()} />)
+
+    fireEvent.press(screen.getByText('来月经了'))
+    pressUndo()
+    expect(savePeriodEnd).not.toHaveBeenCalled()
   })
 })

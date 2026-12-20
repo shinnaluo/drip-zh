@@ -99,6 +99,16 @@ export const dropsAutoFilledDays = ({ symptom, wasCycleStart, value }) => {
 // 新开一次经期时，上一次的「提前结束」要不要清：
 // 只有新起点落在结束标记当天或之后，才说明那次的结束已经过期。
 // 补记更早的历史经期不该把当前这次的结束标记抹掉
+// 「撤销」要把这次顺手清掉的「经期结束标记」还回去：
+// saveSymptom 见到新起点、clearSymptom 撤回起点，都会 savePeriodEnd(null)，
+// 而撤销只把经量写回去，结束标记就停在已清空的状态——用户先前点过的
+// 「经期到这天结束」悄悄失效，日历又开始往后铺预计经期
+export const periodEndToRestore = ({ before, after }) => {
+  if (!before) return null
+  if (before === after) return null
+  return before
+}
+
 export const shouldClearPeriodEnd = ({ startDate, endedOn }) => {
   if (!startDate || !endedOn) return false
   return startDate >= endedOn

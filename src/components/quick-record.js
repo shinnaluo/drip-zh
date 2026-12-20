@@ -13,8 +13,12 @@ import {
   mapRealmObjToJsObj,
   saveSymptom,
 } from '../db'
-import { periodLengthObservable } from '../local-storage'
-import { periodFillDates } from '../lib/period-fill'
+import {
+  periodEndObservable,
+  periodLengthObservable,
+  savePeriodEnd,
+} from '../local-storage'
+import { periodEndToRestore, periodFillDates } from '../lib/period-fill'
 import { LocalDate } from '@js-joda/core'
 import { Colors, Radius, Sizes, Spacing, Typography } from '../styles'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
@@ -66,7 +70,7 @@ const QuickRecord = ({ navigate, setDate }) => {
   }
 
   // 记错了要能撤：确认框里直接给一个「撤销」，写错一次不用去翻日历
-  const confirmWithUndo = (message, symptom, previous) => {
+  const confirmWithUndo = (message, symptom, previous, periodEndBefore) => {
     showDialog(t('labels.quickRecord.title'), message, [
       {
         // 「撤销」是回滚刚才的误记，不是在毁数据，不该用危险样式；
@@ -78,6 +82,13 @@ const QuickRecord = ({ navigate, setDate }) => {
           if (symptom === 'bleeding') clearAutoFilledPeriod(targetDate)
           if (previous) saveSymptom(symptom, targetDate, previous)
           else clearSymptom(symptom, targetDate)
+          // 上面两步都会顺手清掉「经期结束标记」，撤销要把它还回去，
+          // 否则用户先前点过的「经期到这天结束」白白失效
+          const restoreEnd = periodEndToRestore({
+            before: periodEndBefore,
+            after: periodEndObservable.value,
+          })
+          if (restoreEnd) savePeriodEnd(restoreEnd).catch(() => {})
         },
       },
       { text: t('labels.quickRecord.ok') },
@@ -93,6 +104,8 @@ const QuickRecord = ({ navigate, setDate }) => {
   const savePeriodStart = () => {
     // 必须先取旧值再写：写入后同一个 Realm 对象已经被改写
     const previous = readPrevious('bleeding', targetDate)
+    // 「新的一次经期开始」会清掉上一次的结束标记，撤销时要还原
+    const periodEndBefore = periodEndObservable.value
     saveSymptom('bleeding', targetDate, { exclude: false, value: 2 })
     const filledDays = periodFillDates({
       start: targetDate,
@@ -109,7 +122,8 @@ const QuickRecord = ({ navigate, setDate }) => {
           })}`
         : doneMessage,
       'bleeding',
-      previous
+      previous,
+      periodEndBefore
     )
   }
 
