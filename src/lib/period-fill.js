@@ -1,0 +1,78 @@
+import { LocalDate } from '@js-joda/core'
+
+// 「默认经期天数」是「标了这次开始之后，经期一般要持续几天」的意思。
+// 只在两个地方用：
+//   1) 标了经期起点后，把起点之后到今天为止的日子一并补上经期标记
+//      （未来的日子一律不写库：未来出血会被判成新的周期起点，周期长度算成负数）
+//   2) 日历上把「今天之后、本次经期预计还没结束」的日子画成浅色预计经期
+export const DEFAULT_PERIOD_LENGTH = 5
+export const PERIOD_LENGTH_OPTIONS = [3, 4, 5, 6, 7]
+// 超过 8 天就该警惕了，默认值本身不该把人往异常那边带
+export const PERIOD_LENGTH_MIN = 1
+export const PERIOD_LENGTH_MAX = 10
+
+// 自动补出来的经期用「中等流量」，用户可以逐天改成偏少/偏多
+export const AUTO_FILLED_BLEEDING_VALUE = 2
+
+export const toPeriodLength = (value) => {
+  const days = Number(value)
+  if (!Number.isInteger(days)) return DEFAULT_PERIOD_LENGTH
+  if (days < PERIOD_LENGTH_MIN) return PERIOD_LENGTH_MIN
+  if (days > PERIOD_LENGTH_MAX) return PERIOD_LENGTH_MAX
+  return days
+}
+
+// 起点之后要补的日子：不越过今天、不越过「起点 + 默认经期天数 - 1」
+export const periodFillDates = ({ start, length, today }) => {
+  if (!start || !today) return []
+  const days = toPeriodLength(length)
+  const todayDate = LocalDate.parse(today)
+  const dates = []
+  for (let offset = 1; offset < days; offset++) {
+    const day = LocalDate.parse(start).plusDays(offset)
+    if (day.isAfter(todayDate)) break
+    dates.push(day.toString())
+  }
+  return dates
+}
+
+// 本次经期预计还没结束的日子（只画在日历上，不进库）：
+// 今天之后、到「起点 + 天数 - 1」为止；已经手动结束过的经期不再往后铺
+export const estimatedPeriodDates = ({ start, length, today, endedOn }) => {
+  if (!start || !today) return []
+  const days = toPeriodLength(length)
+  const startDate = LocalDate.parse(start)
+  const todayDate = LocalDate.parse(today)
+  let endDate = startDate.plusDays(days - 1)
+
+  if (endedOn) {
+    const endedDate = LocalDate.parse(endedOn)
+    if (!endedDate.isBefore(startDate) && endedDate.isBefore(endDate)) {
+      endDate = endedDate
+    }
+  }
+
+  const dates = []
+  for (let offset = 1; offset < days; offset++) {
+    const day = startDate.plusDays(offset)
+    if (day.isAfter(endDate)) break
+    if (!day.isAfter(todayDate)) continue
+    dates.push(day.toString())
+  }
+  return dates
+}
+
+// 这一天能不能当「经期到这天结束」的结束日：
+// 它得在这次经期里，而且后面还有被补出来的经期日子
+export const canEndPeriodOn = ({ date, start, length, today }) => {
+  if (!date || !start || !today) return false
+  if (date < start) return false
+  if (date > today) return false
+  const days = toPeriodLength(length)
+  const lastAutoFilled = LocalDate.parse(start).plusDays(days - 1)
+  const todayDate = LocalDate.parse(today)
+  const endCandidate = lastAutoFilled.isAfter(todayDate)
+    ? todayDate
+    : lastAutoFilled
+  return LocalDate.parse(date).isBefore(endCandidate)
+}

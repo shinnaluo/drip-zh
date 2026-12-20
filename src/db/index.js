@@ -13,6 +13,8 @@ import {
   siblingPath,
 } from '../lib/db-file-swap'
 import { SYMPTOMS } from '../config'
+import { AUTO_FILLED_BLEEDING_VALUE, periodFillDates } from '../lib/period-fill'
+import { periodLengthObservable, savePeriodEnd } from '../local-storage'
 
 let db
 let checkIsMensesStart
@@ -224,6 +226,7 @@ export function saveSymptom(symptom, date, val) {
 
   let cycleDay = getCycleDay(date)
   if (!cycleDay) cycleDay = createCycleDay(date)
+  let isNewPeriodStarted = false
 
   writeDb(() => {
     if (symptom === 'bleeding') {
@@ -234,9 +237,92 @@ export function saveSymptom(symptom, date, val) {
         mensesDaysAfter,
         checkIsMensesStart,
       })
+      // 标了「这次开始」：把后面到今天为止的日子一并记成经期。
+      // 以前只标那一天，忘了一天就记一天，日历上永远是一根单点
+      if (cycleDay.isCycleStart) {
+        autoFillPeriodDays(cycleDay)
+        isNewPeriodStarted = true
+      }
     } else {
       cycleDay[symptom] = val
     }
+  })
+
+  // 新的一次经期开始了，上一次「提前结束」的记录就失效了
+  if (isNewPeriodStarted) savePeriodEnd(null).catch(() => {})
+}
+
+// 起点之后要补的日子：只补到今天为止、只补空着的日子。
+// 未来日期不写库——未来出血会被当成新的周期起点，周期长度算成负数
+function autoFillPeriodDays(startDay) {
+  const dates = periodFillDates({
+    start: startDay.date,
+    length: periodLengthObservable.value,
+    today: LocalDate.now().toString(),
+  })
+
+  dates.forEach((date) => {
+    let day = getCycleDay(date)
+    // 已经记过的（含用户填过流量、标过「不适用」的）一律不覆盖
+    if (day && day.bleeding && (day.bleeding.value || day.bleeding.exclude)) {
+      return
+    }
+    if (!day) day = db.create('CycleDay', { date, isCycleStart: false })
+    day.bleeding = { value: AUTO_FILLED_BLEEDING_VALUE, exclude: false }
+  })
+}
+
+// 用户点了「经期到这天结束」：这一天之后被补出来的经期日清掉，
+// 并记住这次经期结束在哪天，日历不再往后画「预计经期」
+export function endPeriodOn(date) {
+  const latestStart = getCycleStartsSortedByDate()[0]
+  if (!latestStart) return false
+
+  const toClear = periodFillDates({
+    start: latestStart.date,
+    length: periodLengthObservable.value,
+    today: LocalDate.now().toString(),
+  }).filter((dayDate) => dayDate > date)
+
+  if (toClear.length) {
+    writeDb(() => {
+      toClear.forEach((dayDate) => {
+        const day = getCycleDay(dayDate)
+        if (!day || !day.bleeding) return
+        day.isCycleStart = false
+        day.bleeding = null
+      })
+    })
+  }
+
+  savePeriodEnd(date).catch(() => {})
+  return true
+}
+
+// 「开始经期」被撤销时要连补出来的那些天一起撤：
+// 只撤单天的话，后面会留下一段没人认领的经期
+export function clearAutoFilledPeriod(startDate) {
+  const toClear = periodFillDates({
+    start: startDate,
+    length: periodLengthObservable.value,
+    today: LocalDate.now().toString(),
+  }).filter((dayDate) => {
+    const day = getCycleDay(dayDate)
+    return (
+      day &&
+      day.bleeding &&
+      !day.bleeding.exclude &&
+      day.bleeding.value === AUTO_FILLED_BLEEDING_VALUE
+    )
+  })
+
+  if (!toClear.length) return
+  writeDb(() => {
+    toClear.forEach((dayDate) => {
+      const day = getCycleDay(dayDate)
+      if (!day) return
+      day.bleeding = null
+    })
   })
 }
 

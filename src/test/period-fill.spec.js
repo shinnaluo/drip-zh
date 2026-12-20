@@ -1,0 +1,133 @@
+import fs from 'fs'
+import path from 'path'
+
+import {
+  canEndPeriodOn,
+  estimatedPeriodDates,
+  periodFillDates,
+  toPeriodLength,
+} from '../lib/period-fill'
+
+// 「标了这次开始之后，后面几天也算经期」这套日期换算：
+// 写库只到今天（未来出血会被判成新的周期起点），未来几天只画在日历上
+describe('默认经期天数的日期换算', () => {
+  test('天数只接受 1—10，坏值回落到默认 5', () => {
+    expect(toPeriodLength(undefined)).toBe(5)
+    expect(toPeriodLength('abc')).toBe(5)
+    expect(toPeriodLength(0)).toBe(1)
+    expect(toPeriodLength(99)).toBe(10)
+    expect(toPeriodLength(4)).toBe(4)
+  })
+
+  test('起点之后只补到今天为止', () => {
+    expect(
+      periodFillDates({ start: '2026-12-14', length: 5, today: '2026-12-17' })
+    ).toEqual(['2026-12-15', '2026-12-16', '2026-12-17'])
+  })
+
+  test('今天才开始就一天都不补（未来不写库）', () => {
+    expect(
+      periodFillDates({ start: '2026-12-17', length: 5, today: '2026-12-17' })
+    ).toEqual([])
+  })
+
+  test('补的天数不会超过默认经期天数', () => {
+    expect(
+      periodFillDates({ start: '2026-12-01', length: 3, today: '2026-12-17' })
+    ).toEqual(['2026-12-02', '2026-12-03'])
+  })
+
+  test('预计经期只覆盖今天之后、本次经期结束之前', () => {
+    expect(
+      estimatedPeriodDates({
+        start: '2026-12-17',
+        length: 5,
+        today: '2026-12-17',
+      })
+    ).toEqual(['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21'])
+  })
+
+  test('已经提前结束的经期不再往后铺', () => {
+    expect(
+      estimatedPeriodDates({
+        start: '2026-12-14',
+        length: 5,
+        today: '2026-12-15',
+        endedOn: '2026-12-15',
+      })
+    ).toEqual([])
+  })
+
+  test('上一次经期的结束日不会管到新一次经期', () => {
+    // endedOn 早于起点：说明那是上一个周期的记录，直接忽略
+    expect(
+      estimatedPeriodDates({
+        start: '2026-12-17',
+        length: 4,
+        today: '2026-12-17',
+        endedOn: '2026-11-20',
+      })
+    ).toEqual(['2026-12-18', '2026-12-19', '2026-12-20'])
+  })
+
+  test('只有后面还有经期日子的那天才能「到这天结束」', () => {
+    const start = '2026-12-14'
+    const today = '2026-12-17'
+    expect(
+      canEndPeriodOn({ date: '2026-12-15', start, length: 5, today })
+    ).toBe(true)
+    // 最后一天（今天）后面没得结束
+    expect(
+      canEndPeriodOn({ date: '2026-12-17', start, length: 5, today })
+    ).toBe(false)
+    // 不在这次经期里
+    expect(
+      canEndPeriodOn({ date: '2026-12-13', start, length: 5, today })
+    ).toBe(false)
+    // 还没开始的那天也不能当结束日
+    expect(
+      canEndPeriodOn({
+        date: '2026-12-18',
+        start,
+        length: 5,
+        today: '2026-12-18',
+      })
+    ).toBe(false)
+  })
+})
+
+// 这几个入口串起来才叫「自动后续包括今天」：
+// 起点写库 → 补后面几天 → 日历铺预计 → 能提前结束
+describe('默认经期天数的接线', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+
+  test('记经期起点后会补后面几天，并能撤销', () => {
+    const db = read('db/index.js')
+    expect(db).toContain('autoFillPeriodDays(cycleDay)')
+    expect(db).toContain('export function endPeriodOn')
+    expect(db).toContain('export function clearAutoFilledPeriod')
+  })
+
+  test('经量编辑页能「经期到这天结束」', () => {
+    const view = read('components/cycle-day/symptom-edit-view.tsx')
+    expect(view).toContain('canEndPeriodOn')
+    expect(view).toContain("t('cycleDay.periodEnd.action')")
+    expect(view).toContain('endPeriodOn(date)')
+  })
+
+  test('日历把还没到的经期日画成预计经期', () => {
+    const calendar = read('components/calendar.js')
+    expect(calendar).toContain('estimatedPeriodDates')
+    expect(calendar).toContain('estimated={!!estimatedByDate[date.dateString]}')
+    expect(calendar).toContain("t('calendar.legend.estimated')")
+  })
+
+  test('设置里能改默认经期天数', () => {
+    const setting = read(
+      'components/settings/customization/sections/period-prediction.js'
+    )
+    expect(setting).toContain('savePeriodLength')
+    expect(setting).toContain('PERIOD_LENGTH_OPTIONS')
+  })
+})

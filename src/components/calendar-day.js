@@ -13,6 +13,7 @@ const BLEEDING_TEXT_LIGHT = '#FFFFFF'
 /**
  * Custom calendar day cell.
  * - filled background: recorded bleeding day (shade = heaviness)
+ * - light pink + dashed border: 预计还在经期的未来几天（不写库，按默认经期天数铺）
  * - red circle: predicted period day (dashed), middle of the predicted range (solid)
  * - small violet dot: sex recorded on that day
  */
@@ -24,6 +25,7 @@ const CalendarDay = ({
   isToday,
   bleeding,
   prediction,
+  estimated,
   hasSex,
   hasLhPositive,
   accessibilityLabel,
@@ -52,6 +54,7 @@ const CalendarDay = ({
         style={[
           styles.circle,
           bleedingShade ? { backgroundColor: bleedingShade } : null,
+          estimated ? styles.estimated : null,
           prediction
             ? [
                 styles.prediction,
@@ -88,6 +91,7 @@ CalendarDay.propTypes = {
   day: PropTypes.number.isRequired,
   bleeding: PropTypes.number,
   prediction: PropTypes.oneOf(['solid', 'dashed']),
+  estimated: PropTypes.bool,
   hasSex: PropTypes.bool,
   hasLhPositive: PropTypes.bool,
   accessibilityLabel: PropTypes.string,
@@ -111,6 +115,12 @@ const styles = StyleSheet.create({
   prediction: {
     borderColor: Colors.accent,
     borderWidth: 1.5,
+  },
+  estimated: {
+    backgroundColor: Colors.accentSoft,
+    borderColor: Colors.accent,
+    borderStyle: 'dashed',
+    borderWidth: 1,
   },
   bleedingText: {
     fontWeight: '600',
@@ -154,6 +164,7 @@ export default React.memo(CalendarDay, (prev, next) => {
     prev.day === next.day &&
     prev.bleeding === next.bleeding &&
     prev.prediction === next.prediction &&
+    prev.estimated === next.estimated &&
     prev.hasSex === next.hasSex &&
     prev.hasLhPositive === next.hasLhPositive
   )

@@ -7,11 +7,14 @@ import { AppText } from './common/app-text'
 import Button from './common/button'
 
 import {
+  clearAutoFilledPeriod,
   clearSymptom,
   getCycleDay,
   mapRealmObjToJsObj,
   saveSymptom,
 } from '../db'
+import { periodLengthObservable } from '../local-storage'
+import { periodFillDates } from '../lib/period-fill'
 import { LocalDate } from '@js-joda/core'
 import { Colors, Radius, Sizes, Spacing } from '../styles'
 import { isSymptomToggleOn } from './helpers/symptom-toggles'
@@ -70,10 +73,12 @@ const QuickRecord = ({ navigate, setDate }) => {
         // 主操作是「好的」，撤销退成描边次要按钮
         text: t('labels.quickRecord.undo'),
         style: 'secondary',
-        onPress: () =>
-          previous
-            ? saveSymptom(symptom, targetDate, previous)
-            : clearSymptom(symptom, targetDate),
+        onPress: () => {
+          // 经期还会自动补后面几天，撤销要把补出来的那些一起撤
+          if (symptom === 'bleeding') clearAutoFilledPeriod(targetDate)
+          if (previous) saveSymptom(symptom, targetDate, previous)
+          else clearSymptom(symptom, targetDate)
+        },
       },
       { text: t('labels.quickRecord.ok') },
     ])
@@ -89,8 +94,20 @@ const QuickRecord = ({ navigate, setDate }) => {
     // 必须先取旧值再写：写入后同一个 Realm 对象已经被改写
     const previous = readPrevious('bleeding', targetDate)
     saveSymptom('bleeding', targetDate, { exclude: false, value: 2 })
+    const filledDays = periodFillDates({
+      start: targetDate,
+      length: periodLengthObservable.value,
+      today: todayDateString,
+    }).length
+    const doneMessage = t('labels.quickRecord.periodDoneOn', {
+      date: targetLabel,
+    })
     confirmWithUndo(
-      t('labels.quickRecord.periodDoneOn', { date: targetLabel }),
+      filledDays
+        ? `${doneMessage}\n\n${t('labels.quickRecord.periodFilled', {
+            days: filledDays,
+          })}`
+        : doneMessage,
       'bleeding',
       previous
     )

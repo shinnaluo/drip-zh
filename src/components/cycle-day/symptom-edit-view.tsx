@@ -1,10 +1,19 @@
 import React, { useState } from 'react'
 
+import { StyleSheet } from 'react-native'
+
 import { LearnMore } from './learn-more'
 import { ModalWithInfo } from '../modal/modal-with-info'
 import { SymptomEditForm } from './symptom-edit-form'
 
 import { blank, save, SymptomData } from '../helpers/cycle-day'
+import { dateToTitle } from '../helpers/format-date'
+import Button from '../common/button'
+import { useToday } from '../../common/use-today'
+import { getCycleStartsSortedByDate, endPeriodOn } from '../../db'
+import { periodLengthObservable } from '../../local-storage'
+import { canEndPeriodOn } from '../../lib/period-fill'
+import { Spacing } from '../../styles'
 import { showToast } from '../helpers/general'
 import { showDialog } from '../common/dialog'
 
@@ -30,6 +39,41 @@ export const SymptomEditView = ({
   const symptomTitle = capitalizeFirstLetter(symptomLabel)
   const initialData = symptomData ?? blank[symptom]
   const [data, setData] = useState(initialData)
+
+  // 经期是一段连续的日子：默认经期天数一铺，用户要能说「到这天就结束了」。
+  // 以前只能一天天去删，删漏一天，日历上就多一天经期
+  const today = useToday()
+  const latestStart =
+    symptom === 'bleeding'
+      ? (getCycleStartsSortedByDate() || [])[0]?.date
+      : null
+  const canEndPeriod =
+    symptom === 'bleeding' &&
+    canEndPeriodOn({
+      date,
+      start: latestStart,
+      length: periodLengthObservable.value,
+      today,
+    })
+
+  const onEndPeriod = () => {
+    showDialog(
+      t('cycleDay.periodEnd.title'),
+      t('cycleDay.periodEnd.message', { date: dateToTitle(date) }),
+      [
+        { text: t('shared.cancel'), style: 'cancel' },
+        {
+          text: t('cycleDay.periodEnd.confirm'),
+          style: 'destructive',
+          onPress: () => {
+            endPeriodOn(date)
+            showToast(t('cycleDay.periodEnd.done'))
+            onClose()
+          },
+        },
+      ]
+    )
+  }
 
   // 删除一条已记的症状是不可撤销的（连备注一起没），先问一句；
   // 以前点一下就删，删完只弹个转瞬即逝的提示
@@ -81,6 +125,23 @@ export const SymptomEditView = ({
         canRemove={symptomData != null}
         symptom={symptom}
       />
+      {canEndPeriod && (
+        <Button
+          block
+          onPress={onEndPeriod}
+          style={styles.endPeriodButton}
+          variant="secondary"
+        >
+          {t('cycleDay.periodEnd.action')}
+        </Button>
+      )}
     </ModalWithInfo>
   )
 }
+
+// 和表单里的按钮同一套间距：以前弹窗底部只留一枚按钮，多出来的这枚要自己收边
+const styles = StyleSheet.create({
+  endPeriodButton: {
+    marginTop: Spacing.small,
+  },
+})

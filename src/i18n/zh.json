@@ -551,5 +551,15 @@
   "sideMenu.settings.reminders.periodReminder.reminderNoPrediction": "记录还不够预测经期，暂时排不上提醒。",
   "sideMenu.settings.reminders.permissionMissing": "系统通知权限没有开启，下面的提醒不会弹出来。点这里去系统设置里打开。",
   "cycleDay.temperature.noTime": "未记录",
-  "cycleDay.temperature.timeAccessibility": "体温时间 {{time}}，点按修改"
+  "cycleDay.temperature.timeAccessibility": "体温时间 {{time}}，点按修改",
+  "sideMenu.settings.customization.periodPrediction.periodLength.text": "默认经期天数：标了某天开始来月经后，会自动把这天之后的几天也一并记成经期（到今天为止），忘了逐天记也不会缺天。",
+  "sideMenu.settings.customization.periodPrediction.periodLength.option": "{{days}} 天",
+  "sideMenu.settings.customization.periodPrediction.periodLength.current": "现在按 {{days}} 天铺；提前结束可以打开那天的「经量」，点「经期到这天结束」。",
+  "calendar.legend.estimated": "预计经期（还没到）",
+  "cycleDay.periodEnd.title": "经期到这天结束？",
+  "cycleDay.periodEnd.message": "会把 {{date}} 之后自动补出来的经期记录一起取消，这次经期就算结束在这一天。以后要改，重新记那天就行。",
+  "cycleDay.periodEnd.confirm": "结束经期",
+  "cycleDay.periodEnd.done": "经期已结束在这天",
+  "cycleDay.periodEnd.action": "经期到这天结束",
+  "labels.quickRecord.periodFilled": "后面 {{days}} 天也一并标成了经期；例假提前结束，打开那天的「经量」点「经期到这天结束」就行。"
 }

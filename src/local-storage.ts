@@ -8,6 +8,18 @@ import {
   TEMP_SCALE_UNITS,
 } from './config'
 import { PeriodReminder, TemperatureReminder } from './notifications/types'
+import {
+  DEFAULT_PERIOD_LENGTH as PERIOD_LENGTH_DEFAULT,
+  toPeriodLength,
+} from './lib/period-fill'
+
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+export function toPeriodEnd(value: unknown): string | null {
+  return typeof value === 'string' && ISO_DATE_PATTERN.test(value)
+    ? value
+    : null
+}
 
 // 必须在第一次 setObvWithInitValue 之前初始化（模块顶层的 const 有 TDZ）
 const initializers: Initializer[] = []
@@ -149,6 +161,41 @@ setObvWithInitValue('backupLimit', backupLimitObservable, 3)
 export async function saveBackupLimit(limit: number): Promise<void> {
   await AsyncStorage.setItem('backupLimit', JSON.stringify(limit))
   backupLimitObservable.set(limit)
+}
+
+// 默认经期天数：标了「开始来月经」之后，后面这几天一并算经期，
+// 日历上今天之后的那几天画成「预计经期」，随时可以提前结束
+export const periodLengthObservable = Observable()
+// 和重新上锁一样先给同步默认值：日历/首页可能在异步初始化之前就读 .value
+periodLengthObservable.set(PERIOD_LENGTH_DEFAULT)
+setObvWithInitValue(
+  'periodLength',
+  periodLengthObservable,
+  PERIOD_LENGTH_DEFAULT,
+  toPeriodLength
+)
+
+export async function savePeriodLength(days: number): Promise<void> {
+  const value = toPeriodLength(days)
+  await AsyncStorage.setItem('periodLength', JSON.stringify(value))
+  periodLengthObservable.set(value)
+}
+
+// 最近一次经期用户自己点了「到这天结束」：只用来抑制日历上的预计经期，
+// 不参与周期长度/预测口径。记的是 ISO 日期，新周期开始时会清掉
+export const periodEndObservable = Observable()
+periodEndObservable.set(null)
+setObvWithInitValue<string | null>(
+  'periodEnd',
+  periodEndObservable,
+  null,
+  toPeriodEnd
+)
+
+export async function savePeriodEnd(date: string | null): Promise<void> {
+  const value = toPeriodEnd(date)
+  await AsyncStorage.setItem('periodEnd', JSON.stringify(value))
+  periodEndObservable.set(value)
 }
 
 export const advanceNoticeDaysObservable = Observable()

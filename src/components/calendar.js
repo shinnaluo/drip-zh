@@ -9,14 +9,18 @@ import { useToday } from '../common/use-today'
 import {
   getBleedingDaysSortedByDate,
   getCycleDaysSortedByDate,
+  getCycleStartsSortedByDate,
   getDbVersion,
 } from '../db'
 import cycleModule from '../lib/cycle'
 import {
   firstDayOfWeekObservable,
+  periodEndObservable,
+  periodLengthObservable,
   periodPredictionObservable,
   pregnancyObservable,
 } from '../local-storage'
+import { estimatedPeriodDates } from '../lib/period-fill'
 import CalendarDay from './calendar-day'
 import { AppText } from './common/app-text'
 import { buildPredictionByDate, calendarTheme } from './helpers/calendar'
@@ -30,7 +34,13 @@ const { shades } = Colors.iconColors.bleeding
 // 孕期不显示预测：图上不画虚线圈，图例里也不该留着这两项。
 // 性行为、排卵试纸同理：记录项目里关掉的症状不会出现在日历上，
 // 图例却常年挂着两项，用户会去找「为什么日历上没有这个标记」
-const CalendarLegend = ({ showLh, showPrediction = true, showSex, t }) => {
+const CalendarLegend = ({
+  showEstimated,
+  showLh,
+  showPrediction = true,
+  showSex,
+  t,
+}) => {
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
@@ -39,6 +49,14 @@ const CalendarLegend = ({ showLh, showPrediction = true, showSex, t }) => {
           {t('calendar.legend.bleeding')}
         </AppText>
       </View>
+      {showEstimated && (
+        <View style={styles.legendItem}>
+          <View style={[styles.legendSwatch, styles.legendEstimated]} />
+          <AppText style={styles.legendText}>
+            {t('calendar.legend.estimated')}
+          </AppText>
+        </View>
+      )}
       {showPrediction && (
         <View style={styles.legendItem}>
           <View style={[styles.legendSwatch, styles.legendDashed]} />
@@ -74,6 +92,7 @@ const CalendarLegend = ({ showLh, showPrediction = true, showSex, t }) => {
 }
 
 CalendarLegend.propTypes = {
+  showEstimated: PropTypes.bool,
   showLh: PropTypes.bool,
   showPrediction: PropTypes.bool,
   showSex: PropTypes.bool,
@@ -117,6 +136,25 @@ const CalendarView = ({ setDate, navigate }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbVersion, isPregnant, todayString])
 
+  // 本次经期「今天之后还没到」的日子：按默认经期天数铺，用户提前结束就不再往后铺。
+  // 这些日子不写库（未来出血会被判成新的周期起点），只在日历上画成浅粉
+  const estimatedByDate = useMemo(() => {
+    if (isPregnant) return {}
+    const starts = getCycleStartsSortedByDate()
+    if (!starts.length) return {}
+    const map = {}
+    estimatedPeriodDates({
+      start: starts[0].date,
+      length: periodLengthObservable.value,
+      today: todayString,
+      endedOn: periodEndObservable.value,
+    }).forEach((date) => {
+      map[date] = true
+    })
+    return map
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVersion, isPregnant, todayString])
+
   // 图例跟着实际画出来的圈走，而不是「预测开关开着就显示」
   const hasPredictionMark = Object.keys(predictionByDate).length > 0
 
@@ -153,6 +191,7 @@ const CalendarView = ({ setDate, navigate }) => {
         isToday={date.dateString === todayString}
         bleeding={bleedingByDate[date.dateString]}
         prediction={predictionByDate[date.dateString]}
+        estimated={!!estimatedByDate[date.dateString]}
         hasSex={showSex && !!sexByDate[date.dateString]}
         hasLhPositive={showLh && !!lhPositiveByDate[date.dateString]}
         accessibilityLabel={[
@@ -162,6 +201,9 @@ const CalendarView = ({ setDate, navigate }) => {
             : null,
           predictionByDate[date.dateString]
             ? t('calendar.legend.predicted')
+            : null,
+          estimatedByDate[date.dateString]
+            ? t('calendar.legend.estimated')
             : null,
           showSex && sexByDate[date.dateString]
             ? t('calendar.legend.sex')
@@ -177,6 +219,7 @@ const CalendarView = ({ setDate, navigate }) => {
     ),
     [
       bleedingByDate,
+      estimatedByDate,
       predictionByDate,
       sexByDate,
       lhPositiveByDate,
@@ -193,6 +236,7 @@ const CalendarView = ({ setDate, navigate }) => {
       {/* 一个预测圈都没有时（例如一百多天没记新周期，窗口全在过去），
           图例不该再挂着「预计经期」——用户会去找图上根本没有的圈 */}
       <CalendarLegend
+        showEstimated={Object.keys(estimatedByDate).length > 0}
         showLh={showLh}
         showPrediction={!isPregnant && hasPredictionMark}
         showSex={showSex}
@@ -243,6 +287,13 @@ const styles = StyleSheet.create({
     height: 12,
     marginRight: Spacing.tiny,
     width: 12,
+  },
+  legendEstimated: {
+    backgroundColor: Colors.accentSoft,
+    borderColor: Colors.accent,
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    opacity: 0.9,
   },
   legendDashed: {
     borderColor: shades[3],

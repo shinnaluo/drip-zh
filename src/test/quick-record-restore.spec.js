@@ -8,15 +8,17 @@ jest.mock('../db', () => ({
   mapRealmObjToJsObj: jest.fn((obj) => JSON.parse(JSON.stringify(obj))),
   saveSymptom: jest.fn(),
   clearSymptom: jest.fn(),
+  clearAutoFilledPeriod: jest.fn(),
 }))
 
 jest.mock('../local-storage', () => ({
   __esModule: true,
   sexTrackingCategoryObservable: { value: true },
   temperatureTrackingCategoryObservable: { value: true },
+  periodLengthObservable: { value: 5 },
 }))
 
-const { saveSymptom, clearSymptom } = require('../db')
+const { saveSymptom, clearSymptom, clearAutoFilledPeriod } = require('../db')
 const QuickRecord = require('../components/quick-record').default
 const { getDialogs, resetDialogs } = require('../components/common/dialog')
 
@@ -59,6 +61,8 @@ describe('快速记录页的撤销', () => {
     })
 
     pressUndo()
+    // 经期还会自动补后面几天，撤销要连补出来的那些一起撤
+    expect(clearAutoFilledPeriod).toHaveBeenCalledWith(expect.any(String))
     expect(clearSymptom).not.toHaveBeenCalled()
     expect(saveSymptom).toHaveBeenLastCalledWith(
       'bleeding',
