@@ -58,7 +58,7 @@ const PasswordSetting = ({ restartApp, navigate }) => {
   }
 
   return (
-    <AppPage>
+    <AppPage title={t('pageTitle')}>
       <Segment title={t('title')} last={!isPasswordSet}>
         <AppText>
           {t(isPasswordSet ? 'textPasswordSet' : 'textPasswordNotSet')}

@@ -114,3 +114,39 @@ describe('每个页面都能渲染', () => {
     })
   })
 })
+
+// 设置首页和「外观」页有大标题，而「数据」「提醒」「密码」三页直接是卡片，
+// 进页面后连自己点进了哪一栏都看不出来。这里钉住三页都有页面级标题
+describe('设置子页都有页面级标题', () => {
+  const renderScreen = (name) => {
+    const Screen = viewsList[name]
+    return render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 390, height: 844 },
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        }}
+      >
+        <Screen
+          navigate={noop}
+          setDate={noop}
+          date="2026-12-18"
+          restartApp={noop}
+          closePasswordConfirmation={noop}
+          openPasswordConfirmation={noop}
+          isPasswordConfirmationOpen={false}
+          setIsLoading={noop}
+        />
+      </SafeAreaProvider>
+    )
+  }
+
+  test.each([
+    ['DataManagement', '数据'],
+    ['Reminders', '提醒'],
+    ['Password', '密码'],
+  ])('%s 有「%s」标题', (name, title) => {
+    const { getByText } = renderScreen(name)
+    expect(getByText(title)).toBeTruthy()
+  })
+})

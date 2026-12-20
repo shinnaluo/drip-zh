@@ -71,7 +71,7 @@ const Reminders = () => {
   }
 
   return (
-    <AppPage>
+    <AppPage title={t('title')}>
       {isPermissionMissing && (
         <Pressable
           accessibilityRole="button"
