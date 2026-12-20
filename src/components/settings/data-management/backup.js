@@ -20,8 +20,13 @@ export const BACKUP_DIR = `${fs.DocumentDirectoryPath}/backups`
 // 上限可在设置里改（3/5/10 份），这里始终按当前设置算
 const getBackupLimit = () => backupLimitObservable.value || 3
 
-// 这两项跟「数据库是否加密」绑定，恢复回去会让 App 以为库是加密的、
-// 拿一个不存在的密码去开库，所以永远不进设置备份。
+// 这两项不进设置备份，但理由不同：
+// - hasEncryption 跟「数据库是否加密」绑定，恢复回去会让 App 以为库是加密的、
+//   拿一个不存在的密码去开库；
+// - agreedToLicense 不是设置而是「这台设备上已经同意过许可」的凭据，
+//   跟着备份跑到新设备等于替用户点了同意，所以宁可让新机上再看一次。
+// 除这两项之外的 AsyncStorage 键全部原样带走（模式、提醒、外观、记录项目、
+// 体温刻度、备份上限、默认经期天数、提前结束标记…）。
 const SETTINGS_EXCLUDED_KEYS = ['hasEncryption', 'agreedToLicense']
 
 // backup-YYYYMMDDTHHmmss（本地时间）。
@@ -62,8 +67,7 @@ export async function collectSettings() {
 
 // 备份设置（模式、提醒、外观、症状开关…）。
 // 以前只导周期数据，换机恢复后所有开关都要重设。
-async function backupSettings(stamp) {
-  const settings = await collectSettings()
+async function backupSettings(stamp, settings) {
   await fs.writeFile(
     getSettingsPath(stamp),
     JSON.stringify({ version: 1, settings }),
@@ -71,12 +75,15 @@ async function backupSettings(stamp) {
   )
 }
 
-// 自动备份：导入前、清空数据前、恢复前、用户手动点「现在备份」各存一份
-// 返回刚写下的备份文件名（没有可备份的数据时返回 null）
+// 自动备份：导入前、清空数据前、恢复前、用户手动点「现在备份」各存一份。
+// 返回 { fileName, recordCount }。
+//
+// 没有任何周期记录时也要落一份：设置（模式、提醒、外观、记录项目）本身
+// 就是要搬走的东西。以前这里只要一条记录都没有就直接 return null 跳过，
+// 新装机「先把设置调好、还没记第一笔」的用户换机时设置一个也带不走，
+// 手动备份还弹「已备份一份当前数据」——假成功。
 export async function autoBackup() {
   const cycleDays = mapRealmObjToJsObj(getCycleDaysSortedByDate())
-  if (!cycleDays.length) return null
-
   const csv = transformToCsv(cycleDays)
   // 用本地时间拼文件名：toISOString 是 UTC，列表里会显示成 8 小时前
   const stamp = getLocalStamp()
@@ -86,13 +93,14 @@ export async function autoBackup() {
   const fileName = `${EXPORT_FILE_NAME}-backup-${stamp}.csv`
   // 设置同时写进 CSV 尾部（自包含，导出的单文件也能还原设置），
   // 配对 json 仍保留，应用内恢复走 json 更直接
-  const csvWithSettings = appendSettingsLine(csv, await collectSettings())
+  const settings = await collectSettings()
+  const csvWithSettings = appendSettingsLine(csv, settings)
   await fs.writeFile(`${BACKUP_DIR}/${fileName}`, csvWithSettings, 'utf8')
-  await backupSettings(stamp)
+  await backupSettings(stamp, settings)
 
   await pruneBackups()
 
-  return fileName
+  return { fileName, recordCount: cycleDays.length }
 }
 
 // 按当前上限裁剪旧备份（连同配对的设置快照）。

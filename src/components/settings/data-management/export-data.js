@@ -86,7 +86,10 @@ export default function ExportData({
   // 之前「导出到本地」和「分享」各写一遍，改一处漏一处。
   // 含设置时文件名带后缀，避免和分析用的纯净 CSV 混在一起找不着
   async function buildCsvPayload() {
-    const csv = convertDataToCsv(loadDataFromDb())
+    // 勾了「一并导出设置」时，即使还没有任何周期记录也要能落文件：
+    // 换机搬设置不该要求先记一笔经期。此时 CSV 只有表头 + 设置行，
+    // 导入端认得这种文件（只回填设置，不动数据）
+    const csv = convertDataToCsv(loadDataFromDb({ allowEmpty: withSettings }))
     if (!withSettings) return { fileName: getFileName(false), csv }
 
     // Android 保存面板一次只能落一个文件，所以设置作为文件末尾一行附上，
@@ -111,10 +114,10 @@ export default function ExportData({
     return `${EXPORT_FILE_NAME}-${dateString}${suffix}.csv`
   }
 
-  function loadDataFromDb() {
+  function loadDataFromDb({ allowEmpty = false } = {}) {
     const cycleDaysByDate = mapRealmObjToJsObj(getCycleDaysSortedByDate())
     const hasNoData = cycleDaysByDate.length === 0
-    if (hasNoData) {
+    if (hasNoData && !allowEmpty) {
       throw new Error(t('error.noData'))
     }
     return cycleDaysByDate

@@ -561,5 +561,10 @@
   "cycleDay.periodEnd.confirm": "结束经期",
   "cycleDay.periodEnd.done": "经期已结束在这天",
   "cycleDay.periodEnd.action": "经期到这天结束",
-  "labels.quickRecord.periodFilled": "后面 {{days}} 天也一并标成了经期；例假提前结束，打开那天的「经量」点「经期到这天结束」就行。"
+  "labels.quickRecord.periodFilled": "后面 {{days}} 天也一并标成了经期；例假提前结束，打开那天的「经量」点「经期到这天结束」就行。",
+  "sideMenu.settings.data.backup.manualDoneSettingsOnly": "已备份当前设置；这台手机还没有周期记录，所以备份里只有设置。",
+  "sideMenu.settings.data.backup.restoredSettingsOnly": "「{{name}}」这份备份里只有设置：已回填 {{count}} 项设置，周期记录没有任何改动。",
+  "sideMenu.settings.data.import.success.settingsOnly": "文件里只有设置快照：已回填 {{count}} 项设置，里面没有周期记录，当前数据未改动。",
+  "sideMenu.settings.data.import.success.settingsOnlyAndTheme": "文件里只有设置快照：已回填 {{count}} 项设置，当前数据未改动。外观也变了，重启应用后生效。",
+  "sideMenu.settings.data.import.error.settingsMissing": "文件里只有表头，既没有周期记录也没有可回填的设置。"
 }

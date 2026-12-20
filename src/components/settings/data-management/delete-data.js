@@ -74,7 +74,7 @@ const DeleteData = ({
       let backupFailed = false
       if (!isDbEmpty()) {
         try {
-          safetyBackup = await autoBackup()
+          safetyBackup = (await autoBackup()).fileName
         } catch {
           backupFailed = true
         }

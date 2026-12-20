@@ -8,7 +8,7 @@ import {
 import getColumnNamesForCsv from './get-csv-column-names'
 import replaceWithNullIfAllPropertiesAreNull from './replace-with-null'
 import { splitSettingsLine } from './settings-line'
-import { assertHasRows } from './assert-has-rows'
+import { assertHasRows, EMPTY_IMPORT_FILE } from './assert-has-rows'
 import { isWellFormedIsoDate, isValidIsoDate } from './is-valid-iso-date'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
@@ -69,7 +69,12 @@ export async function parseCsvForImport(rawCsv) {
   try {
     assertHasRows(cycleDays)
   } catch {
-    throw new Error(i18next.t('sideMenu.settings.data.import.error.emptyFile'))
+    // 保住 code：上层要区分「这份文件只有设置快照」和「文件真的坏了」
+    const error = new Error(
+      i18next.t('sideMenu.settings.data.import.error.emptyFile')
+    )
+    error.code = EMPTY_IMPORT_FILE
+    throw error
   }
   assertDatesAreValid(cycleDays)
   throwIfFutureData(cycleDays)
@@ -86,6 +91,19 @@ export default async function importCsv(rawCsv, deleteFirst) {
     tryToImportWithoutDelete(cycleDays)
   }
   updateCycleStartsForAllCycleDays()
+}
+
+// 「只有表头 + 一行设置」的备份是合法文件：设置允许单独备份，
+// 但导入/恢复这条路上必须把它和数据文件分开——
+// 以前一律按「清空 + 导入」处理，零条记录也会先把整库删光。
+export async function parseCsvForImportAllowingSettingsOnly(rawCsv) {
+  try {
+    const cycleDays = await parseCsvForImport(rawCsv)
+    return { cycleDays, isEmpty: false }
+  } catch (error) {
+    if (error?.code !== EMPTY_IMPORT_FILE) throw error
+    return { cycleDays: [], isEmpty: true }
+  }
 }
 
 function getHeaderLine(csv) {

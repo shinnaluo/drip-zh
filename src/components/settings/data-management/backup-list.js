@@ -11,7 +11,9 @@ import Button from '../../common/button'
 import alertError from '../common/alert-error'
 import ConfirmWithPassword from '../common/confirm-with-password'
 
-import importCsv from '../../../lib/import-export/import-from-csv'
+import importCsv, {
+  parseCsvForImportAllowingSettingsOnly,
+} from '../../../lib/import-export/import-from-csv'
 import { splitSettingsLine } from '../../../lib/import-export/settings-line'
 import { withUtf8Bom } from '../../../lib/import-export/csv-bom'
 import { appendBackupWarning } from '../../../lib/import-export/backup-warning'
@@ -117,7 +119,10 @@ const BackupList = ({ setIsLoading }) => {
         backupFailed = true
       }
       const content = await readBackup(file.path)
-      await importCsv(content, true)
+      // 「只有设置、没有记录」的备份不能走 importCsv：那是「清空 + 导入」，
+      // 零条记录也会先把现有数据删光，等于用一份只有设置的文件清库
+      const { isEmpty } = await parseCsvForImportAllowingSettingsOnly(content)
+      if (!isEmpty) await importCsv(content, true)
       // 设置（模式/提醒/外观/开关）跟着备份一起回填。
       // 优先用 CSV 里自带的那份：这样「导出到本地」的单文件再拿回来，
       // 走「备份恢复」和走「导入数据」得到的设置是一样的；
@@ -133,6 +138,13 @@ const BackupList = ({ setIsLoading }) => {
       } catch {
         // 设置回填失败不影响数据恢复
       }
+      // 备份里可能带着另一个「最多保留 N 份」：回填后立刻按新上限裁剪，
+      // 否则把上限从 10 恢复成 3 之后，列表会长期显示「10 份 / 最多 3 份」
+      try {
+        await pruneBackups()
+      } catch {
+        // 裁剪失败不影响恢复本身
+      }
       // 恢复等于「清空 + 导入」，库里的周期整套换掉了，
       // 已排进系统闹钟的经期提醒还按恢复前的数据算。
       // 「导入数据」和「清空数据」两条路都重排了，恢复这条路漏了
@@ -145,7 +157,12 @@ const BackupList = ({ setIsLoading }) => {
       showDialog(
         t('title'),
         appendBackupWarning(
-          restoredSettings
+          isEmpty
+            ? t('restoredSettingsOnly', {
+                name: file.name,
+                count: restoredSettings,
+              })
+            : restoredSettings
             ? themeNeedsRestart
               ? t('restoredWithSettingsAndTheme')
               : t('restoredWithSettings')
@@ -173,8 +190,13 @@ const BackupList = ({ setIsLoading }) => {
   const runManualBackup = async () => {
     setIsLoading(true)
     try {
-      await autoBackup()
-      showDialog(t('title'), t('manualDone'), okButton())
+      const { recordCount } = await autoBackup()
+      // 没有周期记录时备份里只有设置，不能再说「已备份一份当前数据」
+      showDialog(
+        t('title'),
+        recordCount ? t('manualDone') : t('manualDoneSettingsOnly'),
+        okButton()
+      )
     } catch (err) {
       alertError(t('error', { message: err.message }))
     } finally {

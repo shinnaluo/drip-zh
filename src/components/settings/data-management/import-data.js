@@ -4,7 +4,7 @@ import { Platform } from 'react-native'
 import { pick, types } from '@react-native-documents/picker'
 import * as fs from '@dr.pogodin/react-native-fs'
 import importCsv, {
-  parseCsvForImport,
+  parseCsvForImportAllowingSettingsOnly,
 } from '../../../lib/import-export/import-from-csv'
 import { buildImportPreview } from '../../../lib/import-export/import-preview'
 import {
@@ -140,6 +140,34 @@ export default function ImportData({
     }
   }
 
+  // 文件里只有设置快照（没有一条周期记录）：只回填设置，
+  // 现有记录一行都不动，也不提供「删除现有」这种会把库清空的选项
+  async function applySettingsOnly(fileContent) {
+    setIsLoading(true)
+    try {
+      const themeBefore = await loadThemeMode()
+      const count = await restoreSettings(fileContent)
+      if (count === 0) {
+        showImportErrorAlert(t('error.settingsMissing'))
+        return
+      }
+      // 提醒开关可能被换掉，系统闹钟要按新设置重排
+      refreshReminders()
+      const themeNeedsRestart = (await loadThemeMode()) !== themeBefore
+      showDialog(
+        t('success.title'),
+        themeNeedsRestart
+          ? t('success.settingsOnlyAndTheme', { count })
+          : t('success.settingsOnly', { count }),
+        okButton()
+      )
+    } catch (err) {
+      showImportErrorAlert(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   // 先选文件、算出影响面，再问「保留还是删除」。
   // 以前是先问再选文件，用户凭记忆决定「替换」还是「清空」，
   // 选错文件的时候只有覆盖完之后才知道。
@@ -153,8 +181,11 @@ export default function ImportData({
     // 这份文件是不是带着设置快照：要连同影响面一起先说清楚，
     // 不能等导入完成再补一句「另外恢复了 N 项设置」
     const carriesSettings = fileCarriesSettings(fileContent)
+    let isEmptyFile = false
     try {
-      const incoming = await parseCsvForImport(fileContent)
+      const { cycleDays: incoming, isEmpty } =
+        await parseCsvForImportAllowingSettingsOnly(fileContent)
+      isEmptyFile = isEmpty
       const preview = buildImportPreview(
         incoming.map((cycleDay) => cycleDay.date),
         getCycleDaysSortedByDate().map((cycleDay) => cycleDay.date)
@@ -165,6 +196,14 @@ export default function ImportData({
     } catch (err) {
       // 文件本身有问题就当场说清楚，不要让用户点完「替换」再看到报错
       showImportErrorAlert(err.message)
+      return
+    }
+
+    // 只有表头 + 设置行的文件：没有任何记录可导入，也就不该给
+    // 「保留现有 / 删除现有」这两个会动数据的选项 —— 选「删除」等于
+    // 用一份只有设置的文件把库清空。直接回填设置就行
+    if (isEmptyFile) {
+      await applySettingsOnly(fileContent)
       return
     }
 
