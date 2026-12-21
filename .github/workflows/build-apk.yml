@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.20.zh"
+  APP_VERSION: "2.0.21.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "92540d0376786cfdb9bb4f226103928812f701e3a09dd05d7a144ed24ec81d99  src.zip" | sha256sum -c -
+          echo "9cf54cfc549e981a908400dbaea185aa20f9f5515321fd32e19d6cc9b7869b96  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.20.zh"' drip/package.json
-          grep -q '"versionCode": 119' drip/package.json
+          grep -q '"version": "2.0.21.zh"' drip/package.json
+          grep -q '"versionCode": 120' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -907,7 +907,20 @@ jobs:
           grep -qF '/^\d*\.?\d*$/' drip/src/components/cycle-day/temperature.js
           test -f drip/src/test/temperature-input.spec.js
 
-          echo "源码就绪（v65：体温提醒记过不催、导入不清列、备注搜索全覆盖、备注无值守卫、空行不留、同日期合并、清经期清起点、点滴不被覆盖、弹窗次要按钮、体温直存不丢）"
+          # v66：保存到本机不带设置时，不许再说「各项设置都在这个文件里」
+          grep -qF "successMessageDataOnly" drip/src/components/settings/data-management/export-data.js
+          grep -qF "save.successMessageDataOnly" drip/src/i18n/zh.json
+          if ! grep -qF "withSettings" drip/src/components/settings/data-management/export-data.js; then
+            echo "保存提示又不看「一并导出设置」开关了"; exit 1
+          fi
+          test -f drip/src/test/export-settings-message.spec.js
+
+          # v66：设置全量清单要有守卫（新增设置必须显式登记，否则备份会悄悄漏掉）
+          test -f drip/src/test/backup-covers-all-settings.spec.js
+          grep -qF "SETTINGS_EXCLUDED_KEYS = ['hasEncryption', 'agreedToLicense']" drip/src/components/settings/data-management/backup.js
+          grep -qF "useCervixAsSecondarySymptom" drip/src/test/backup-covers-all-settings.spec.js
+
+          echo "源码就绪（v66：设置备份全量清单有守卫、保存到本机的提示跟着「一并导出设置」开关走）"
 
 
       - name: 安装 Android SDK
