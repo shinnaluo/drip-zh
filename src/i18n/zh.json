@@ -413,6 +413,7 @@
   "sideMenu.settings.data.export.error.sharingFailed": "分享导出文件时出现问题",
   "sideMenu.settings.data.export.save.button": "保存到本机",
   "sideMenu.settings.data.export.save.successMessage": "文件已写入你选择的文件夹，记录与各项设置都在这个文件里。建议再存一份到网盘或电脑，换机时才不会丢。",
+  "sideMenu.settings.data.export.save.successMessageDataOnly": "文件已写入你选择的文件夹，但里面只有周期记录，没有设置。要连提醒、外观和模式一起带走，请先打开上面的「一并导出设置（换机还原用）」再存一次。",
   "sideMenu.settings.data.export.save.successTitle": "已保存到本机",
   "sideMenu.settings.data.export.text": "以 CSV 格式导出数据。需要备份请点「保存到本机」，直接选文件夹落盘；「导出数据」是调起系统分享。",
   "sideMenu.settings.data.export.title": "我的数据导出",

@@ -80,11 +80,17 @@ export default function ExportData({
 
       if (saved?.error) throw new Error(saved.error)
 
+      // 提示必须跟着开关走：开关默认是关的，文件里只有周期记录。
+      // 以前不管开关如何都说「记录与各项设置都在这个文件里」，
+      // 存完以为全量备份好了，换机导入才发现提醒、外观、模式全得重设
       showDialog(
         t('save.successTitle'),
-        withWarnings(t('save.successMessage'), [
-          payload.settingsFailed ? t('settingsFailedWarning') : '',
-        ]),
+        withWarnings(
+          withSettings
+            ? t('save.successMessage')
+            : t('save.successMessageDataOnly'),
+          [payload.settingsFailed ? t('settingsFailedWarning') : '']
+        ),
         okButton()
       )
     } catch (error) {
