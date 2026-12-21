@@ -6,6 +6,9 @@ import i18n from '../i18n/i18n'
 // 导出/导入是「换手机」和「清空前兜底」的唯一通道，
 // 这里守住两件曾经出过问题的事：备注大小写不能被改写、缺列不能被当成成功。
 
+// 「库里已有的记录」：按日期放，jest.mock 的工厂里直接读
+const mockExistingCycleDays = {}
+
 // Realm 在 jest 里跑不起来，只把导出/导入真正用到的那几个函数换成
 // 「静态 schema + 空实现」。
 jest.mock('../db', () => {
@@ -50,6 +53,9 @@ jest.mock('../db', () => {
         return acc
       }, {}),
     getCycleDaysSortedByDate: () => [],
+    // 「保留现有并导入」要读库里这一天的原记录，缺了两个函数那条路会直接抛
+    getCycleDay: (date) => mockExistingCycleDays[date] || null,
+    mapRealmObjToJsObj: (obj) => (obj ? JSON.parse(JSON.stringify(obj)) : obj),
     tryToImportWithDelete: jest.fn(),
     tryToImportWithoutDelete: jest.fn(),
     updateCycleStartsForAllCycleDays: jest.fn(),
@@ -132,5 +138,42 @@ describe('importCsv', () => {
     const row = columns.map((column) => (column === 'date' ? '2026/12/01' : ''))
     const csv = [columns.join(','), row.join(',')].join('\n')
     await expect(importCsv(csv)).rejects.toThrow(/2026\/12\/01/)
+  })
+})
+
+describe('importCsv 保留现有并导入时不抹掉文件没带的那几列', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    Object.keys(mockExistingCycleDays).forEach((date) => {
+      delete mockExistingCycleDays[date]
+    })
+  })
+
+  test('文件只带了 date 和备注列：库里的体温要留住', async () => {
+    mockExistingCycleDays['2026-12-11'] = {
+      date: '2026-12-11',
+      temperature: { value: 36.5, exclude: false, time: '06:30' },
+    }
+
+    await importCsv('date,note.value\n2026-12-11,新备注\n', false)
+
+    const db = require('../db')
+    const [row] = db.tryToImportWithoutDelete.mock.calls[0][0]
+    expect(row.note.value).toBe('新备注')
+    expect(row.temperature.value).toBe(36.5)
+    expect(row.temperature.time).toBe('06:30')
+  })
+
+  test('选了「删除现有并导入」就不补值：以文件为准', async () => {
+    mockExistingCycleDays['2026-12-12'] = {
+      date: '2026-12-12',
+      temperature: { value: 36.5 },
+    }
+
+    await importCsv('date,note.value\n2026-12-12,新备注\n', true)
+
+    const db = require('../db')
+    const [row] = db.tryToImportWithDelete.mock.calls[0][0]
+    expect(row.temperature).toBeUndefined()
   })
 })

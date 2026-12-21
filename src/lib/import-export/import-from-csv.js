@@ -1,6 +1,8 @@
 import csvParser from 'csvtojson'
 import {
+  getCycleDay,
   getSchema,
+  mapRealmObjToJsObj,
   tryToImportWithDelete,
   tryToImportWithoutDelete,
   updateCycleStartsForAllCycleDays,
@@ -10,6 +12,7 @@ import replaceWithNullIfAllPropertiesAreNull from './replace-with-null'
 import { splitSettingsLine } from './settings-line'
 import { assertHasRows, EMPTY_IMPORT_FILE } from './assert-has-rows'
 import { isWellFormedIsoDate, isValidIsoDate } from './is-valid-iso-date'
+import { mergeMissingColumns } from './merge-missing-columns'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
@@ -88,9 +91,32 @@ export default async function importCsv(rawCsv, deleteFirst) {
   if (deleteFirst) {
     tryToImportWithDelete(cycleDays)
   } else {
-    tryToImportWithoutDelete(cycleDays)
+    tryToImportWithoutDelete(
+      keepColumnsTheFileDoesNotMention(cycleDays, rawCsv)
+    )
   }
   updateCycleStartsForAllCycleDays()
+}
+
+// 「保留现有」时，文件整列都没带的项保留库里的原值：
+// 老版本导出的 CSV 少几列，从前会把那几列在文件里的每一天上一起清空
+function keepColumnsTheFileDoesNotMention(cycleDays, rawCsv) {
+  const presentColumns = new Set(getImportedColumns(rawCsv))
+  const allColumns = getColumnNamesForCsv()
+
+  return cycleDays.map((row) =>
+    mergeMissingColumns({
+      row,
+      existing: mapRealmObjToJsObj(getCycleDay(row.date)),
+      presentColumns,
+      allColumns,
+    })
+  )
+}
+
+export function getImportedColumns(rawCsv) {
+  const { csv } = splitSettingsLine(rawCsv)
+  return getHeaderLine(csv).filter((header) => header)
 }
 
 // 「只有表头 + 一行设置」的备份是合法文件：设置允许单独备份，
