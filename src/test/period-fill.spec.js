@@ -5,6 +5,7 @@ import {
   canEndPeriodOn,
   dropsAutoFilledDays,
   estimatedPeriodDates,
+  isRecordedBleeding,
   periodEndToRestore,
   periodFillDates,
   shouldClearPeriodEnd,
@@ -306,5 +307,33 @@ describe('默认经期天数的接线', () => {
     expect(
       periodEndToRestore({ before: '2026-12-05', after: '2026-12-05' })
     ).toBe(null)
+  })
+})
+
+describe('自动补齐不覆盖已经记过的经量', () => {
+  const read = (relativePath) =>
+    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8')
+
+  test('点滴出血的值是 0，也算记过', () => {
+    // 出血量四档：0 点滴、1 少、2 中等、3 多。
+    // 按真假判断会把 0 当成「没记」，用户记的点滴出血就被补成中等
+    expect(isRecordedBleeding({ value: 0, exclude: false })).toBe(true)
+    expect(isRecordedBleeding({ value: 1, exclude: false })).toBe(true)
+    expect(isRecordedBleeding({ value: 2, exclude: false })).toBe(true)
+    // 标了「不适用」的当然也算记过
+    expect(isRecordedBleeding({ value: 0, exclude: true })).toBe(true)
+  })
+
+  test('没记过的日子照旧要补', () => {
+    expect(isRecordedBleeding(null)).toBe(false)
+    expect(isRecordedBleeding(undefined)).toBe(false)
+  })
+
+  test('补齐那一步用的是这套判断，不是按真假', () => {
+    const db = read('db/index.js')
+    const block = db.slice(db.indexOf('function autoFillPeriodDays'))
+    const body = block.slice(0, block.indexOf('export function', 10))
+    expect(body).toContain('isRecordedBleeding(day.bleeding)')
+    expect(body).not.toContain('day.bleeding.value ||')
   })
 })

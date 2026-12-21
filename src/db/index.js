@@ -16,6 +16,7 @@ import { SYMPTOMS } from '../config'
 import {
   AUTO_FILLED_BLEEDING_VALUE,
   dropsAutoFilledDays,
+  isRecordedBleeding,
   periodFillDates,
   shouldClearPeriodEnd,
 } from '../lib/period-fill'
@@ -310,8 +311,8 @@ function autoFillPeriodDays(startDay) {
 
   dates.forEach((date) => {
     let day = getCycleDay(date)
-    // 已经记过的（含用户填过流量、标过「不适用」的）一律不覆盖
-    if (day && day.bleeding && (day.bleeding.value || day.bleeding.exclude)) {
+    // 已经记过的（含点滴出血、标过「不适用」的）一律不覆盖
+    if (day && isRecordedBleeding(day.bleeding)) {
       return
     }
     if (!day) day = db.create('CycleDay', { date, isCycleStart: false })

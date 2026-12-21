@@ -22,6 +22,16 @@ export const toPeriodLength = (value) => {
   return days
 }
 
+// 「这天已经有出血记录了吗」：自动补齐只填空着的日子，记过的一律不动。
+// 不能按真假判断——点滴出血的值是 0，是最轻的一档，不是「没记」。
+// 以前写的是 day.bleeding.value || day.bleeding.exclude，用户记的点滴出血
+// 会被补成中等，记过的出血量被悄悄改掉
+export const isRecordedBleeding = (bleeding) => {
+  if (!bleeding) return false
+  if (bleeding.exclude) return true
+  return typeof bleeding.value === 'number'
+}
+
 // 起点之后要补的日子：不越过今天、不越过「起点 + 默认经期天数 - 1」
 export const periodFillDates = ({ start, length, today }) => {
   if (!start || !today) return []
