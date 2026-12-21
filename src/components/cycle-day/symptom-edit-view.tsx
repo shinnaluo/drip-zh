@@ -17,6 +17,7 @@ import {
 } from '../../db'
 import { periodLengthObservable } from '../../local-storage'
 import { canEndPeriodOn } from '../../lib/period-fill'
+import { noteWithoutValue } from '../../lib/symptom-note-guard'
 import { Spacing } from '../../styles'
 import { showToast } from '../helpers/general'
 import { showDialog } from '../common/dialog'
@@ -108,6 +109,34 @@ export const SymptomEditView = ({
 
   const onSave = () => {
     const hasDataChanged = JSON.stringify(data) !== JSON.stringify(initialData)
+
+    // 体温、排卵试纸没有数值时，备注没有地方存：以前照常关窗还提示「已保存」，
+    // 用户写的备注就静默没了。这里先问一句，别默默丢数据
+    if (hasDataChanged && noteWithoutValue({ symptom, data })) {
+      showDialog(
+        t('cycleDay.symptomEditModal.noteNeedsValue.title'),
+        t('cycleDay.symptomEditModal.noteNeedsValue.message', {
+          symptom: symptomLabel,
+        }),
+        [
+          {
+            text: t('cycleDay.symptomEditModal.noteNeedsValue.enterValue'),
+            // 「回去填数值」只是把弹窗关掉，窗口本身不关，按取消的样式排
+            style: 'cancel',
+          },
+          {
+            text: t('cycleDay.symptomEditModal.noteNeedsValue.discard'),
+            style: 'destructive',
+            onPress: () => {
+              // 明确选择「丢掉这条备注」：数值本来就是空的，这一格按删除处理
+              save[symptom](data, date, true)
+              onClose()
+            },
+          },
+        ]
+      )
+      return
+    }
 
     if (hasDataChanged) {
       save[symptom](data, date, false)
