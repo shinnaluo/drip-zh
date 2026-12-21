@@ -1,3 +1,4 @@
+import { LocalDate } from '@js-joda/core'
 import notifee, { RepeatFrequency } from 'react-native-notify-kit'
 import i18n from '../../i18n/i18n'
 import { temperatureTrackingCategoryObservable } from '../../local-storage'
@@ -11,6 +12,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   getAllKeys: jest.fn(),
 }))
 
+// 排程前要问一句「今天记过体温没有」，Realm 在测试环境加载不了
+const mockTemperatureDays: { date: string }[] = []
+jest.mock('@/db', () => ({
+  getTemperatureDaysSortedByDate: () => mockTemperatureDays,
+}))
+
 const mockedNotifee = notifee as jest.Mocked<typeof notifee>
 
 const scheduledCalls = () => mockedNotifee.createTriggerNotification.mock.calls
@@ -20,6 +27,8 @@ describe('updateTemperatureReminder', () => {
     jest.clearAllMocks()
     // 默认开着体温记录：老用例都是「能排上」的前提
     temperatureTrackingCategoryObservable.set(true)
+    // 默认今天还没记过体温
+    mockTemperatureDays.length = 0
     // 2025-01-15 09:00 Europe/Berlin
     jest
       .spyOn(Date, 'now')
@@ -28,6 +37,22 @@ describe('updateTemperatureReminder', () => {
 
   afterEach(() => {
     jest.restoreAllMocks()
+  })
+
+  // 早上 06:00 记完体温，07:00 那一响还立着的话只会让人以为没存上
+  it("skips today once today's temperature is already recorded", async () => {
+    // Arrange
+    mockTemperatureDays.push({ date: LocalDate.now().toString() })
+
+    // Act
+    await updateTemperatureReminder({ enabled: true, time: '10:00' })
+
+    // Assert 今天 10:00（Berlin 现在 09:00）本来该排在今天，现在排到明天
+    const [, trigger] = scheduledCalls()[0]
+    expect(trigger).toMatchObject({
+      timestamp: new Date('2025-01-16T09:00:00.000Z').getTime(),
+      repeatFrequency: RepeatFrequency.DAILY,
+    })
   })
 
   it('does not schedule while temperature tracking is turned off', async () => {

@@ -1,4 +1,7 @@
-import { getBleedingDaysSortedByDate } from '../db'
+import {
+  getBleedingDaysSortedByDate,
+  getTemperatureDaysSortedByDate,
+} from '../db'
 import nothingChanged from '../db/db-unchanged'
 import {
   advanceNoticeDaysObservable,
@@ -35,6 +38,14 @@ const onBleedingDaysChange = (_: unknown, changes: unknown): void => {
   if (!nothingChanged(changes)) onPeriodInputChange()
 }
 
+// 记下今天的体温之后要立刻把今天那一响撤掉：只在启动时排一次的话，
+// 早上记完仍会在设定时刻被催「该记录你的晨起体温了」
+const onTemperatureDaysChange = (_: unknown, changes: unknown): void => {
+  if (!nothingChanged(changes)) {
+    updateTemperatureReminder(tempReminderObservable.value).catch(logError)
+  }
+}
+
 export const refreshReminders = (): void => {
   onPeriodInputChange()
   onTemperatureReminderChange(tempReminderObservable.value)
@@ -43,6 +54,8 @@ export const refreshReminders = (): void => {
 export const setupReminders = (): (() => void) => {
   const bleedingDays = getBleedingDaysSortedByDate()
   bleedingDays.addListener(onBleedingDaysChange)
+  const temperatureDays = getTemperatureDaysSortedByDate()
+  temperatureDays.addListener(onTemperatureDaysChange)
 
   const unsubscribers: (() => void)[] = [
     periodReminderObservable(onPeriodInputChange, false),
@@ -63,6 +76,11 @@ export const setupReminders = (): (() => void) => {
       bleedingDays.removeListener(onBleedingDaysChange)
     } catch {
       // 连接已经关了，监听也随之失效，忽略即可
+    }
+    try {
+      temperatureDays.removeListener(onTemperatureDaysChange)
+    } catch {
+      // 同上
     }
     unsubscribers.forEach((unsubscribe) => unsubscribe())
   }

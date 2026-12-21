@@ -21,6 +21,12 @@ const mockGetBleedingDaysSortedByDate = jest.fn(() => ({
 }))
 jest.mock('@/db', () => ({
   getBleedingDaysSortedByDate: () => mockGetBleedingDaysSortedByDate(),
+  // 记下体温后要立刻重排体温提醒，启动时会拿这份 Results 挂监听
+  getTemperatureDaysSortedByDate: () => ({
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    find: () => undefined,
+  }),
 }))
 
 // prediction is computed from the db

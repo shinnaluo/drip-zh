@@ -3,6 +3,7 @@ const path = require('path')
 
 const {
   getNextTemperatureReminder,
+  recordedTemperatureToday,
 } = require('../lib/notifications/temperature-reminder-time')
 
 const readSource = (...segments) =>
@@ -51,6 +52,25 @@ describe('getNextTemperatureReminder', () => {
     expect(getNextTemperatureReminder('06:60', at(5, 0))).toBeNull()
   })
 
+  it('今天已经记过体温，就不在今天催，直接排明天', () => {
+    const next = getNextTemperatureReminder('06:30', at(5, 0), {
+      recordedToday: true,
+    })
+
+    expect(next.isTomorrow).toBe(true)
+    expect(next.dateString).toBe('2026-12-20')
+    expect(next.timestamp).toBe(new Date(2026, 11, 20, 6, 30, 0, 0).valueOf())
+  })
+
+  it('今天没记过体温，今天的时刻又没到，仍然排今天', () => {
+    const next = getNextTemperatureReminder('06:30', at(5, 0), {
+      recordedToday: false,
+    })
+
+    expect(next.isTomorrow).toBe(false)
+    expect(next.timestamp).toBe(at(6, 30))
+  })
+
   it('跨天跨小时：23:59 设的提醒在 00:01 看是今天', () => {
     const next = getNextTemperatureReminder('23:59', at(0, 1))
 
@@ -64,9 +84,11 @@ describe('排程和设置页共用同一个算法', () => {
     const source = readSource('notifications', 'temperature.ts')
 
     expect(source).toMatch(
-      /import \{ getNextTemperatureReminder \} from '[^']*temperature-reminder-time'/
+      /import \{[^}]*getNextTemperatureReminder[^}]*\} from '[^']*temperature-reminder-time'/
     )
-    expect(source).toContain('getNextTemperatureReminder(reminder.time)')
+    expect(source).toContain(
+      'getNextTemperatureReminder(reminder.time, Date.now(), {'
+    )
     expect(source).not.toMatch(/from 'moment'/)
     expect(source).not.toContain('getNextTimestamp')
   })
@@ -80,7 +102,7 @@ describe('排程和设置页共用同一个算法', () => {
     )
 
     expect(source).toMatch(
-      /import \{ getNextTemperatureReminder \} from '[^']*temperature-reminder-time'/
+      /import \{[^}]*getNextTemperatureReminder[^}]*\} from '[^']*temperature-reminder-time'/
     )
     expect(source).toContain("t('nextReminderToday'")
     expect(source).toContain("t('nextReminderTomorrow'")
@@ -108,5 +130,44 @@ describe('排程和设置页共用同一个算法', () => {
       'maxReminders: PERIOD_REMINDER_IDS.length'
     )
     expect(componentSource).not.toContain('maxReminders: 3')
+  })
+})
+
+describe('recordedTemperatureToday', () => {
+  it('今天那一行有体温，就算记过了', () => {
+    const days = [
+      { date: '2026-12-19', temperature: { value: 36.4 } },
+      { date: '2026-12-18', temperature: { value: 36.3 } },
+    ]
+
+    expect(recordedTemperatureToday(days, '2026-12-19')).toBe(true)
+  })
+
+  it('只有昨天的体温，今天没记', () => {
+    const days = [{ date: '2026-12-18', temperature: { value: 36.3 } }]
+
+    expect(recordedTemperatureToday(days, '2026-12-19')).toBe(false)
+  })
+
+  it('库还没开、拿不到记录时不能崩，按没记过处理', () => {
+    expect(recordedTemperatureToday(undefined, '2026-12-19')).toBe(false)
+    expect(recordedTemperatureToday([], undefined)).toBe(false)
+  })
+
+  it('排程和设置页都按「今天记过就不再今天催」走', () => {
+    const scheduleSource = readSource('notifications', 'temperature.ts')
+    const componentSource = readSource(
+      'components',
+      'settings',
+      'reminders',
+      'temperature-reminder.js'
+    )
+
+    expect(scheduleSource).toContain('recordedToday: recordedToday()')
+    expect(componentSource).toContain('{ recordedToday }')
+    // 记完体温要立刻重排，不能等下次启动
+    const setupSource = readSource('notifications', 'setup-reminders.ts')
+    expect(setupSource).toContain('temperatureDays.addListener(')
+    expect(setupSource).toContain('onTemperatureDaysChange')
   })
 })

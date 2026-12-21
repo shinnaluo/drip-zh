@@ -1,5 +1,7 @@
 import { AndroidImportance, RepeatFrequency } from 'react-native-notify-kit'
+import { LocalDate } from '@js-joda/core'
 import i18n from '../i18n/i18n'
+import { getTemperatureDaysSortedByDate } from '../db'
 import {
   cancelReminder,
   ReminderContent,
@@ -7,7 +9,10 @@ import {
 } from './notifications'
 import { TemperatureReminder } from './types'
 import { temperatureTrackingCategoryObservable } from '../local-storage'
-import { getNextTemperatureReminder } from '../lib/notifications/temperature-reminder-time'
+import {
+  getNextTemperatureReminder,
+  recordedTemperatureToday,
+} from '../lib/notifications/temperature-reminder-time'
 
 const getContent = (): ReminderContent => ({
   title: i18n.t('sideMenu.settings.reminders.temperatureReminder.title'),
@@ -15,6 +20,20 @@ const getContent = (): ReminderContent => ({
   channelName: i18n.t('notifications.temperature.channelName'),
   importance: AndroidImportance.HIGH,
 })
+
+// 今天已经记过体温的话，今天那一响就不排了：早上记完，晚上还会被催
+// 「该记录你的晨起体温了」，只能让人以为没存上。
+// 后台重新上锁时会先关 Realm，这里拿不到就按没记过处理（宁可多催一次）。
+const recordedToday = (): boolean => {
+  try {
+    return recordedTemperatureToday(
+      getTemperatureDaysSortedByDate(),
+      LocalDate.now().toString()
+    )
+  } catch {
+    return false
+  }
+}
 
 export const updateTemperatureReminder = async (
   reminder: TemperatureReminder | undefined
@@ -27,7 +46,9 @@ export const updateTemperatureReminder = async (
 
   // 下次的时刻由纯函数算，设置页拿同一个函数显示「今天/明天」，
   // 过了点之后两边的说法不会分叉
-  const next = getNextTemperatureReminder(reminder.time)
+  const next = getNextTemperatureReminder(reminder.time, Date.now(), {
+    recordedToday: recordedToday(),
+  })
   if (!next) return
 
   await scheduleReminder(

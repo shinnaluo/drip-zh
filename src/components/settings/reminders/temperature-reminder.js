@@ -12,7 +12,12 @@ import {
   temperatureTrackingCategoryObservable,
 } from '../../../local-storage'
 import padWithZeros from '../../helpers/pad-time-with-zeros'
-import { getNextTemperatureReminder } from '../../../lib/notifications/temperature-reminder-time'
+import {
+  getNextTemperatureReminder,
+  recordedTemperatureToday,
+} from '../../../lib/notifications/temperature-reminder-time'
+import { getTemperatureDaysSortedByDate } from '../../../db'
+import { LocalDate } from '@js-joda/core'
 import { pickerDateFromTime } from '../../../lib/picker-date-from-time'
 
 import { useTranslation } from 'react-i18next'
@@ -65,7 +70,18 @@ const TemperatureReminder = ({ requestPermission }) => {
     if (!isEnabled || !time) return ''
     if (!temperatureTrackingCategoryObservable.value) return ''
 
-    const next = getNextTemperatureReminder(time)
+    // 今天已经记过体温就不再今天催，和排程一样按「明天」说
+    let recordedToday = false
+    try {
+      recordedToday = recordedTemperatureToday(
+        getTemperatureDaysSortedByDate(),
+        LocalDate.now().toString()
+      )
+    } catch {
+      recordedToday = false
+    }
+
+    const next = getNextTemperatureReminder(time, Date.now(), { recordedToday })
     if (!next) return ''
 
     return next.isTomorrow

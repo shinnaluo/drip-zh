@@ -8,6 +8,9 @@ import '../i18n/i18n'
 // 经期提醒早就有可点的时间行。这里守住「已启用时能看到并可修改时间」。
 const mockSaveTempReminder = jest.fn()
 
+// 组件现在还要问一句「今天记过体温没有」，Realm 在测试环境加载不了，按 Proxy 兜底
+jest.mock('../db', () => new Proxy({}, { get: () => jest.fn() }))
+
 jest.mock('../local-storage', () => ({
   saveTempReminder: (...args) => mockSaveTempReminder(...args),
   tempReminderObservable: { value: { enabled: true, time: '06:30' } },

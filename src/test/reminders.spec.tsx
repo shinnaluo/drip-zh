@@ -32,6 +32,9 @@ jest.mock('@/lib/cycle', () => () => ({
   getPredictedMenses: mockGetPredictedMenses,
 }))
 
+// 体温提醒那块要问「今天记过体温没有」，这里没有 realm 原生绑定，按空库兜底
+jest.mock('../db', () => new Proxy({}, { get: () => jest.fn() }))
+
 const DIALOG_TITLE = i18n.t(
   'sideMenu.settings.reminders.permissionDialog.title'
 )

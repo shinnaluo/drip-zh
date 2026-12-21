@@ -16,10 +16,17 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 const mockAddListener = jest.fn()
 const mockRemoveListener = jest.fn()
+const mockTempAddListener = jest.fn()
+const mockTempRemoveListener = jest.fn()
 jest.mock('@/db', () => ({
   getBleedingDaysSortedByDate: () => ({
     addListener: mockAddListener,
     removeListener: mockRemoveListener,
+  }),
+  getTemperatureDaysSortedByDate: () => ({
+    addListener: mockTempAddListener,
+    removeListener: mockTempRemoveListener,
+    find: () => undefined,
   }),
 }))
 
@@ -32,6 +39,11 @@ const flushPromises = () => new Promise<void>((r) => setTimeout(r, 0))
 
 const changeBleedingDays = (changes: Record<string, unknown[]>): void => {
   const [[listener]] = mockAddListener.mock.calls
+  listener(undefined, changes)
+}
+
+const changeTemperatureDays = (changes: Record<string, unknown[]>): void => {
+  const [[listener]] = mockTempAddListener.mock.calls
   listener(undefined, changes)
 }
 
@@ -87,6 +99,26 @@ describe('setupReminders', () => {
     expect(notifee.cancelNotification).not.toHaveBeenCalled()
   })
 
+  // 早上记完体温，设定时刻就不该再被催「该记录你的晨起体温了」：
+  // 只在启动排一次的话，记完这一响还立在那儿
+  it('triggers a temperature reminder update when temperature days change', async () => {
+    // Act
+    changeTemperatureDays({ insertions: [1], modifications: [], deletions: [] })
+    await flushPromises()
+
+    // Assert
+    expect(notifee.cancelNotification).toHaveBeenCalledWith('temperature')
+  })
+
+  it('ignores temperature day events without changes', async () => {
+    // Act
+    changeTemperatureDays({ insertions: [], modifications: [], deletions: [] })
+    await flushPromises()
+
+    // Assert
+    expect(notifee.cancelNotification).not.toHaveBeenCalled()
+  })
+
   it('triggers a temperature reminder update when it changes', async () => {
     // Act
     tempReminderObservable.set({ enabled: false })
@@ -117,6 +149,7 @@ describe('setupReminders', () => {
 
     // Assert
     expect(mockRemoveListener).toHaveBeenCalledTimes(1)
+    expect(mockTempRemoveListener).toHaveBeenCalledTimes(1)
     expect(notifee.cancelNotification).not.toHaveBeenCalled()
   })
 })
