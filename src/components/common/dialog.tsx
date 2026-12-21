@@ -10,7 +10,11 @@ import { Colors, Radius, Spacing, Typography } from '../../styles'
 export interface DialogButton {
   text: string
   onPress?: () => void
-  style?: 'default' | 'cancel' | 'destructive'
+  // cancel：取消（描边、排在最后、点背景等于点它）
+  // destructive：危险动作（深红实心）
+  // secondary：描边次要按钮，视觉上让主按钮突出，但它**不是**取消——
+  //   点背景不会执行它，所以「撤销」这类会改数据的按钮该用它而不是 cancel
+  style?: 'default' | 'cancel' | 'destructive' | 'secondary'
 }
 
 export interface DialogOptions {
@@ -112,6 +116,7 @@ export function DialogHost() {
         accessibilityViewIsModal
         onPress={pressBackdrop}
         style={styles.backdrop}
+        testID="dialog-backdrop"
       >
         {/* 点卡片本身不该把弹窗关掉 */}
         <Pressable onPress={() => {}} style={styles.card}>
@@ -142,7 +147,7 @@ export function DialogHost() {
                     size="large"
                     style={styles.button}
                     variant={
-                      button.style === 'cancel'
+                      button.style === 'cancel' || button.style === 'secondary'
                         ? 'secondary'
                         : button.style === 'destructive'
                         ? 'danger'
