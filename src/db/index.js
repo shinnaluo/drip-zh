@@ -344,6 +344,10 @@ export function endPeriodOn(date) {
   }
 
   savePeriodEnd(date).catch(() => {})
+
+  // 清出血后那些天可能什么都不剩了（只记过经量的日子），
+  // 留着就是统计/导出/备份里的空行，顺手清掉
+  toClear.forEach(pruneDayIfEmpty)
   return true
 }
 
@@ -369,9 +373,15 @@ export function clearAutoFilledPeriod(startDate) {
     toClear.forEach((dayDate) => {
       const day = getCycleDay(dayDate)
       if (!day) return
+      // 出血没了，这一天就不再是周期起点：只清出血不清标记的话，
+      // 会留下一个「没有出血记录却算作周期开始」的幽灵起点，
+      // 统计的周期次数、周期长度和预测都会被它带偏
+      day.isCycleStart = false
       day.bleeding = null
     })
   })
+
+  toClear.forEach(pruneDayIfEmpty)
 }
 
 // 清除某天的某类记录（用于「撤销」），经期会顺带重算周期起点
