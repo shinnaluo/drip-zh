@@ -33,12 +33,23 @@ const Temperature = ({ data, date, save }) => {
 
   function onChangeTemperature(value) {
     const formattedValue = value.replace(',', '.').trim()
-    if (!Number(formattedValue) && value !== '') return false
+    // 只挡「根本不像温度的数字」（字母、两个小数点）：
+    // 以前写的是 !Number(formattedValue)，连 "0" 和 ".5" 这种中间态都挡，
+    // 手打小数点开头时那个点会被静默吞掉
+    if (!/^\d*\.?\d*$/.test(formattedValue)) return false
     setTemperature(formattedValue)
     // 清空也算编辑：空值等于删除当天体温
     setHasEdited(true)
+    // 每敲一下就交给上层（这里只更新表单状态、不写库）：
+    // 保存按钮和输入框在同一个 keyboardShouldPersistTaps="handled" 的
+    // ScrollView 里，点「保存」不会让输入框失焦，onEndEditing 也就不会触发。
+    // 只挂失焦保存时，打完数字直接点保存 → 上层拿到的还是旧值 →
+    // 判定「没改过」→ 关窗、不写库也不提示，刚量的体温就这么没了
+    save(formattedValue, 'value')
   }
 
+  // 失焦仍然再交一次：外接键盘回车、点旁边空白处都走这条路，
+  // 两次交的是同一个值，上层按普通对象比较，不会重复写库
   function onEndEditingTemperature() {
     if (!hasEdited) return
     save(temperature, 'value')
