@@ -164,6 +164,24 @@ describe('importCsv 保留现有并导入时不抹掉文件没带的那几列', 
     expect(row.temperature.time).toBe('06:30')
   })
 
+  test('文件里同一天有两行：合并成一条，替换导入不再撞主键', async () => {
+    // 两次导出的文件拼在一起时很常见。以前「替换现有并导入」是清库后逐行
+    // create，第二行同日期直接撞主键，用户只会看到一句英文 Realm 报错
+    const csv =
+      'date,note.value,temperature.value\n' +
+      '2026-12-13,早上测得早,36.55\n' +
+      '2026-12-13,,36.6\n'
+
+    await importCsv(csv, true)
+
+    const db = require('../db')
+    const rows = db.tryToImportWithDelete.mock.calls[0][0]
+    expect(rows).toHaveLength(1)
+    expect(rows[0].date).toBe('2026-12-13')
+    expect(rows[0].note.value).toBe('早上测得早')
+    expect(rows[0].temperature.value).toBe(36.6)
+  })
+
   test('选了「删除现有并导入」就不补值：以文件为准', async () => {
     mockExistingCycleDays['2026-12-12'] = {
       date: '2026-12-12',

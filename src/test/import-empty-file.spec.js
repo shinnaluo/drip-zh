@@ -18,7 +18,9 @@ describe('导入空文件', () => {
 
   test('解析入口确实调用了这道闸', () => {
     const source = read('lib/import-export/import-from-csv.js')
-    expect(source).toContain('assertHasRows(cycleDays)')
+    // 解析出来的行先去重（同一天多行会合并），闸门一定要卡在真正入库的那份上
+    expect(source).toContain('assertHasRows(uniqueCycleDays)')
+    expect(source).toContain('dedupeRowsByDate(cycleDays)')
     expect(source).toContain('import.error.emptyFile')
   })
 })

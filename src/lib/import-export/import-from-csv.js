@@ -13,6 +13,7 @@ import { splitSettingsLine } from './settings-line'
 import { assertHasRows, EMPTY_IMPORT_FILE } from './assert-has-rows'
 import { isWellFormedIsoDate, isValidIsoDate } from './is-valid-iso-date'
 import { mergeMissingColumns } from './merge-missing-columns'
+import dedupeRowsByDate from './dedupe-rows-by-date'
 import { LocalDate } from '@js-joda/core'
 import i18next from 'i18next'
 
@@ -69,8 +70,12 @@ export async function parseCsvForImport(rawCsv) {
 
   //remove symptoms where all fields are null
   putNullForEmptySymptoms(cycleDays)
+
+  // 同一天出现多行时先合并（保留有值的字段）：不合并的话「替换现有并导入」
+  // 会在第二行同日期上撞主键，整次导入失败并弹一句英文的 Realm 报错
+  const uniqueCycleDays = dedupeRowsByDate(cycleDays)
   try {
-    assertHasRows(cycleDays)
+    assertHasRows(uniqueCycleDays)
   } catch {
     // 保住 code：上层要区分「这份文件只有设置快照」和「文件真的坏了」
     const error = new Error(
@@ -79,10 +84,10 @@ export async function parseCsvForImport(rawCsv) {
     error.code = EMPTY_IMPORT_FILE
     throw error
   }
-  assertDatesAreValid(cycleDays)
-  throwIfFutureData(cycleDays)
+  assertDatesAreValid(uniqueCycleDays)
+  throwIfFutureData(uniqueCycleDays)
 
-  return cycleDays
+  return uniqueCycleDays
 }
 
 export default async function importCsv(rawCsv, deleteFirst) {
