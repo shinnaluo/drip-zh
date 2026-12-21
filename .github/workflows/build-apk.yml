@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.19.zh"
+  APP_VERSION: "2.0.20.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "7e56812e9fc20056d8613dd7d69864592b6e8c8492130f78a9cb5000713450e6  src.zip" | sha256sum -c -
+          echo "92540d0376786cfdb9bb4f226103928812f701e3a09dd05d7a144ed24ec81d99  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.19.zh"' drip/package.json
-          grep -q '"versionCode": 118' drip/package.json
+          grep -q '"version": "2.0.20.zh"' drip/package.json
+          grep -q '"versionCode": 119' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -87,7 +87,7 @@ jobs:
           test -f drip/src/test/backup-retention.spec.js
           # 空 CSV 必须被拦住，否则「删除并导入」会先清库再写零条
           test -f drip/src/lib/import-export/assert-has-rows.js
-          grep -q 'assertHasRows(cycleDays)' drip/src/lib/import-export/import-from-csv.js
+          grep -q 'assertHasRows(uniqueCycleDays)' drip/src/lib/import-export/import-from-csv.js
           grep -q "import.error.emptyFile" drip/src/i18n/zh.json
           # 危险动作要有独立样式，且不再被挪到第一个
           grep -q "variant?: 'primary' | 'secondary' | 'danger'" drip/src/components/common/button.tsx
@@ -130,7 +130,8 @@ jobs:
           grep -qF 'hasSpecialChars = /["' drip/src/lib/import-export/export-to-csv.js
           grep -q 'round trip' drip/src/test/import-export.spec.js
           # 「保留现有数据」是同一天整条替换，文件里空着的项会变空，对话框要说清
-          grep -q '文件里空着的项会跟着变空' drip/src/i18n/zh.json
+          grep -q '文件里空着的项跟着变空' drip/src/i18n/zh.json
+          grep -q '文件里整列都没有的项' drip/src/i18n/zh.json
           # 顶栏 Logo / 抽屉「首页」原来走压栈导航，回首页后按返回又被送回原页面
           grep -q 'navigateFromHeader' drip/src/components/app.js
           grep -q 'navigate: navigateFromHeader' drip/src/components/app.js
@@ -565,7 +566,7 @@ jobs:
           # v58：体温提醒也报「下次提醒：今天/明天 HH:MM」，与经期提醒同一口径
           test -f drip/src/lib/notifications/temperature-reminder-time.js
           grep -q "export function getNextTemperatureReminder" drip/src/lib/notifications/temperature-reminder-time.js
-          grep -q "getNextTemperatureReminder(reminder.time)" drip/src/notifications/temperature.ts
+          grep -qF "getNextTemperatureReminder(reminder.time, Date.now()" drip/src/notifications/temperature.ts
           if grep -q "getNextTimestamp" drip/src/notifications/temperature.ts; then
             echo "体温排程又自写一份下次时刻，设置页显示的和实际排的会不一致"; exit 1
           fi
@@ -842,7 +843,71 @@ jobs:
           fi
           test -f drip/src/test/temperature-insights.spec.js
 
-          echo "源码就绪（v64：备份/导入导出失败不再谎报、空库删数据只删备份、怀孕末次月经不被顶掉、改密码失败有出路、首页体温摘要只算本周期）"
+          # v65：记过体温那天不再重复催（排程前先看当天有没有数）
+          grep -q "recordedTemperatureToday" drip/src/lib/notifications/temperature-reminder-time.js
+          grep -q "recordedToday = false } = {}" drip/src/lib/notifications/temperature-reminder-time.js
+          grep -qF "recordedTemperatureToday" drip/src/notifications/temperature.ts
+          grep -qF "getTemperatureDaysSortedByDate" drip/src/notifications/setup-reminders.ts
+          test -f drip/src/test/temperature-reminder-time.spec.js
+
+          # v65：「保留现有并导入」时，文件里整列都没带的项必须保留原值
+          test -f drip/src/lib/import-export/merge-missing-columns.js
+          grep -q "export function mergeMissingColumns" drip/src/lib/import-export/merge-missing-columns.js
+          grep -q "keepColumnsTheFileDoesNotMention" drip/src/lib/import-export/import-from-csv.js
+          grep -q "export function getImportedColumns" drip/src/lib/import-export/import-from-csv.js
+          test -f drip/src/test/import-merge-columns.spec.js
+
+          # v65：备注搜索要覆盖体温/排卵试纸等六类症状备注
+          test -f drip/src/lib/note-search.js
+          grep -q "export function collectNotes" drip/src/lib/note-search.js
+          grep -q "export function filterNotes" drip/src/lib/note-search.js
+          grep -q "collectNotes" drip/src/components/note-search.js
+          test -f drip/src/test/note-search-scope.spec.js
+
+          # v65：体温/排卵试纸只写备注、没填数值时必须先问，不许静默丢掉
+          test -f drip/src/lib/symptom-note-guard.ts
+          grep -q "noteWithoutValue" drip/src/lib/symptom-note-guard.ts
+          grep -q "noteWithoutValue({ symptom, data })" drip/src/components/cycle-day/symptom-edit-view.tsx
+          grep -q "cycleDay.symptomEditModal.noteNeedsValue" drip/src/i18n/zh.json
+          test -f drip/src/test/symptom-note-guard.spec.js
+
+          # v65：记录被删干净的那天不许留空行（会多算记录天数、多导空行）
+          test -f drip/src/lib/empty-cycle-day.js
+          grep -q "export function hasRecordedSymptom" drip/src/lib/empty-cycle-day.js
+          grep -q "export function isDeletableEmptyDay" drip/src/lib/empty-cycle-day.js
+          grep -q "pruneDayIfEmpty" drip/src/db/index.js
+          test -f drip/src/test/empty-cycle-day.spec.js
+
+          # v65：CSV 同日期多行必须先合并，否则「删除并导入」撞主键整次作废
+          test -f drip/src/lib/import-export/dedupe-rows-by-date.js
+          grep -q "dedupeRowsByDate(cycleDays)" drip/src/lib/import-export/import-from-csv.js
+          grep -qF "uniqueCycleDays" drip/src/lib/import-export/import-from-csv.js
+          test -f drip/src/test/import-dedupe-dates.spec.js
+
+          # v65：清经期时别留「没有出血却算周期起点」的幽灵起点
+          if ! grep -q "day.isCycleStart = false" drip/src/db/index.js; then
+            echo "清经期时又没有清起点标记"; exit 1
+          fi
+          test -f drip/src/test/period-trim-cleanup.spec.js
+
+          # v65：出血量 0（点滴）也算记过，不许被自动补齐覆盖成中等
+          grep -q "export const isRecordedBleeding" drip/src/lib/period-fill.js
+          grep -q "isRecordedBleeding(day.bleeding)" drip/src/db/index.js
+          test -f drip/src/test/period-fill.spec.js
+
+          # v65：弹窗「次要按钮」这一档必须还在，撤销别退回第二枚粉色主按钮
+          grep -qF "style?: 'default' | 'cancel' | 'destructive' | 'secondary'" drip/src/components/common/dialog.tsx
+          grep -q "button.style === 'cancel' || button.style === 'secondary'" drip/src/components/common/dialog.tsx
+          grep -q "dialog-backdrop" drip/src/components/common/dialog.tsx
+          test -f drip/src/test/dialog-secondary-button.spec.js
+
+          # v65：体温打完数字直接点「保存」不许丢数（不能只靠输入框失焦）
+          grep -qF "save(formattedValue, 'value')" drip/src/components/cycle-day/temperature.js
+          grep -qF 'keyboardShouldPersistTaps="handled"' drip/src/components/cycle-day/symptom-edit-form.tsx
+          grep -qF '/^\d*\.?\d*$/' drip/src/components/cycle-day/temperature.js
+          test -f drip/src/test/temperature-input.spec.js
+
+          echo "源码就绪（v65：体温提醒记过不催、导入不清列、备注搜索全覆盖、备注无值守卫、空行不留、同日期合并、清经期清起点、点滴不被覆盖、弹窗次要按钮、体温直存不丢）"
 
 
       - name: 安装 Android SDK
