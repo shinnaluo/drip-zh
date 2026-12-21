@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.18.zh"
+  APP_VERSION: "2.0.19.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "38967d80ea9b30fc15a2020545bb5fe0957becb11bf614f9f1a38c6d624896c4  src.zip" | sha256sum -c -
+          echo "7e56812e9fc20056d8613dd7d69864592b6e8c8492130f78a9cb5000713450e6  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.18.zh"' drip/package.json
-          grep -q '"versionCode": 117' drip/package.json
+          grep -q '"version": "2.0.19.zh"' drip/package.json
+          grep -q '"versionCode": 118' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -67,12 +67,12 @@ jobs:
           ! grep -q '>35 天' drip/src/i18n/zh.json
           test -f drip/src/test/prediction-copy.spec.js
           # 安全备份失败不许静默：清空时保留历史备份，导入/恢复要附警告
-          grep -q 'if (!backupFailed) await clearBackupsExcept(' drip/src/components/settings/data-management/delete-data.js
-          ! grep -qE '^ {6}await clearBackupsExcept\(' drip/src/components/settings/data-management/delete-data.js
+          grep -qF 'if (!backupFailed) await clearBackupsExcept(safetyBackup)' drip/src/components/settings/data-management/delete-data.js
+          grep -qF 'await clearBackupsExcept(null)' drip/src/components/settings/data-management/delete-data.js
           grep -q 'messageWithoutBackup' drip/src/components/settings/data-management/delete-data.js
-          grep -q 'appendBackupWarning' drip/src/components/settings/data-management/import-data.js
-          grep -q 'appendBackupWarning' drip/src/components/settings/data-management/backup-list.js
-          grep -q 'export function appendBackupWarning' drip/src/lib/import-export/backup-warning.js
+          grep -q "withWarnings(" drip/src/components/settings/data-management/import-data.js
+          grep -q "withWarnings(" drip/src/components/settings/data-management/backup-list.js
+          grep -q "export function withWarnings" drip/src/lib/import-export/backup-warning.js
           test -f drip/src/test/safety-backup-warning.spec.js
           # 不可逆的删除确认必须用 danger（destructive），别和「好的」同色
           grep -q "style: 'destructive'" drip/src/components/settings/data-management/delete-data.js
@@ -757,7 +757,92 @@ jobs:
           grep -q "没有任何周期记录也照样写一份" drip/src/test/backup-settings-only.spec.js
           grep -q "普通解析器对该文件依旧报空文件" drip/src/test/backup-settings-only.spec.js
 
-          echo "源码就绪（v63：设置可全量单独备份、只含设置的文件恢复不清库、恢复后按新上限裁剪）"
+          # v64：只有设置的备份在列表里要标出来，恢复确认框不能再说「覆盖全部数据」
+          grep -q "export async function backupHasRecords" drip/src/components/settings/data-management/backup.js
+          grep -q "const rowHintFor = (file) =>" drip/src/components/settings/data-management/backup-list.js
+          grep -q "confirmMessageSettingsOnly" drip/src/components/settings/data-management/backup-list.js
+          grep -q "settingsOnly" drip/src/i18n/zh.json
+          test -f drip/src/test/backup-settings-only.spec.js
+
+          # v64：设置回填失败不能再吞成 0 项成功；导出设置失败也要说
+          test -f drip/src/lib/import-export/backup-warning.js
+          grep -q "export function withWarnings" drip/src/lib/import-export/backup-warning.js
+          grep -q "return { count, failed: false }" drip/src/components/settings/data-management/import-data.js
+          grep -q "return { count: 0, failed: true }" drip/src/components/settings/data-management/import-data.js
+          grep -q "settingsApplyFailedWarning" drip/src/i18n/zh.json
+          grep -q "settingsFailedWarning" drip/src/components/settings/data-management/export-data.js
+          test -f drip/src/test/import-settings-failure.spec.js
+          test -f drip/src/test/export-settings-failure.spec.js
+
+          # v64：空库「删除应用数据」只删历史备份，一个都不该有的路径已经删掉
+          grep -q "const cleared = !isDbEmpty()" drip/src/components/settings/data-management/delete-data.js
+          grep -q "messageBackupsOnly" drip/src/components/settings/data-management/delete-data.js
+          if grep -q "deleteExportedFile" drip/src/components/settings/data-management/delete-data.js; then
+            echo "全仓没有任何地方写那个导出文件，删除逻辑又回来了"; exit 1
+          fi
+          grep -q "errorWithBackup" drip/src/components/settings/data-management/backup-list.js
+          grep -q "errorNoBackup" drip/src/components/settings/data-management/backup-list.js
+          grep -q "export function formatStampOf" drip/src/lib/import-export/backup-retention.js
+          test -f drip/src/test/delete-empty-db.spec.js
+          test -f drip/src/test/failure-points-backup.spec.js
+
+          # v64：卡片标题只走 Segment title；subheader 这条歧路已清
+          if grep -rq "subheader" drip/src/components/; then
+            echo "又有卡片自己画标题了，标题字号会再漂一次"; exit 1
+          fi
+          grep -q "restoredSettingsOnlyAndTheme" drip/src/components/settings/data-management/backup-list.js
+          test -f drip/src/test/segment-title-consistency.spec.js
+          test -f drip/src/test/restore-settings-only-theme.spec.js
+
+          # v64：重新打开怀孕模式不该把已填的末次月经顶掉
+          grep -q "export const MAX_DAYS_SINCE_LMP = 280" drip/src/components/helpers/home.js
+          grep -q "export function resolveLmpOnEnable" drip/src/components/helpers/home.js
+          grep -q "export function parseLmpDate" drip/src/components/helpers/home.js
+          grep -q "resolveLmpOnEnable" drip/src/components/settings/customization/index.js
+          if grep -q "guessLmpEpochDay" drip/src/components/settings/customization/index.js; then
+            echo "怀孕开关又把末次月经推算覆盖回去了"; exit 1
+          fi
+          test -f drip/src/test/pregnancy-lmp-reuse.spec.js
+
+          # v64：改密码失败要给出路，不能「点了没反应」
+          grep -q "changeFailed.title" drip/src/components/settings/password/index.js
+          grep -q "password.createPassword.changeFailed.restart" drip/src/i18n/zh.json
+          test -f drip/src/test/password-change-failure.spec.js
+
+          # v64：设置子页都要有页面级大标题，页面正文不许贴屏边
+          grep -q "<AppPage title={t('title')}>" drip/src/components/settings/data-management/data-management.js
+          grep -q "<AppPage title={t('title')}>" drip/src/components/settings/reminders/reminders.js
+          grep -q "<AppPage title={t('pageTitle')}>" drip/src/components/settings/password/index.js
+          grep -q 'testID="noteSearchBody"' drip/src/components/note-search.js
+          grep -q 'testID="temperatureGuideBody"' drip/src/components/temperature-guide.js
+          if grep -q "contentContainerStyle" drip/src/components/settings/license.js; then
+            echo "许可页又比别的页低一截了"; exit 1
+          fi
+          test -f drip/src/test/page-inset.spec.js
+
+          # v64：页面说明小字统一走 Typography.hint，字号行高只此一套
+          grep -q "hint: {" drip/src/styles/typography.ts
+          grep -q "Typography.hint" drip/src/components/settings/data-management/data-management.js
+          grep -q "Typography.hint" drip/src/components/note-search.js
+          grep -q "Typography.hint" drip/src/components/settings/reminders/reminders.js
+          test -f drip/src/test/hint-typography.spec.js
+
+          # v64：撤销「来月经了」要连经期结束标记一起还原
+          grep -q "export const periodEndToRestore" drip/src/lib/period-fill.js
+          grep -q "periodEndToRestore" drip/src/components/quick-record.js
+          test -f drip/src/test/quick-record-restore.spec.js
+
+          # v64：首页体温摘要只算本周期，历史周期的升温不能冒充本周期
+          test -f drip/src/lib/temperature-insights.js
+          grep -q "export const MAX_SCAN_CYCLE_DAY = 99" drip/src/lib/temperature-insights.js
+          grep -q "export function currentCycleTemperatureInsights" drip/src/lib/temperature-insights.js
+          grep -q "currentCycleTemperatureInsights" drip/src/components/home.js
+          if grep -q "detectTemperatureShift" drip/src/components/home.js; then
+            echo "首页又开始自己扫全表体温了"; exit 1
+          fi
+          test -f drip/src/test/temperature-insights.spec.js
+
+          echo "源码就绪（v64：备份/导入导出失败不再谎报、空库删数据只删备份、怀孕末次月经不被顶掉、改密码失败有出路、首页体温摘要只算本周期）"
 
 
       - name: 安装 Android SDK
