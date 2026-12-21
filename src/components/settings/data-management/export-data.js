@@ -4,6 +4,7 @@ import moment from 'moment'
 import { getCycleDaysSortedByDate, mapRealmObjToJsObj } from '../../../db'
 import getDataAsCsvDataUri from '../../../lib/import-export/export-to-csv'
 import alertError from '../common/alert-error'
+import { hasRecordedSymptom } from '../../../lib/empty-cycle-day'
 import { EXPORT_FILE_NAME } from './constants'
 import { collectSettings } from './backup'
 import { appendSettingsLine } from '../../../lib/import-export/settings-line'
@@ -136,7 +137,11 @@ export default function ExportData({
   }
 
   function loadDataFromDb({ allowEmpty = false } = {}) {
-    const cycleDaysByDate = mapRealmObjToJsObj(getCycleDaysSortedByDate())
+    // 空行（记录被删干净、只剩日期）不算数据：否则「一条记录都没有」时
+    // 导出不会报「没有数据可以导出」，而是给出一个只有表头的文件
+    const cycleDaysByDate = mapRealmObjToJsObj(
+      getCycleDaysSortedByDate()
+    ).filter(hasRecordedSymptom)
     const hasNoData = cycleDaysByDate.length === 0
     if (hasNoData && !allowEmpty) {
       throw new Error(t('error.noData'))

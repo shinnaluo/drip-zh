@@ -13,6 +13,7 @@ import CycleLengthChart from './cycle-length-chart'
 import ShareSummary from './share-summary'
 
 import cycleModule from '../../lib/cycle'
+import { hasRecordedSymptom } from '../../lib/empty-cycle-day'
 import { getCycleDaysSortedByDate, getDbVersion } from '../../db'
 import {
   getCycleLengthStats as getCycleInfo,
@@ -76,7 +77,9 @@ const Stats = ({ navigate }) => {
     // 未来日允许写备注（提前记下要问医生的事），但那不是「记录过的一天」，
     // 算进记录天数会让统计页凭空多一天
     const today = todayString
-    const recordedCycleDays = allCycleDays.filter((day) => day.date <= today)
+    const recordedCycleDays = allCycleDays.filter(
+      (day) => day.date <= today && hasRecordedSymptom(day)
+    )
     const sexDays = recordedCycleDays.filter((day) => day.sex != null).length
     const recordedDays = recordedCycleDays.length
 

@@ -24,6 +24,7 @@ import {
   periodLengthObservable,
   savePeriodEnd,
 } from '../local-storage'
+import { isDeletableEmptyDay } from '../lib/empty-cycle-day'
 
 let db
 let checkIsMensesStart
@@ -228,6 +229,17 @@ export function isFutureDate(date) {
   return date > LocalDate.now().toString()
 }
 
+// 删掉记录后这一行如果什么都不剩了，就把整行删掉：留着它会让统计页的
+// 「记录天数」多算、导出多一整行只有日期的空行、备份的条数偏大。
+// 周期起点不删（它是算周期长度/预测的锚点）。
+function pruneDayIfEmpty(date) {
+  const day = getCycleDay(date)
+  if (!isDeletableEmptyDay(day)) return
+  writeDb(() => {
+    db.delete(day)
+  })
+}
+
 export function saveSymptom(symptom, date, val) {
   // 备注不算生理记录：写「下周三复查」这类未来提醒是正常用法，
   // 它也不进周期计算，所以只拦其它症状
@@ -283,6 +295,8 @@ export function saveSymptom(symptom, date, val) {
   ) {
     savePeriodEnd(null).catch(() => {})
   }
+
+  pruneDayIfEmpty(date)
 }
 
 // 起点之后要补的日子：只补到今天为止、只补空着的日子。
@@ -387,6 +401,8 @@ export function clearSymptom(symptom, date) {
   })
 
   if (dropsPeriodEnd) savePeriodEnd(null).catch(() => {})
+
+  pruneDayIfEmpty(date)
 }
 
 // 只在「整库导入」之后调用：导入前库已清空，所以只需要把起点补标上，

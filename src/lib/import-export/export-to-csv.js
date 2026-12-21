@@ -1,5 +1,6 @@
 import objectPath from 'object-path'
 import getColumnNamesForCsv from './get-csv-column-names'
+import { hasRecordedSymptom } from '../empty-cycle-day'
 
 // 只有这些列存的是「固定英文枚举」（黏液 high/low、宫颈 firm/soft 等），
 // 导出时统一小写，手工改过大小写也还能被导入识别。
@@ -24,6 +25,9 @@ const isEnumColumn = (column) =>
 export default function transformToCsv(cycleDays) {
   const columnNames = getColumnNamesForCsv()
   const rows = cycleDays
+    // 记录被删干净的旧数据会剩下一行只有日期的空行，导出时跳过：
+    // 导出的文件是给人看和给别人导的，一整行只有日期没有任何意义
+    .filter(hasRecordedSymptom)
     .map((day) => {
       return columnNames.map((column) => {
         const val = objectPath.get(day, column)

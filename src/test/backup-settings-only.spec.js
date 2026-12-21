@@ -99,7 +99,9 @@ describe('没有周期记录时的设置备份', () => {
   })
 
   test('有记录时备份里既有数据行也带着设置', async () => {
-    mockCycleDays = [{ date: '2026-12-01' }]
+    // 只有日期的空行不算记录（记录被删干净后剩下的那种行），
+    // 这里给一条真记录，验证的是「有数据时备份带着数据行和设置」
+    mockCycleDays = [{ date: '2026-12-01', note: { value: '头疼' } }]
 
     const result = await autoBackup()
 

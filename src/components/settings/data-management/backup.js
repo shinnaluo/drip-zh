@@ -14,6 +14,7 @@ import {
   sortBackupsDesc,
   stampOf,
 } from '../../../lib/import-export/backup-retention'
+import { hasRecordedSymptom } from '../../../lib/empty-cycle-day'
 import { EXPORT_FILE_NAME } from './constants'
 
 export const BACKUP_DIR = `${fs.DocumentDirectoryPath}/backups`
@@ -84,7 +85,10 @@ async function backupSettings(stamp, settings) {
 // 新装机「先把设置调好、还没记第一笔」的用户换机时设置一个也带不走，
 // 手动备份还弹「已备份一份当前数据」——假成功。
 export async function autoBackup() {
-  const cycleDays = mapRealmObjToJsObj(getCycleDaysSortedByDate())
+  // 只算真记过东西的天：删干净的旧数据还留着空行，会让「共 N 条记录」偏大
+  const cycleDays = mapRealmObjToJsObj(getCycleDaysSortedByDate()).filter(
+    hasRecordedSymptom
+  )
   const csv = transformToCsv(cycleDays)
   // 用本地时间拼文件名：toISOString 是 UTC，列表里会显示成 8 小时前
   const stamp = getLocalStamp()
