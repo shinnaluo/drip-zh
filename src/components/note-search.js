@@ -8,7 +8,10 @@ import AppTextInput from './common/app-text-input'
 import { AppText } from './common/app-text'
 
 import { getCycleDaysSortedByDate, getDbVersion } from '../db'
+import { collectNotes, filterNotes } from '../lib/note-search'
 import { humanizeDate } from './helpers/format-date'
+
+import i18n from '../i18n/i18n'
 
 import { Colors, Sizes, Spacing, Typography } from '../styles'
 import { HIT_SLOP } from '../config'
@@ -34,18 +37,17 @@ const NoteSearch = ({ navigate, setDate }) => {
   // 点过几次「显示更多」再清空，列表会比默认一次多出一大截
   const clearQuery = () => onChangeQuery('')
 
-  // 只在库版本变化时全表扫一遍，输入时只做内存过滤
+  // 只在库版本变化时全表扫一遍，输入时只做内存过滤。
+  // 收的范围是「所有带备注的症状」，不只是当天那条周期备注——
+  // 体温、房事、疼痛里写的备注以前搜不到，一条都不显示
   const allNotes = useMemo(() => {
-    return getCycleDaysSortedByDate()
-      .filter((day) => day.note && day.note.value)
-      .map((day) => ({ date: day.date, note: day.note.value }))
+    return collectNotes(getCycleDaysSortedByDate())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbVersion])
 
-  const trimmed = query.trim().toLowerCase()
-  const results = trimmed
-    ? allNotes.filter((item) => item.note.toLowerCase().includes(trimmed))
-    : allNotes
+  const results = filterNotes(allNotes, query)
+  // 只有空白也算「没输关键字」
+  const trimmed = query.trim()
 
   const openDay = (date) => {
     setDate(date)
@@ -94,14 +96,24 @@ const NoteSearch = ({ navigate, setDate }) => {
             {results.slice(0, limit).map((item) => (
               <TouchableOpacity
                 accessibilityRole="button"
-                key={item.date}
+                // 同一天可能有多条备注（周期备注 + 体温备注…），只按日期做 key 会撞
+                key={`${item.date}-${item.symptom}`}
                 onPress={() => openDay(item.date)}
                 style={styles.row}
               >
                 <View style={styles.rowTextBlock}>
-                  <AppText style={styles.date}>
-                    {humanizeDate(item.date)}
-                  </AppText>
+                  <View style={styles.dateRow}>
+                    <AppText style={styles.date}>
+                      {humanizeDate(item.date)}
+                    </AppText>
+                    {item.symptom === 'note' ? null : (
+                      <AppText style={styles.symptomTag}>
+                        {/* 这一页的 keyPrefix 是 noteSearch，症状名在 symptoms 下，
+                            用全局 i18n 取，别让 keyPrefix 拼到前面去 */}
+                        {i18n.t(`symptoms.${item.symptom}`)}
+                      </AppText>
+                    )}
+                  </View>
                   <AppText style={styles.note}>{item.note}</AppText>
                 </View>
                 <AppText style={styles.chevron}>›</AppText>
@@ -171,6 +183,17 @@ const styles = StyleSheet.create({
   date: {
     color: Colors.ink,
     fontSize: Sizes.small + 1,
+  },
+  dateRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  // 备注来自哪个症状：同一天的周期备注和体温备注在列表里长得一样，
+  // 不标出来用户不知道点进去该看哪一格
+  symptomTag: {
+    color: Colors.inkFaint,
+    fontSize: Sizes.caption,
+    marginLeft: Spacing.xs,
   },
   empty: {
     ...Typography.hint,
