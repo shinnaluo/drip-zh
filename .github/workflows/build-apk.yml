@@ -44,7 +44,7 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "5610690e022eec891a98d1669ad077131e2f1c2c706d011997ddb081fe3fff88  src.zip" | sha256sum -c -
+          echo "99209cfc7b390e6d9c02430c607cc330644db28c02ad4f42913606dfd99aafd3  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
           grep -q '"version": "2.0.22.zh"' drip/package.json
@@ -949,6 +949,8 @@ jobs:
           test -f drip/src/components/native/BlurSurfaceNativeComponent.ts
           test -f drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
           test -f drip/android/app/src/main/java/com/drip/blur/BlurSurfaceViewManager.kt
+          # codegen 生成的是 <Name>ManagerDelegate / <Name>ManagerInterface
+          grep -qF "BlurSurfaceManagerDelegate" drip/android/app/src/main/java/com/drip/blur/BlurSurfaceViewManager.kt
           grep -qF "RenderEffect.createBlurEffect" drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
           grep -qF "Build.VERSION_CODES.S" drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
           grep -qF "add(DripBlurPackage())" drip/android/app/src/main/java/com/drip/MainApplication.kt
