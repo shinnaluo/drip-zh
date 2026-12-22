@@ -15,7 +15,7 @@ env:
   # 固定签名密钥（保证以后升级覆盖安装不报「签名不一致」）
   KS_PASS: "dripzh2026"
   KS_ALIAS: "drip-zh"
-  APP_VERSION: "2.0.21.zh"
+  APP_VERSION: "2.0.22.zh"
 
 jobs:
   build:
@@ -44,11 +44,11 @@ jobs:
           set -e
           # 源码包随仓库一起下发，不再依赖外部 CDN（CDN 抖动会直接导致构建失败）
           cp .ci/src.zip src.zip
-          echo "9cf54cfc549e981a908400dbaea185aa20f9f5515321fd32e19d6cc9b7869b96  src.zip" | sha256sum -c -
+          echo "5610690e022eec891a98d1669ad077131e2f1c2c706d011997ddb081fe3fff88  src.zip" | sha256sum -c -
           unzip -q src.zip
           test -f drip/package.json
-          grep -q '"version": "2.0.21.zh"' drip/package.json
-          grep -q '"versionCode": 120' drip/package.json
+          grep -q '"version": "2.0.22.zh"' drip/package.json
+          grep -q '"versionCode": 121' drip/package.json
           # 卡片里的动作按钮必须通栏，并排两枚必须等分
           grep -q 'buttonRowItem' drip/src/styles/containers.ts
           grep -q "Containers.buttonRowItem" drip/src/components/accept-license.js
@@ -920,7 +920,47 @@ jobs:
           grep -qF "SETTINGS_EXCLUDED_KEYS = ['hasEncryption', 'agreedToLicense']" drip/src/components/settings/data-management/backup.js
           grep -qF "useCervixAsSecondarySymptom" drip/src/test/backup-covers-all-settings.spec.js
 
-          echo "源码就绪（v66：设置备份全量清单有守卫、保存到本机的提示跟着「一并导出设置」开关走）"
+          # v67：界面与效果五项（模糊 / 界面缩放 / 切页手势 / 横移返回 / 玻璃底栏）
+          # 五个设置键必须都持久化，否则备份带不走、重启就回默认
+          # 跨行的注册调用要先把换行压平再匹配（prettier 会按行宽拆行）
+          tr '\n' ' ' < drip/src/local-storage.ts > /tmp/ls-flat.txt
+          for key in uiScale bottomBarStyle pageSwitchGesture swipeBack blurSurface; do
+            if ! grep -qE "setObvWithInitValue\(\s*'$key'" /tmp/ls-flat.txt; then
+              echo "$key 没有注册持久化"; exit 1
+            fi
+          done
+          grep -qF "UI_SCALE_MIN = 0.8" drip/src/local-storage.ts
+          grep -qF "UI_SCALE_MAX = 1.1" drip/src/local-storage.ts
+          grep -qF "UI_SCALE_STEP = 0.05" drip/src/local-storage.ts
+          # 缩放必须是运行时整块缩放，不能靠改令牌（令牌在模块加载时算死，改完要重启）
+          test -f drip/src/components/common/ui-scale.jsx
+          grep -qF "transformOrigin: 'left top'" drip/src/components/common/ui-scale.jsx
+          # 手势判定收在纯函数里，日历/图表不接手横滑
+          test -f drip/src/lib/swipe-gesture.js
+          grep -qF "export function resolveSwipeIntent" drip/src/lib/swipe-gesture.js
+          grep -qF "SWIPE_EXCLUDED_PAGES = ['Calendar', 'Chart']" drip/src/components/app.js
+          # 底栏必须是浮层，页面必须让位，否则模糊无从谈起、内容会被压住
+          grep -qF "position: 'absolute'" drip/src/components/menu/index.js
+          grep -qF "paddingBottom: BOTTOM_BAR_INSET" drip/src/components/common/app-page.tsx
+          grep -qF "Spacing.large + BOTTOM_BAR_INSET" drip/src/components/home.js
+          grep -qF "paddingBottom: BOTTOM_BAR_INSET" drip/src/components/stats/index.js
+          grep -qF "glassSurface" drip/src/styles/colors.js
+          # 模糊走自绘 codegen 组件，不许换回已废弃 RenderScript 的第三方库
+          test -f drip/src/components/native/BlurSurfaceNativeComponent.ts
+          test -f drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
+          test -f drip/android/app/src/main/java/com/drip/blur/BlurSurfaceViewManager.kt
+          grep -qF "RenderEffect.createBlurEffect" drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
+          grep -qF "Build.VERSION_CODES.S" drip/android/app/src/main/java/com/drip/blur/BlurSurfaceView.kt
+          grep -qF "add(DripBlurPackage())" drip/android/app/src/main/java/com/drip/MainApplication.kt
+          grep -qF '"name": "DripBlurSpec"' drip/package.json
+          if grep -qF "@react-native-community/blur" drip/package.json; then
+            echo "模糊又换回了 RenderScript 那套库"; exit 1
+          fi
+          test -f drip/src/test/interface-effects.spec.js
+          grep -qF "uiScale" drip/src/test/backup-covers-all-settings.spec.js
+          grep -qF "toHaveLength(32)" drip/src/test/backup-covers-all-settings.spec.js
+
+          echo "源码就绪（v67：界面与效果五项落地，设置全量可备份、手势不抢日历图表、模糊有版本兜底）"
 
 
       - name: 安装 Android SDK
