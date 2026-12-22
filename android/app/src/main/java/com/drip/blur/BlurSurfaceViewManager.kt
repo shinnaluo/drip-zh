@@ -4,10 +4,12 @@ import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.ViewManagerDelegate
+import com.facebook.react.viewmanagers.BlurSurfaceManagerDelegate
+import com.facebook.react.viewmanagers.BlurSurfaceManagerInterface
 
-// codegen 按 components 生成的是 <Name>ManagerInterface / <Name>ManagerDelegate
-// （不是 ViewManager…），并且落在 codegenConfig 指定的 javaPackageName 里，
-// 所以同包引用、不需要 import。
+// codegen 生成的是 <Name>ManagerInterface / <Name>ManagerDelegate
+// （不是 ViewManager…），包名固定为 com.facebook.react.viewmanagers，
+// 与 codegenConfig 里的 javaPackageName 无关。
 @ReactModule(name = BlurSurfaceViewManager.REACT_CLASS)
 class BlurSurfaceViewManager : SimpleViewManager<BlurSurfaceView>(),
   BlurSurfaceManagerInterface<BlurSurfaceView> {
