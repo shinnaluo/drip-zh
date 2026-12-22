@@ -258,3 +258,35 @@ describe('模糊有原生实现和兜底', () => {
     expect(mainApplication).toContain('add(DripBlurPackage())')
   })
 })
+
+describe('底部手势条（小白条）是沉浸的', () => {
+  const stylesXml = () =>
+    fs.readFileSync(
+      path.join(__dirname, '../../android/app/src/main/res/values/styles.xml'),
+      'utf8'
+    )
+
+  test('导航条透明且不加强制对比条', () => {
+    const xml = stylesXml()
+    expect(xml).toContain(
+      '<item name="android:navigationBarColor">@android:color/transparent</item>'
+    )
+    expect(xml).toContain(
+      '<item name="android:enforceNavigationBarContrast">false</item>'
+    )
+  })
+
+  test('导航条图标颜色不写死，交给运行时跟随主题', () => {
+    // 写死 windowLightNavigationBar=true 时，深色主题下白条和按钮全黑，等于没沉浸
+    expect(stylesXml()).not.toContain('windowLightNavigationBar')
+    const source = read('components/common/app-status-bar.js')
+    expect(source).toContain("statusBar: 'auto'")
+    expect(source).toContain("navigationBar: 'auto'")
+  })
+
+  test('根容器底部不留安全区：内容要滚到手势条底下', () => {
+    expect(read('components/app-wrapper.js')).toContain(
+      "isMenuShown ? [] : ['bottom']"
+    )
+  })
+})

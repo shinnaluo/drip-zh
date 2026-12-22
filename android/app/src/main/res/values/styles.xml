@@ -12,7 +12,8 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:enforceStatusBarContrast">false</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <!-- 导航条图标深浅交给运行时（SystemBars auto）：
+             以前写死 true，深色主题下白条和三个按钮全是黑的，看着像没沉浸 -->
     </style>
 
     <style name="ButtonBarStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
