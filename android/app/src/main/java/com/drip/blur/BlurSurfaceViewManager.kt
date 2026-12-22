@@ -4,16 +4,16 @@ import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.ViewManagerDelegate
-import com.facebook.react.uimanager.annotations.ReactProp
-import com.facebook.react.viewmanagers.BlurSurfaceViewManagerDelegate
-import com.facebook.react.viewmanagers.BlurSurfaceViewManagerInterface
 
+// codegen 按 components 生成的是 <Name>ManagerInterface / <Name>ManagerDelegate
+// （不是 ViewManager…），并且落在 codegenConfig 指定的 javaPackageName 里，
+// 所以同包引用、不需要 import。
 @ReactModule(name = BlurSurfaceViewManager.REACT_CLASS)
 class BlurSurfaceViewManager : SimpleViewManager<BlurSurfaceView>(),
-  BlurSurfaceViewManagerInterface<BlurSurfaceView> {
+  BlurSurfaceManagerInterface<BlurSurfaceView> {
 
-  private val delegate: BlurSurfaceViewManagerDelegate<BlurSurfaceView, BlurSurfaceViewManager> =
-    BlurSurfaceViewManagerDelegate(this)
+  private val delegate: BlurSurfaceManagerDelegate<BlurSurfaceView, BlurSurfaceViewManager> =
+    BlurSurfaceManagerDelegate(this)
 
   override fun getDelegate(): ViewManagerDelegate<BlurSurfaceView> = delegate
 
@@ -22,27 +22,22 @@ class BlurSurfaceViewManager : SimpleViewManager<BlurSurfaceView>(),
   override fun createViewInstance(context: ThemedReactContext): BlurSurfaceView =
     BlurSurfaceView(context)
 
-  @ReactProp(name = "blurRadius", defaultFloat = 18f)
   override fun setBlurRadius(view: BlurSurfaceView, value: Float) {
     view.blurRadius = value
   }
 
-  @ReactProp(name = "downsample", defaultFloat = 6f)
   override fun setDownsample(view: BlurSurfaceView, value: Float) {
     view.downsample = value
   }
 
-  @ReactProp(name = "cornerRadius", defaultFloat = 0f)
   override fun setCornerRadius(view: BlurSurfaceView, value: Float) {
     view.cornerRadius = value
   }
 
-  @ReactProp(name = "fallbackColor", defaultInt = 0)
   override fun setFallbackColor(view: BlurSurfaceView, value: Int) {
     view.fallbackColor = value
   }
 
-  @ReactProp(name = "captureInterval", defaultInt = 320)
   override fun setCaptureInterval(view: BlurSurfaceView, value: Int) {
     view.captureInterval = value
   }
