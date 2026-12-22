@@ -17,4 +17,7 @@
     <color name="app_orange">#FF9E5E</color>
     <color name="app_orange_text">#FFB27A</color>
     <color name="app_on_accent">#2B0E16</color>
+    <!-- 液态玻璃底栏：半透明深底（85%）+ 极淡高光 -->
+    <color name="app_glass_surface">#D91A1720</color>
+    <color name="app_glass_highlight">#26FFFFFF</color>
 </resources>

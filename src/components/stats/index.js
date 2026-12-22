@@ -3,6 +3,7 @@ import { ImageBackground, StyleSheet, ScrollView, View } from 'react-native'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
+import { BOTTOM_BAR_INSET } from '../common/bottom-bar-inset'
 import { AppText } from '../common/app-text'
 import { describeStandardDeviation } from '../helpers/standard-deviation'
 import Button from '../common/button'
@@ -295,6 +296,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.large,
   },
   overviewContainer: {
+    paddingBottom: BOTTOM_BAR_INSET,
     paddingHorizontal: Spacing.base,
     paddingTop: Spacing.base,
   },

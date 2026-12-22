@@ -77,6 +77,8 @@ const EXPECTED_SETTINGS_KEYS = [
   'advanceNoticeDays',
   'agreedToLicense',
   'backupLimit',
+  'blurSurface',
+  'bottomBarStyle',
   'cervix',
   'desire',
   'disturbance',
@@ -88,6 +90,7 @@ const EXPECTED_SETTINGS_KEYS = [
   'mood',
   'mucus',
   'note',
+  'pageSwitchGesture',
   'pain',
   'periodEnd',
   'periodLength',
@@ -97,11 +100,13 @@ const EXPECTED_SETTINGS_KEYS = [
   'pregnancy',
   'relockMinutes',
   'sex',
+  'swipeBack',
   'tempReminder',
   'tempScale',
   'temperature',
   'themeMode',
   'trackingMode',
+  'uiScale',
   'useCervixAsSecondarySymptom',
 ]
 
@@ -124,11 +129,11 @@ describe('设置清单守卫', () => {
     expect(source).toContain('不是设置而是「这台设备上已经同意过许可」的凭据')
   })
 
-  test('除两项之外全部进备份：27 项', () => {
+  test('除两项之外全部进备份：32 项', () => {
     const covered = EXPECTED_SETTINGS_KEYS.filter(
       (key) => !EXPECTED_EXCLUDED_KEYS.includes(key)
     )
-    expect(covered).toHaveLength(27)
+    expect(covered).toHaveLength(32)
   })
 })
 
@@ -159,7 +164,7 @@ describe('设置的收集与写回是原样往返', () => {
     })
   })
 
-  test('写回时 27 项一起写，值仍是原始字符串', async () => {
+  test('写回时 32 项一起写，值仍是原始字符串', async () => {
     const settings = await collectSettings()
     const spy = jest.spyOn(AsyncStorage, 'multiSet')
     // 清掉 beforeEach 铺数据那次调用，只看写回这一下
@@ -167,9 +172,9 @@ describe('设置的收集与写回是原样往返', () => {
 
     const count = await applyBackupSettings(settings)
 
-    expect(count).toBe(27)
+    expect(count).toBe(32)
     const pairs = spy.mock.calls[0][0]
-    expect(pairs).toHaveLength(27)
+    expect(pairs).toHaveLength(32)
     pairs.forEach(([key, value]) => {
       expect(value).toBe(snapshot[key])
     })

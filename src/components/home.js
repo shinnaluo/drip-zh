@@ -2,6 +2,7 @@ import React from 'react'
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import PropTypes from 'prop-types'
 
+import { BOTTOM_BAR_INSET } from './common/bottom-bar-inset'
 import { AppText } from './common/app-text'
 import Button from './common/button'
 
@@ -708,7 +709,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingBottom: Spacing.large,
+    // Spacing.large 之上再让出悬浮底栏的高度
+    paddingBottom: Spacing.large + BOTTOM_BAR_INSET,
     paddingHorizontal: Spacing.large - 2,
     paddingTop: 0,
   },

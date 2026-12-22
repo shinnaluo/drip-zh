@@ -19,4 +19,7 @@
     <color name="app_orange_text">#A85712</color>
     <!-- 强调色底上的文字：浅色用白，深色用深色（亮粉底上白字看不清） -->
     <color name="app_on_accent">#FFFFFF</color>
+    <!-- 液态玻璃底栏：半透明白，压住内容也不挡住字（88% 白）+ 顶边高光 -->
+    <color name="app_glass_surface">#E8FFFFFF</color>
+    <color name="app_glass_highlight">#B3FFFFFF</color>
 </resources>

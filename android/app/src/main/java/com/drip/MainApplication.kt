@@ -7,6 +7,7 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+import com.drip.blur.DripBlurPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -15,8 +16,8 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
+          // 自绘的顶栏/底栏模糊（Fabric codegen 组件，见 src/components/native）
+          add(DripBlurPackage())
         },
     )
   }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import AppPage from '../../common/app-page'
 import { AppText } from '../../common/app-text'
 import SelectTabGroup from '../../cycle-day/select-tab-group'
+import InterfaceEffects from './interface-effects'
 
 import { Colors, Spacing, Typography } from '../../../styles'
 import {
@@ -49,6 +50,9 @@ export const AppearanceSetting = () => {
           buttons={buttons}
           onSelect={onPress}
         />
+      </View>
+      <View style={styles.container}>
+        <InterfaceEffects />
       </View>
     </AppPage>
   )

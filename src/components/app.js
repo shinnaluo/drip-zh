@@ -12,9 +12,25 @@ import { isTabTarget } from '../lib/nav-target'
 import { useNotifications } from '../notifications/use-notifications'
 import { useShortcuts } from '../common/use-shortcuts'
 import { DialogHost } from './common/dialog'
+import UiScale from './common/ui-scale'
+import SwipeArea from './swipe-area'
+import useObservable from '../common/use-observable'
+import {
+  pageSwitchGestureObservable,
+  swipeBackObservable,
+} from '../local-storage'
 import { useToday } from '../common/use-today'
 import { useKeyboardVisible } from '../common/use-keyboard-visible'
 import { advanceSelectedDate } from '../common/advance-today'
+
+// 底栏 tab 的顺序（左滑/右滑切 tab 用），与 pages 里的 isInMenu 保持一致
+const TAB_ORDER = pages
+  .filter((page) => page.isInMenu)
+  .map((page) => page.component)
+
+// 这两页自己要用横滑：日历左右滑翻月、图表左右滑看数据点。
+// 在它们身上再抢横滑会把手势吃掉，所以整页不接管
+const SWIPE_EXCLUDED_PAGES = ['Calendar', 'Chart']
 
 const App = ({ restartApp }) => {
   const [date, setDate] = useState(LocalDate.now().toString())
@@ -28,6 +44,11 @@ const App = ({ restartApp }) => {
   // 键盘弹出时窗口会被 adjustResize 压矮，底部胶囊栏会被顶到键盘上沿，
   // 挡在正在输入的输入框下面；这段时间让它让位
   const isKeyboardVisible = useKeyboardVisible()
+  const pageSwitchGesture = useObservable(
+    pageSwitchGestureObservable,
+    'crossAxis'
+  )
+  const swipeBack = useObservable(swipeBackObservable, true)
 
   // 跨零点：页面上的「今天」标记各页都接了 useToday，但这里选中的 date 以前
   // 一直停在打开应用那天，第二天点「记录体温」会写进昨天
@@ -123,22 +144,36 @@ const App = ({ restartApp }) => {
     navigate,
   }
 
+  const swipeAllowed = !SWIPE_EXCLUDED_PAGES.includes(currentPage)
+
   return (
-    <View style={styles.container}>
-      <Header {...headerProps} />
-      <Animated.View style={[styles.page, { opacity: pageFade }]}>
-        {/* views.js 里 CycleDay 与 TemperatureEditView 指向同一个组件。
+    <UiScale>
+      <View style={styles.container}>
+        <Header {...headerProps} />
+        <SwipeArea
+          mode={swipeAllowed ? pageSwitchGesture : 'off'}
+          swipeBack={swipeAllowed && swipeBack}
+          canGoBack={history.length > 0}
+          tabs={swipeAllowed ? TAB_ORDER : []}
+          currentTab={swipeAllowed ? currentPage : null}
+          onBack={goBack}
+          onSwitchTab={navigateTab}
+        >
+          <Animated.View style={[styles.page, { opacity: pageFade }]}>
+            {/* views.js 里 CycleDay 与 TemperatureEditView 指向同一个组件。
             不换 key 时 React 认成同类型复用，从通知点「记录体温」不会重挂，
             温度盒子也就不展开。所以只在这两个别名之间换 key，
             其余页面统一用固定 key，避免无谓的重挂 */}
-        <Page key={pageKey} {...pageProps} restartApp={restartApp} />
-      </Animated.View>
-      {!isKeyboardVisible && (
-        <Menu currentPage={currentPage} navigate={navigateTab} />
-      )}
-      {/* 应用内自绘弹窗：原生 Alert 改不了样式，统一挂在这里 */}
-      <DialogHost />
-    </View>
+            <Page key={pageKey} {...pageProps} restartApp={restartApp} />
+          </Animated.View>
+        </SwipeArea>
+        {!isKeyboardVisible && (
+          <Menu currentPage={currentPage} navigate={navigateTab} />
+        )}
+        {/* 应用内自绘弹窗：原生 Alert 改不了样式，统一挂在这里 */}
+        <DialogHost />
+      </View>
+    </UiScale>
   )
 }
 

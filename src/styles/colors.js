@@ -34,6 +34,9 @@ export default {
   inkFaint: c('app_ink_faint'),
   shadow: 'rgba(0, 0, 0, 0.25)',
   surface: c('app_surface'),
+  // 液态玻璃底栏：半透明底 + 顶边高光，深浅色各自一套资源值
+  glassSurface: c('app_glass_surface'),
+  glassHighlight: c('app_glass_highlight'),
 
   // 周末列 / 备用面板底色
   surfaceAlt: c('app_grey_very_light'),

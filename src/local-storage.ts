@@ -306,6 +306,105 @@ export async function saveRelockMinutes(minutes: number): Promise<void> {
   relockMinutesObservable.set(value)
 }
 
+// ---------------------------------------------------------------- 界面与效果
+// 界面缩放：只动「字号 + 间距」这一套（都走 scale()），圆角不跟着变。
+// 范围 80%–110%，5% 一档：再大首页的周期卡会挤出屏幕。
+export const UI_SCALE_MIN = 0.8
+export const UI_SCALE_MAX = 1.1
+export const UI_SCALE_STEP = 0.05
+export const DEFAULT_UI_SCALE = 1
+
+export function toUiScale(value: unknown): number {
+  const scale = Number(value)
+  if (!Number.isFinite(scale)) return DEFAULT_UI_SCALE
+  const clamped = Math.min(Math.max(scale, UI_SCALE_MIN), UI_SCALE_MAX)
+  // 避免 0.1+0.2 那类浮点尾巴落到样式里（1.0000000000000002）
+  return Math.round(clamped * 100) / 100
+}
+
+export const uiScaleObservable = Observable()
+uiScaleObservable.set(DEFAULT_UI_SCALE)
+setObvWithInitValue('uiScale', uiScaleObservable, DEFAULT_UI_SCALE, toUiScale)
+
+export async function saveUiScale(value: number): Promise<void> {
+  const scale = toUiScale(value)
+  await AsyncStorage.setItem('uiScale', JSON.stringify(scale))
+  uiScaleObservable.set(scale)
+}
+
+// 悬浮底栏：实心（现在的样子）/ 液态玻璃（半透明 + 顶边高光）
+export const BOTTOM_BAR_STYLES = ['solid', 'glass']
+export const DEFAULT_BOTTOM_BAR_STYLE = 'solid'
+
+export function toBottomBarStyle(value: unknown): string {
+  return value === 'glass' ? 'glass' : DEFAULT_BOTTOM_BAR_STYLE
+}
+
+export const bottomBarStyleObservable = Observable()
+bottomBarStyleObservable.set(DEFAULT_BOTTOM_BAR_STYLE)
+setObvWithInitValue(
+  'bottomBarStyle',
+  bottomBarStyleObservable,
+  DEFAULT_BOTTOM_BAR_STYLE,
+  toBottomBarStyle
+)
+
+export async function saveBottomBarStyle(style: string): Promise<void> {
+  const value = toBottomBarStyle(style)
+  await AsyncStorage.setItem('bottomBarStyle', JSON.stringify(value))
+  bottomBarStyleObservable.set(value)
+}
+
+// 横滑手势的三档：
+// - crossAxis：跨轴拦截，竖向列表里起手的横滑也接管（最跟手，但会抢列表的横滑）
+// - edge：只认屏幕左边缘起手（最不打扰）
+// - off：整页不接管横滑
+export const PAGE_SWITCH_GESTURES = ['crossAxis', 'edge', 'off']
+export const DEFAULT_PAGE_SWITCH_GESTURE = 'crossAxis'
+
+export function toPageSwitchGesture(value: unknown): string {
+  return PAGE_SWITCH_GESTURES.includes(value as string)
+    ? (value as string)
+    : DEFAULT_PAGE_SWITCH_GESTURE
+}
+
+export const pageSwitchGestureObservable = Observable()
+pageSwitchGestureObservable.set(DEFAULT_PAGE_SWITCH_GESTURE)
+setObvWithInitValue(
+  'pageSwitchGesture',
+  pageSwitchGestureObservable,
+  DEFAULT_PAGE_SWITCH_GESTURE,
+  toPageSwitchGesture
+)
+
+export async function savePageSwitchGesture(mode: string): Promise<void> {
+  const value = toPageSwitchGesture(mode)
+  await AsyncStorage.setItem('pageSwitchGesture', JSON.stringify(value))
+  pageSwitchGestureObservable.set(value)
+}
+
+// 右滑返回：开着时任意位置右滑都能返回上一页；关掉后只有「左边缘档」才认
+export const swipeBackObservable = Observable()
+swipeBackObservable.set(true)
+setObvWithInitValue('swipeBack', swipeBackObservable, true, Boolean)
+
+export async function saveSwipeBack(isEnabled: boolean): Promise<void> {
+  const value = Boolean(isEnabled)
+  await AsyncStorage.setItem('swipeBack', JSON.stringify(value))
+  swipeBackObservable.set(value)
+}
+
+// 顶栏 / 底栏表面模糊：Android 12+ 走原生 RenderEffect，老系统自动退成半透明
+export const blurSurfaceObservable = Observable()
+blurSurfaceObservable.set(false)
+setObvWithInitValue('blurSurface', blurSurfaceObservable, false, Boolean)
+
+export async function saveBlurSurface(isEnabled: boolean): Promise<void> {
+  const value = Boolean(isEnabled)
+  await AsyncStorage.setItem('blurSurface', JSON.stringify(value))
+  blurSurfaceObservable.set(value)
+}
+
 export async function getLicenseFlag(): Promise<string | null> {
   return AsyncStorage.getItem('agreedToLicense')
 }

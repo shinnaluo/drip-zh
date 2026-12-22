@@ -10,6 +10,7 @@ import {
 import { AppText } from './app-text'
 
 import { Colors, Containers, Spacing, Typography } from '../../styles'
+import { BOTTOM_BAR_INSET } from './bottom-bar-inset'
 
 type Props = PropsWithChildren<{
   contentContainerStyle?: StyleProp<ViewStyle>
@@ -44,6 +45,8 @@ const styles = StyleSheet.create({
   scrollView: {
     backgroundColor: Colors.background,
     flexGrow: 1,
+    // 底栏是浮层，滚到底时最后一行要能露出来
+    paddingBottom: BOTTOM_BAR_INSET,
   },
   title: {
     ...Typography.title,
