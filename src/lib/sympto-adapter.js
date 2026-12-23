@@ -129,7 +129,50 @@ function formatStatus(phaseNameForDay, dateString, status) {
   return mapping[phaseNameForDay](dateString, status)
 }
 
+// ── 格式化结果的按版本缓存 ──────────────────────────────────────────────
+// 一次渲染里 sympto 会被调好几次（首页一次、图表每个周期一次），而每次调用都要把
+// 「当前周期 + 上一周期 + 全部更早周期」的每一天 JSON 深拷贝一遍。三年数据大约
+// 上千天，一次渲染就是上千次 parse/stringify，纯属重复劳动。
+// 格式化结果只由库里的数据决定，所以按 dbVersion 缓存：写库时版本 +1，缓存整体失效。
+// 拿不到版本号（测试环境没有 db 模块）时不缓存，保持原来「每次重算」的行为。
+let formattedCycles = new Map()
+let formattedCyclesVersion = -1
+
+function getDbVersionOrNull() {
+  try {
+    const db = require('../db')
+    if (typeof db.getDbVersion !== 'function') return null
+    return db.getDbVersion()
+  } catch {
+    return null
+  }
+}
+
+// 一个周期用「长度 + 第一天 + 最后一天」就能唯一定位：
+// 同一天只能是同一个周期的同一天，版本号再兜住「数据被改写」的情况
+function cycleCacheKey(cycle) {
+  return `${cycle.length}|${cycle[0].date}|${cycle[cycle.length - 1].date}`
+}
+
 function formatCycleForSympto(cycle) {
+  const version = getDbVersionOrNull()
+  if (version === null) return formatCycleForSymptoUncached(cycle)
+
+  if (version !== formattedCyclesVersion) {
+    formattedCycles = new Map()
+    formattedCyclesVersion = version
+  }
+
+  const key = cycleCacheKey(cycle)
+  const cached = formattedCycles.get(key)
+  if (cached) return cached
+
+  const formatted = formatCycleForSymptoUncached(cycle)
+  formattedCycles.set(key, formatted)
+  return formatted
+}
+
+function formatCycleForSymptoUncached(cycle) {
   const formatted = cycle.reduce((acc, oldDay) => {
     // deep clone
     const day = JSON.parse(JSON.stringify(oldDay))

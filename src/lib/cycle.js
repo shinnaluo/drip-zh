@@ -1,5 +1,6 @@
 import * as joda from '@js-joda/core'
 import {
+  CYCLES_FOR_PREDICTION,
   getCycleLengthStats,
   getPredictionCycleLength,
   getQuantile,
@@ -202,8 +203,8 @@ function buildConfig(opts) {
     )
   }
 
-  // 预测只看最近 6 个周期：越久远的周期对当下参考价值越低
-  const CYCLES_FOR_PREDICTION = 6
+  // 预测只看最近 6 个周期（CYCLES_FOR_PREDICTION，定义在 cycle-length 里）：
+  // 越久远的周期对当下参考价值越低
   // 单侧最多给到 18 天。以前是 12：这批真实数据最长 56 天、最短 20 天，
   // 跨度 36 天，±12 根本盖不住长尾——名义 90% 的区间实际只覆盖 73%。
   // 放到 18 之后覆盖率 82%，代价是平均宽 3 天。

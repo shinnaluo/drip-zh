@@ -15,7 +15,11 @@
  * the window are integrated over that distribution.
  */
 
-import { getCycleLengthStats, getPredictionCycleLength } from './cycle-length'
+import {
+  CYCLES_FOR_PREDICTION,
+  getCycleLengthStats,
+  getPredictionCycleLength,
+} from './cycle-length'
 
 export const DAY_SPECIFIC_CONCEPTION_PROBABILITY = {
   '-5': 0.1,
@@ -126,7 +130,7 @@ export function getOvulationSd({ stdDeviation }) {
  */
 export function getFertilityEstimate(cycleLengths) {
   if (!cycleLengths || cycleLengths.length < 2) return null
-  const recent = cycleLengths.slice(0, 6)
+  const recent = cycleLengths.slice(0, CYCLES_FOR_PREDICTION)
   const stats = getCycleLengthStats([...recent])
   const cycleLength = getPredictionCycleLength(recent)
   if (!cycleLength) return null

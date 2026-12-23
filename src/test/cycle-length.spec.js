@@ -112,3 +112,29 @@ describe('when args are wrong', () => {
     expect(cycleLengths).toEqual([24, 39, 56, 42])
   })
 })
+
+describe('预测样本窗口（CYCLES_FOR_PREDICTION）', () => {
+  // 窗口长度以前在 cycle.js / cycle-length.js / conception-probability.js
+  // 各写一份 6，改一处另两处不跟着变，预测中心和预测区间就会指向不同样本
+  test('预测中心只用最近 6 个周期：第 7 个周期是离群值也不影响中心', () => {
+    const {
+      getPredictionCycleLength,
+      CYCLES_FOR_PREDICTION,
+    } = require('../lib/cycle-length')
+    expect(CYCLES_FOR_PREDICTION).toBe(6)
+
+    const cycleLengths = [28, 29, 27, 30, 28, 29, 60]
+    const withOutlier = getPredictionCycleLength(cycleLengths)
+    const withoutOutlier = getPredictionCycleLength(cycleLengths.slice(0, 6))
+    expect(withOutlier).toBe(withoutOutlier)
+  })
+
+  test('受孕估计与预测中心用同一个窗口', () => {
+    const { getFertilityEstimate } = require('../lib/conception-probability')
+    const cycleLengths = [28, 29, 27, 30, 28, 29, 60]
+    const estimate = getFertilityEstimate(cycleLengths)
+    expect(estimate.cycleLength).toBe(
+      require('../lib/cycle-length').getPredictionCycleLength(cycleLengths)
+    )
+  })
+})

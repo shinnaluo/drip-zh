@@ -8,12 +8,18 @@ export const isIrregularCycleLength = (length) =>
   typeof length === 'number' &&
   (length < IRREGULAR_CYCLE_MIN_DAYS || length > IRREGULAR_CYCLE_MAX_DAYS)
 
+// 预测只看最近这么多个周期：越久远的周期对当下参考价值越低。
+// 这个数字同时决定三件事，必须只有一个来源：预测中心（getPredictionCycleLength）、
+// 预测区间（cycle.js 的 getPredictionBand）、受孕估计（conception-probability.js）。
+// 以前这三处各写一份 6，改一处另两处不说话，中心与区间就会指向不同的样本。
+export const CYCLES_FOR_PREDICTION = 6
+
 // 预测用的中心值：一半看最近一个周期，一半看最近六个的均值。
 // 入参需按「从最新到最旧」排列，与 getAllCycleLengths 的输出一致。
 
 export function getPredictionCycleLength(cycleLengths) {
   if (!cycleLengths || !cycleLengths.length) return null
-  const recent = cycleLengths.slice(0, 6)
+  const recent = cycleLengths.slice(0, CYCLES_FOR_PREDICTION)
   const mean = recent.reduce((sum, length) => sum + length, 0) / recent.length
   const blended = 0.5 * cycleLengths[0] + 0.5 * mean
   return Math.round(blended)

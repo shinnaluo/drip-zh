@@ -29,12 +29,20 @@ const flatten = (node, prefix = '') =>
 
 const zh = flatten(readZh())
 const cycle = source('lib/cycle.js')
+const cycleLength = source('lib/cycle-length.js')
+const conception = source('lib/conception-probability.js')
 
 describe('预测范围的文案必须和算法同一套口径', () => {
   test('算法口径没被动过：6 个周期、单侧 18 天、5%–95% 分位', () => {
-    expect(cycle).toContain('CYCLES_FOR_PREDICTION = 6')
+    // 6 这个窗口只在 cycle-length 里定义一次，另外两处必须引用它，
+    // 否则改一处另两处不跟着变，预测中心和预测区间会指向不同样本
+    expect(cycleLength).toContain('CYCLES_FOR_PREDICTION = 6')
+    expect(cycle).toContain('CYCLES_FOR_PREDICTION,')
+    expect(conception).toContain('CYCLES_FOR_PREDICTION,')
     expect(cycle).toContain('MAX_BAND = 18')
     expect(cycle).toContain('BAND_QUANTILES = [0.05, 0.95]')
+    expect(cycleLength).not.toContain('slice(0, 6)')
+    expect(conception).not.toContain('slice(0, 6)')
   })
 
   test('统计页脚注不再宣称「标准差 1.5 分界、3 天窗口」', () => {
