@@ -103,6 +103,18 @@ describe('getStats', () => {
     expect(second[0].cycleLength).toBe(20)
   })
 
+  test('断档超过 99 天时本周期长度是 null，不是 99 也不是 0', () => {
+    // 距上次起点 139 天：已经算不出「第几天」。getStats 如实给 null，
+    // 界面必须自己兜底（stats/period-details-modal 用 dayCountText 印「—」），
+    // 不能把 null 直接当数字塞进「N 天」
+    const starts = [{ date: '2021-01-01' }]
+    const stats = build([], starts, '2021-05-20').getStats()
+
+    expect(stats[0].cycleLength).toBeNull()
+    // 经期天数不受这条限制：它只看起点后那一段出血
+    expect(stats[0].bleedingLength).toBe(1)
+  })
+
   test('本周期长度跟着今天走，已走完的不动', () => {
     const starts = [{ date: '2021-01-29' }, { date: '2021-01-01' }]
     const early = build([], starts, '2021-02-05').getStats()

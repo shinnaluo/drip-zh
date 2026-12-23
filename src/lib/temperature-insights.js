@@ -1,4 +1,5 @@
 import { PRECEDING_READINGS, detectTemperatureShift } from './nfp-rules'
+import { DEFAULT_MAX_CYCLE_LENGTH } from './cycle-length'
 
 /**
  * 首页「本周期体温」摘要：3 over 6 的升温判定 + 被干扰跳过几天。
@@ -11,8 +12,8 @@ import { PRECEDING_READINGS, detectTemperatureShift } from './nfp-rules'
  * 所以这里先按「本周期 = 最近一次经期起点之后」截断，再判定。
  */
 
-// 与 cycle module 的 maxCycleLength 对齐：超过它的日期已经算不出周期第几天
-export const MAX_SCAN_CYCLE_DAY = 99
+// 与 cycle module 的 maxCycleLength 同源：超过它的日期已经算不出周期第几天
+export const MAX_SCAN_CYCLE_DAY = DEFAULT_MAX_CYCLE_LENGTH
 
 // 睡眠不足 / 发烧 / 喝酒 / 服药 / 其他：这些天的体温不参与 3 over 6 判定
 export const DISTURBANCE_KEYS = [

@@ -14,6 +14,12 @@ export const isIrregularCycleLength = (length) =>
 // 以前这三处各写一份 6，改一处另两处不说话，中心与区间就会指向不同的样本。
 export const CYCLES_FOR_PREDICTION = 6
 
+// 「一个周期最多算到第几天」也是同一类口径：cycle.js 用它判「周期是否超长」
+// 和「记录是否断档」，temperature-insights.js 用它决定哪些日期还算本周期。
+// 以前两处各写一个 99，改一处另一处不说话：首页体温摘要会把 99 天以外的
+// 日期算进「本周期被跳过的天数」，而周期长度那侧已经不认这些天了。
+export const DEFAULT_MAX_CYCLE_LENGTH = 99
+
 // 预测用的中心值：一半看最近一个周期，一半看最近六个的均值。
 // 入参需按「从最新到最旧」排列，与 getAllCycleLengths 的输出一致。
 

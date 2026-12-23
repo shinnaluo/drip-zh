@@ -1,6 +1,7 @@
 import * as joda from '@js-joda/core'
 import {
   CYCLES_FOR_PREDICTION,
+  DEFAULT_MAX_CYCLE_LENGTH,
   getCycleLengthStats,
   getPredictionCycleLength,
   getQuantile,
@@ -27,7 +28,7 @@ function buildConfig(opts) {
 
     fixedTodayDate = null
     maxBreakInBleeding = 1
-    maxCycleLength = 99
+    maxCycleLength = DEFAULT_MAX_CYCLE_LENGTH
     minCyclesForPrediction = 3
   } else {
     bleedingDaysSortedByDate = opts.bleedingDaysSortedByDate || []
@@ -35,7 +36,7 @@ function buildConfig(opts) {
     cycleDaysSortedByDate = opts.cycleDaysSortedByDate || []
     fixedTodayDate = opts.todayDate || null
     maxBreakInBleeding = opts.maxBreakInBleeding || 1
-    maxCycleLength = opts.maxCycleLength || 99
+    maxCycleLength = opts.maxCycleLength || DEFAULT_MAX_CYCLE_LENGTH
     minCyclesForPrediction = opts.minCyclesForPrediction || 3
   }
 
@@ -208,9 +209,16 @@ function buildConfig(opts) {
     }
   }
 
+  // 起点列表和 maxCycleLength 在这个实例里都不会变（写库时 dbVersion +1、
+  // 实例整个重建），而这几个数每次都是同一套：200 个起点时一次调用要
+  // 1.5 ms，全花在重新 parse 每个起点上。首页一屏就调两次（预测窗口一次、
+  // 不规律告警一次），统计页、图表页、日历页各还有一次。
+  // 所以整表只算一次；返回时拷一份，调用方 sort/push 都改不到缓存。
+  let cachedCycleLengths = null
+
   function getAllCycleLengths() {
-    return (
-      cycleStartsSortedByDate
+    if (!cachedCycleLengths) {
+      cachedCycleLengths = cycleStartsSortedByDate
         .map((day) => LocalDate.parse(day.date))
         .map((cycleStart, i, startsAsLocalDates) => {
           if (i === cycleStartsSortedByDate.length - 1) return null
@@ -220,7 +228,8 @@ function buildConfig(opts) {
         // 必须排除 ≤0：未来日期被误标成周期起点时会算出负长度，
         // 旧条件 length && length <= max 只挡住 0，负数照样进预测把中心拉小
         .filter((length) => length > 0 && length <= maxCycleLength)
-    )
+    }
+    return cachedCycleLengths.slice()
   }
 
   // 预测只看最近 6 个周期（CYCLES_FOR_PREDICTION，定义在 cycle-length 里）：

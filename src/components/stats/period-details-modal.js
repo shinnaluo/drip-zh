@@ -7,6 +7,7 @@ import { AppModal } from '../modal/app-modal'
 import { AppText } from '../common/app-text'
 
 import cycleModule from '../../lib/cycle'
+import { dayCountText } from '../helpers/stats'
 import { Colors, Sizes, Spacing, Typography } from '../../styles'
 import { humanizeDate } from '../helpers/format-date'
 
@@ -28,10 +29,10 @@ const Item = ({ data }) => {
         )}
       </View>
       <View style={styles.cell}>
-        <AppText>{t('shared.day', { count: cycleLength })}</AppText>
+        <AppText>{dayCountText(cycleLength, t)}</AppText>
       </View>
       <View style={styles.cell}>
-        <AppText>{t('shared.day', { count: bleedingLength })}</AppText>
+        <AppText>{dayCountText(bleedingLength, t)}</AppText>
       </View>
     </View>
   )
