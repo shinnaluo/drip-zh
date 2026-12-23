@@ -84,6 +84,22 @@ describe('Home', () => {
     mockCycleStarts = []
   })
 
+  // 断档时预测窗口已经是空的（不再把预测画到过去），
+  // 于是「预测」那一行以前会掉到「记录满 3 个周期就会预测」这句空话上，
+  // 比长间隔卡片给出的出路还含糊
+  it('gives the actionable copy for the prediction line on a long gap', () => {
+    const past = LocalDate.now().minusDays(120).toString()
+    mockCycleStarts = [{ date: past }]
+    const { getByText, queryByText } = render(<Home {...props} />)
+
+    getByText(i18n.t('labels.home.longGapPrediction'))
+    expect(
+      queryByText(i18n.t('labels.bleedingPrediction.noPrediction'))
+    ).toBeNull()
+
+    mockCycleStarts = []
+  })
+
   // 避孕参考模式下「算不出来」必须说话：以前整张卡片不渲染，
   // 顶栏写着「避孕参考」，今天高风险还是低风险却一个字都没有
   it('explains why the avoid assessment is missing when tracking is off', () => {

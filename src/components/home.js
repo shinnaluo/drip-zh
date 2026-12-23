@@ -92,13 +92,17 @@ const Home = ({ navigate, setDate }) => {
     isFertilityTrackingEnabled && !fertilityStatus && !pregnancyEnabled
   const isPeriodPredictionEnabled = periodPredictionObservable.value
   const predictionWindows = cycle.getPredictionWindows()
-  // 长间隔（>maxCycleLength）时预测窗口全在过去：不念那个早已过去的日期，
-  // 直接说该怎么把预测救回来
-  const prediction =
-    hasOnlyPastPredictions(predictionWindows, todayDateString) &&
-    !cycleDayNumber
-      ? t('labels.home.longGapPrediction')
-      : determinePredictionText(predictionWindows, t)
+  // 长间隔（>maxCycleLength）时不念那个早已过去的日期，直接说该怎么把预测救回来。
+  // 现在的预测窗口不再画到过去：断档时它直接是空数组，兜底的
+  // hasOnlyPastPredictions 也就永远为假，只剩「暂无预测」这句没有出路的空话。
+  // 所以断档判定改用 isLongGapWithoutCycleDay（= 有起点记录、但算不出周期第几天）。
+  const isLongGapPrediction =
+    isLongGapWithoutCycleDay ||
+    (hasOnlyPastPredictions(predictionWindows, todayDateString) &&
+      !cycleDayNumber)
+  const prediction = isLongGapPrediction
+    ? t('labels.home.longGapPrediction')
+    : determinePredictionText(predictionWindows, t)
 
   const allCycleLengths = cycle.getAllCycleLengths()
   const recentCycleLengths = allCycleLengths.slice(0, 6)

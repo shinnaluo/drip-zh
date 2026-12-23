@@ -45,7 +45,27 @@ function buildConfig(opts) {
     )
   }
 
+  // 图表对横轴每一列、体温摘要对每一天都要问一次「这是周期第几天」，
+  // 每次都要在周期起点里线性找一遍、再 parse 两个日期。
+  // 周期起点在这个模块实例里不会变（写库时 dbVersion +1，实例整个重建），
+  // 所以按日期字符串记结果：同一天重复问只算一次。
+  const cycleDayNumberCache = new Map()
+  const CYCLE_DAY_CACHE_LIMIT = 5000
+
   function getCycleDayNumber(targetDateString) {
+    const cached = cycleDayNumberCache.get(targetDateString)
+    // 结果可能是 null（没有起点 / 超过 99 天），所以不能只判真值
+    if (cached !== undefined) return cached
+    const computed = computeCycleDayNumber(targetDateString)
+    // 上限只为了防止病态输入（几万个不同日期）把内存顶起来
+    if (cycleDayNumberCache.size >= CYCLE_DAY_CACHE_LIMIT) {
+      cycleDayNumberCache.clear()
+    }
+    cycleDayNumberCache.set(targetDateString, computed)
+    return computed
+  }
+
+  function computeCycleDayNumber(targetDateString) {
     const lastMensesStart = getLastMensesStartForDay(targetDateString)
     if (!lastMensesStart) return null
     const targetDate = LocalDate.parse(targetDateString)
