@@ -137,6 +137,8 @@ describe('getPredictedMenses', () => {
         cycleStartsSortedByDate: cycleDaysSortedByDate.filter((d) => {
           return cycleStarts.includes(d.date)
         }),
+        // 注入今天：预测不该画到过去，本用例的期望值都在 07-16 之后
+        todayDate: '2018-07-16',
         minCyclesForPrediction: 1,
       })
       const result = getPredictedMenses()
@@ -171,6 +173,7 @@ describe('getPredictedMenses', () => {
       const { getPredictedMenses } = cycleModule({
         cycleDaysSortedByDate,
         cycleStartsSortedByDate: cycleDaysSortedByDate,
+        todayDate: '2018-08-03',
         minCyclesForPrediction: 1,
       })
       const result = getPredictedMenses()
@@ -205,6 +208,7 @@ describe('getPredictedMenses', () => {
       const { getPredictedMenses } = cycleModule({
         cycleDaysSortedByDate,
         cycleStartsSortedByDate: cycleDaysSortedByDate,
+        todayDate: '2018-08-02',
       })
       const result = getPredictedMenses()
       const expectedResult = [
@@ -238,6 +242,7 @@ describe('getPredictedMenses', () => {
       const { getPredictedMenses } = cycleModule({
         cycleDaysSortedByDate,
         cycleStartsSortedByDate: cycleDaysSortedByDate,
+        todayDate: '2018-08-02',
       })
       const result = getPredictedMenses()
       // 窗口宽度改为按标准差自适应（此处 sd≈4 → ±4 天）
@@ -306,6 +311,7 @@ describe('getPredictedMenses', () => {
       const { getPredictedMenses } = cycleModule({
         cycleDaysSortedByDate,
         cycleStartsSortedByDate: cycleDaysSortedByDate,
+        todayDate: '2018-08-02',
         maxCycleLength: 50,
       })
       const result = getPredictedMenses()

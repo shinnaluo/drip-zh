@@ -208,6 +208,10 @@ function buildConfig(opts) {
   // 单侧最多给到 18 天。以前是 12：这批真实数据最长 56 天、最短 20 天，
   // 跨度 36 天，±12 根本盖不住长尾——名义 90% 的区间实际只覆盖 73%。
   // 放到 18 之后覆盖率 82%，代价是平均宽 3 天。
+  // 一次给 3 个窗口；本周期已经超期时最多往后推 64 步（每步 ≥5 天，
+  // 足够跨过 99 天的断档上限），防止病态数据把循环拖死
+  const PREDICTION_WINDOWS = 3
+  const MAX_PREDICTION_STEPS = 64
   const MAX_BAND = 18
   // 5%–95% 分位：在这批真实数据上覆盖约 82% 的实际来潮日
   const BAND_QUANTILES = [0.05, 0.95]
@@ -251,18 +255,23 @@ function buildConfig(opts) {
       return []
     }
     const allMensesStarts = cycleStartsSortedByDate
-    let lastStart = LocalDate.parse(allMensesStarts[0].date)
-    // 当前周期还在进行中、且已经过了预测窗口时，不要把预测画到过去
     const today = LocalDate.parse(getTodayDate())
-    const currentCycleLength = LocalDate.parse(allMensesStarts[0].date).until(
-      today,
-      DAYS
-    )
-    const isCurrentCycle =
-      currentCycleLength >= 0 && currentCycleLength < maxCycleLength
-    const earliestPossible = isCurrentCycle ? today.plusDays(1) : null
+    const lastStartDate = LocalDate.parse(allMensesStarts[0].date)
+    const currentCycleLength = lastStartDate.until(today, DAYS)
+    // 距上次经期已经超过 maxCycleLength：不是「周期长」，而是记录断档了。
+    // 这种情况上限里既不能把预测画到过去（以前会画出几个月前的经期），
+    // 也不能从几个月前的起点往后推——直接不给预测，让首页去提示记录。
+    if (currentCycleLength > maxCycleLength) return []
+    // 预测出来的经期起点永远不该是过去：以前只在「本周期还没超期」时才过滤，
+    // 一旦本周期已经过了预测日，就把整段画在过去了
+    const earliestPossible = currentCycleLength >= 0 ? today.plusDays(1) : null
     const predictedMenses = []
-    for (let i = 0; i < 3; i++) {
+    let lastStart = lastStartDate
+    // 本周期已经超过预测日时，前几个窗口会整体落在过去；
+    // 以前遇到第一个空窗口就 break，于是「超期」直接等于「完全没有预测」。
+    // 现在跳过落在过去的窗口，继续往后找，直到拿到 3 个未来窗口。
+    for (let step = 0; step < MAX_PREDICTION_STEPS; step++) {
+      if (predictedMenses.length >= PREDICTION_WINDOWS) break
       lastStart = lastStart.plusDays(periodDistance)
       const nextPredictedDates = []
       for (let offset = band.low; offset <= band.high; offset++) {
@@ -270,7 +279,7 @@ function buildConfig(opts) {
         if (earliestPossible && candidate.isBefore(earliestPossible)) continue
         nextPredictedDates.push(candidate.toString())
       }
-      if (!nextPredictedDates.length) break
+      if (!nextPredictedDates.length) continue
       predictedMenses.push({
         dates: nextPredictedDates,
         center: lastStart.toString(),

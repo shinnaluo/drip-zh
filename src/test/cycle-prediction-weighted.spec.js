@@ -21,6 +21,7 @@ describe('周期预测（融合上周期 + 分位区间）', () => {
     const { getPredictedMenses } = cycleModule({
       cycleDaysSortedByDate,
       cycleStartsSortedByDate: cycleDaysSortedByDate,
+      todayDate: '2018-08-02',
     })
 
     const result = getPredictedMenses()
@@ -60,6 +61,7 @@ describe('周期预测（融合上周期 + 分位区间）', () => {
     const { getPredictedMenses } = cycleModule({
       cycleDaysSortedByDate,
       cycleStartsSortedByDate: cycleDaysSortedByDate,
+      todayDate: '2018-08-02',
     })
     expect(getPredictedMenses()[0]).toEqual([
       '2018-08-28',
@@ -87,6 +89,7 @@ describe('周期预测（融合上周期 + 分位区间）', () => {
     const { getPredictedMenses } = cycleModule({
       cycleDaysSortedByDate,
       cycleStartsSortedByDate: cycleDaysSortedByDate,
+      todayDate: '2018-08-02',
     })
     const predicted = getPredictedMenses()[0]
     // 中心仍在 08-29 附近，但区间向上延伸到长周期那侧
