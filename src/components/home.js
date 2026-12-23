@@ -8,6 +8,7 @@ import Button from './common/button'
 
 import { humanizeDate, todayToFullDate } from './helpers/format-date'
 import cycleModule from '../lib/cycle'
+import { CYCLES_FOR_PREDICTION } from '../lib/cycle-length'
 import { currentCycleTemperatureInsights } from '../lib/temperature-insights'
 import {
   DEFAULT_OVULATION_SD,
@@ -105,7 +106,10 @@ const Home = ({ navigate, setDate }) => {
     : determinePredictionText(predictionWindows, t)
 
   const allCycleLengths = cycle.getAllCycleLengths()
-  const recentCycleLengths = allCycleLengths.slice(0, 6)
+  // 样本窗口只有 cycle-length 里那一个来源：这里以前又写死一个 6，
+  // 常量一改，首页的「不规律 / 偏离中位数 / 经期过长」就会和预测、受孕估计
+  // 用上不同的样本，同一个屏幕上的两个结论互相打架
+  const recentCycleLengths = allCycleLengths.slice(0, CYCLES_FOR_PREDICTION)
   const hasCycleStats = recentCycleLengths.length > 1
   // 排卵日、易孕窗、受孕概率与「图表」页共用同一套口径，
   // 之前首页按预测周期长度、图表按均值各算一套，标出的日子对不上

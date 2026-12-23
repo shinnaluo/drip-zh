@@ -31,6 +31,7 @@ const zh = flatten(readZh())
 const cycle = source('lib/cycle.js')
 const cycleLength = source('lib/cycle-length.js')
 const conception = source('lib/conception-probability.js')
+const homeSource = source('components/home.js')
 
 describe('预测范围的文案必须和算法同一套口径', () => {
   test('算法口径没被动过：6 个周期、单侧 18 天、5%–95% 分位', () => {
@@ -43,6 +44,10 @@ describe('预测范围的文案必须和算法同一套口径', () => {
     expect(cycle).toContain('BAND_QUANTILES = [0.05, 0.95]')
     expect(cycleLength).not.toContain('slice(0, 6)')
     expect(conception).not.toContain('slice(0, 6)')
+    // 首页的「不规律 / 偏离中位数 / 经期过长」也吃这 6 个样本，
+    // 以前这里又写死一个 slice(0, 6)，常量一改就和预测各看各的样本
+    expect(homeSource).not.toContain('slice(0, 6)')
+    expect(homeSource).toContain('CYCLES_FOR_PREDICTION')
   })
 
   test('统计页脚注不再宣称「标准差 1.5 分界、3 天窗口」', () => {

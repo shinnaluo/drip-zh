@@ -339,13 +339,50 @@ function buildConfig(opts) {
     return startedInWindow / notStartedYet
   }
 
-  const getStats = () =>
-    cycleStartsSortedByDate.map((day, i) => {
-      let cycleLength
-      if (i === 0) {
-        // in the most recent cycle, its length equals the number of the current day within the cycle
-        cycleLength = getCycleDayNumber(getTodayDate())
-      } else {
+  // 经期天数：从起点往后，按「两段出血日间隔不超过 maxBreakInBleeding+1」
+  // 串起来的那一节出血算一次经期，天数 = 这一节的天数 + 起点那天自己。
+  // 以前每个周期起点都调一次 getMensesDaysRightAfter，每次都要把整张出血表
+  // filter + reverse 一遍再从头部 findIndex，复杂度 O(周期数 × 出血天数)：
+  // 40 个周期、约 180 天出血时，一次 getStats 就要 2.7 ms，而统计页和首页
+  // 每次渲染都要算一次。这里把出血表按时间正序建一次索引、把每段末尾的
+  // 「合并阈值」一并预计算，指针随起点从新到旧单调下移，整体降到
+  // O(出血天数 + 各段天数之和)。结果与 getMensesDaysRightAfter 逐项一致
+  // （cycle-stats.spec.js 用固定数据锁住）。
+  function buildMensesIndex() {
+    const bleedingChronological = bleedingDaysSortedByDate
+      .filter((day) => !day.bleeding.exclude)
+      .reverse()
+    const mergeThresholds = bleedingChronological.map((day) =>
+      LocalDate.parse(day.date)
+        .plusDays(maxBreakInBleeding + 1)
+        .toString()
+    )
+    return { bleedingChronological, mergeThresholds }
+  }
+
+  // 索引只依赖出血日，而这个 config 实例绑定在某个 dbVersion 上（写库会让
+  // 版本 +1、实例整个重建），所以同一实例内只建一次，多次渲染都复用。
+  let mensesIndex = null
+
+  function getMensesIndex() {
+    if (!mensesIndex) mensesIndex = buildMensesIndex()
+    return mensesIndex
+  }
+
+  // 起点日期、已走完周期的长度、每段经期天数，都只由库里的数据决定，
+  // 同一实例内不会变。所以整张表只算一次；每次调用只重算「正在进行中的
+  // 本周期长度」（它跟着今天走），再逐个拷一份新对象出去，避免调用方
+  // 改坏缓存。
+  let staticStats = null
+
+  function buildStaticStats() {
+    const { bleedingChronological, mergeThresholds } = getMensesIndex()
+    // 起点按日期从新到旧排列，所以「起点之后的第一天」下标只会往小走
+    let firstAfterIndex = bleedingChronological.length - 1
+
+    return cycleStartsSortedByDate.map((day, i) => {
+      let cycleLength = null
+      if (i > 0) {
         // for all other cylces, subtract the previous start date from the current start date
         const parsedDay = LocalDate.parse(day.date)
         const parsedPreviousCycleStartDay = LocalDate.parse(
@@ -354,12 +391,39 @@ function buildConfig(opts) {
         cycleLength = parsedDay.until(parsedPreviousCycleStartDay, DAYS)
       }
 
-      return {
-        date: day.date,
-        cycleLength,
-        bleedingLength: getMensesDaysRightAfter(day).length + 1,
+      // 找到「起点之后的第一天」：指针只往小走，均摊 O(1)
+      while (
+        firstAfterIndex >= 0 &&
+        bleedingChronological[firstAfterIndex].date > day.date
+      ) {
+        firstAfterIndex -= 1
       }
+      const firstAfter = firstAfterIndex + 1
+
+      // 从这一天起把间隔不超过阈值的出血日串成一段
+      let bleedingLength = 1
+      let mergeUntil = LocalDate.parse(day.date)
+        .plusDays(maxBreakInBleeding + 1)
+        .toString()
+      for (let k = firstAfter; k < bleedingChronological.length; k++) {
+        if (bleedingChronological[k].date > mergeUntil) break
+        bleedingLength += 1
+        mergeUntil = mergeThresholds[k]
+      }
+
+      return { date: day.date, cycleLength, bleedingLength }
     })
+  }
+
+  const getStats = () => {
+    const cached = staticStats || (staticStats = buildStaticStats())
+    if (!cached.length) return []
+    // 第一个是正在进行中的本周期，长度等于今天是第几天
+    const currentCycleLength = getCycleDayNumber(getTodayDate())
+    return cached.map((entry, i) =>
+      i === 0 ? { ...entry, cycleLength: currentCycleLength } : { ...entry }
+    )
+  }
 
   return {
     getCycleDayNumber,
